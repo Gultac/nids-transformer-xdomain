@@ -1,0 +1,48 @@
+==============================================================================================================
+Pilot report (source-val metrics only; target/test sets timed, never scored)
+generated 2026-10-26T17:50:07Z | torch 2.11.0+cu128 | runtime 1170 s
+==============================================================================================================
+
+1. TRAINING SPEED AND CONVERGENCE (one task at a time on GPU 0)
+task                          model       mode        train rows epochs best ep best val F1  s/epoch    rows/s val s/ep peak MiB  load s
+tf_dg_ce_cic2017              transformer DG-ce          698,480     14       9      0.9666     20.7    33,774     1.45     1474    14.6
+tf_da_mmd_cic2017_cic2018     transformer DA-mmd         698,480      3       2      0.8534     54.3    12,856     1.47     2513     4.2
+tf_da_coral_cic2017_cic2018   transformer DA-coral       698,480      3       2      0.8155     41.5    16,815     1.48     2038     4.1
+mlp_dg_la_cic2017             mlp         DG-la          698,480     15      10      0.7292      1.2   569,274     0.01      261     1.4
+cnnlstm_dg_la_cic2017         cnn_lstm    DG-la          698,480      3       3      0.7304      8.1    85,904     0.56     3291     1.5
+tf_dg_la_nf_ton               transformer DG-la          768,060      3       3      0.8876     18.8    40,833     1.24     1139    15.6
+(s/epoch = median training time per epoch; rows/s = source rows per second of training)
+
+  tf_dg_ce_cic2017: stopped by early stop (no improvement for 5 epochs); val macro-F1 per epoch: 0.809, 0.932, 0.950, 0.963, 0.955, 0.963, 0.964, 0.960, 0.967, 0.963, 0.961, 0.956, 0.961, 0.967
+    inference on cic2017 test: 329,058 rows in 3.19s (103,141 rows/s)
+    inference on cic2018 test: 893,161 rows in 8.67s (103,014 rows/s)
+
+  tf_da_mmd_cic2017_cic2018: stopped by max epochs (3); val macro-F1 per epoch: 0.689, 0.853, 0.788
+
+  tf_da_coral_cic2017_cic2018: stopped by max epochs (3); val macro-F1 per epoch: 0.689, 0.815, 0.815
+
+  mlp_dg_la_cic2017: stopped by early stop (no improvement for 5 epochs); val macro-F1 per epoch: 0.721, 0.718, 0.719, 0.717, 0.724, 0.724, 0.720, 0.720, 0.720, 0.729, 0.722, 0.723, 0.727, 0.727, 0.729
+
+  cnnlstm_dg_la_cic2017: stopped by max epochs (3); val macro-F1 per epoch: 0.666, 0.719, 0.730
+
+  tf_dg_la_nf_ton: stopped by max epochs (3); val macro-F1 per epoch: 0.877, 0.887, 0.888
+    inference on nf_ton test: 606,861 rows in 4.48s (135,340 rows/s)
+    inference on nf_cic2018 test: 1,000,000 rows in 7.40s (135,102 rows/s)
+
+2. TWO RUNS AT ONCE (T4 x2: same task on GPU 0 and GPU 1 simultaneously)
+  isolated (phase 1, first 3 epochs): 20.1 s/epoch
+  GPU 0 while the other GPU is busy: 21.2 s/epoch  (x1.05 vs isolated)
+  GPU 1 while the other GPU is busy: 18.7 s/epoch  (x0.93 vs isolated)
+
+3. EFFICIENCY (per model and input shape; latency = ms per 1,000 flows, median)
+model           F/C    params  FLOPs/flow size KiB  GPU b32 GPU bAMP  GPU s32 GPU sAMP   CPU1 b   CPU1 s CPUall b CPUall s mem b1k mem b16k
+transformer    61/6   108,806  15,142,656      437    17.01    10.94  1227.02  1460.01   617.92  1493.43   376.19  1486.74     120     1749
+transformer    46/2   106,626  10,937,344      429    14.20     9.89  1218.49  1464.47   480.17  1412.62   265.10  1437.23      91     1328
+transformer    46/5   106,821  10,937,728      429    13.90     7.48  1208.95  1450.49   485.34  1440.28   265.57  1405.00      91     1328
+mlp            61/6    58,310     113,920      238     0.44     0.60   353.68   395.56     1.80   159.89     1.09   180.52      12       45
+mlp            46/2    54,210     105,728      222     0.48     0.65   361.03   419.25     1.81   164.89     1.14   176.30      11       44
+mlp            46/5    54,405     106,112      223     0.44     0.68   359.08   387.99     1.80   161.46     1.05   175.50      11       44
+cnn_lstm       61/6   166,086  10,903,168      657    10.15     3.42   668.85  1036.12   190.57   869.22   112.42   941.87     391     6118
+cnn_lstm       46/2   165,826   8,324,608      656    14.34     2.80   677.65  1028.65   139.15   842.15    70.31   899.30     306     4718
+cnn_lstm       46/5   166,021   8,324,992      656     9.95     2.70   674.22  1026.11   124.73   805.00    67.26   874.19     306     4718
+(b = one batch of 1,000; s = 1,000 single-flow calls; 32 = FP32, AMP = FP16 autocast; CPU1 = 1 thread, CPUall = 2 threads; mem = peak GPU MiB for batch 1,000 / 16,384; CNN-LSTM FLOPs include the analytic LSTM term)

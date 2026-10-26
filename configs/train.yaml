@@ -1,0 +1,83 @@
+# Training settings shared by the pilot and the experiment grid (docs/SPLIT_PLAN.md sections 1, 5, 7, 9).
+# Kernels embed this file verbatim (scripts/build_kernel.py) and copy it, with its SHA-256, into their output.
+version: 1
+
+# Inputs: kernel outputs of nids-xdomain-clean (cleaning v3) and nids-xdomain-splits (v1). Every file is checked
+# against these SHA-256 values before use.
+inputs:
+  clean_kernel: gltaczeynalzade/nids-xdomain-clean
+  splits_kernel: gltaczeynalzade/nids-xdomain-splits
+  datasets:
+    cic2017: {scenario: a, clean_sha256: cac805fd2780b89231cc6dd65a14543101dcd1389834ff8ee172776a9cbf06ef, split_sha256: f4713dda805f29b4843e71e70ad814cdc9332563c049507ab16295bc6ba4409e}
+    cic2018: {scenario: a, clean_sha256: f3250866dacd4bbc32ce970de8c0b412e004f16f618d85e7eddda2aae921f173, split_sha256: 3bc7e421cff35c72d2ae88341f7fb06705498e351963650716a8d0418d7a8b25}
+    nf_unsw: {scenario: b, clean_sha256: 597733c5c63fdb91e3f3267e3224d78cf3a99ee5489a4c7783d6811ff5c54d87, split_sha256: 297762fed9e4495c60eebc84c1295b807f7c39662f5d5f3a7f7065f69fbf3d90}
+    nf_ton: {scenario: b, clean_sha256: 7848f31b6cd79e8846a859e8cdbd61aafa6d6eee659fcbb7bd1d94c3c5aa75d6, split_sha256: a0b53b0411ff2602f9a0cadb3fbbd7a233c2f1887dc0a567c757395b77124ac8}
+    nf_cic2018: {scenario: b, clean_sha256: 0be9e5d3a3791cc80ba46f6741a5edaa3fdd61834f0508c38c9e6a15b879afef, split_sha256: b8cf09b7c6690700ef9dc577ed2add5c2560cf13a4cddfb4b1e59ee73e6d7950}
+
+# Prediction targets. Class order fixes the output index. Rows whose target value is in `drop` are removed from
+# train/val/test of that task (never from the DA pool, which stays label-agnostic).
+targets:
+  a_family: {column: family, classes: [Benign, DoS, DDoS, BruteForce, Web, Botnet]}
+  b_binary: {column: label, classes: [0, 1]}
+  b_family: {column: family, classes: [Benign, DoS, DDoS, BruteForce, Web], drop: [Other]}
+
+preprocessing:
+  signed_log1p: true        # sign(x) * log1p(|x|), then standardise with source-train mean/std
+  std_floor: 1.0e-6         # constant columns in the source sample: std replaced by 1
+
+models:
+  transformer:              # per-feature tokens + CLS token, pre-norm encoder
+    d_model: 64
+    n_layers: 3
+    n_heads: 4
+    d_ff: 128
+    dropout: 0.1
+  mlp:
+    hidden: [256, 128, 64]
+    dropout: 0.2
+  cnn_lstm:                 # from ~/Projects/nids-cnn-lstm (configs/default.yaml), unchanged
+    conv_channels: [64, 128]
+    kernel_size: 3
+    lstm_hidden: 128
+    dense: 64
+    dropout: 0.3
+
+training:
+  batch_size: 2048
+  eval_batch_size: 16384
+  max_epochs: 30
+  patience: 5               # early stopping on the source-val selection metric
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  lr_factor: 0.5            # ReduceLROnPlateau on the selection metric
+  lr_patience: 2
+  grad_clip: 1.0
+  amp: true                 # FP16 autocast on GPU
+
+loss:
+  logit_adjustment_tau: 1.0 # LA: CE(logits + tau * log(prior)); prior = class shares of the source train sample
+
+da:
+  lambda: 1.0
+  warmup_epochs: 5          # lambda ramps linearly from 0 over the first epochs
+  target_batch_size: 2048
+  mmd_bandwidth_multipliers: [0.25, 0.5, 1.0, 2.0, 4.0]   # times the mean pairwise squared distance
+
+efficiency:
+  latency_flows: 1000
+  repeats: 20
+  single_repeats: 5
+  warmup: 5
+  memory_batches: [1000, 16384]
+  shapes: [[61, 6], [46, 2], [46, 5]]
+
+pilot:
+  # Source-val metrics only; target/test sets are used for inference timing, never scored.
+  tasks:
+    - {name: tf_dg_ce_cic2017, model: transformer, loss: ce, source: cic2017, task: a_family, epochs: full, time_inference_on: [cic2017, cic2018]}
+    - {name: tf_da_mmd_cic2017_cic2018, model: transformer, loss: la, align: mmd, source: cic2017, target: cic2018, task: a_family, epochs: 3}
+    - {name: tf_da_coral_cic2017_cic2018, model: transformer, loss: la, align: coral, source: cic2017, target: cic2018, task: a_family, epochs: 3}
+    - {name: mlp_dg_la_cic2017, model: mlp, loss: la, source: cic2017, task: a_family, epochs: full}
+    - {name: cnnlstm_dg_la_cic2017, model: cnn_lstm, loss: la, source: cic2017, task: a_family, epochs: 3}
+    - {name: tf_dg_la_nf_ton, model: transformer, loss: la, source: nf_ton, task: b_binary, epochs: 3, time_inference_on: [nf_ton, nf_cic2018]}
+  parallel_check: {name: tf_dg_ce_cic2017_parallel, model: transformer, loss: ce, source: cic2017, task: a_family, epochs: 3}

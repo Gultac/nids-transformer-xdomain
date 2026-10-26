@@ -68,3 +68,20 @@ splits-smoke: splits-build
 # Push, wait, download the report and summary into outputs/splits/ (split files stay on Kaggle).
 splits: splits-build
 	FILE_PATTERN='$(SPLITS_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/splits/build outputs/splits
+
+# ---- pilot (GPU T4 x2): speed, convergence and efficiency measurements (configs/train.yaml, package src/nidsx)
+.PHONY: pilot-build pilot-smoke pilot
+PILOT_FILES ?= (pilot_report\.txt|pilot_summary\.json)$$
+
+pilot-build:
+	$(PY) scripts/build_kernel.py kaggle/pilot configs/train.yaml src/nidsx
+
+# CPU run of the built kernel on the cleaning/split smoke outputs (tiny epochs), after clean-smoke.
+pilot-smoke: pilot-build
+	rm -rf .smoke/pilot && mkdir -p .smoke/pilot/input/clean .smoke/pilot/input/splits
+	cp .smoke/clean/out/*.parquet .smoke/pilot/input/clean/
+	SPLITS_INPUT=.smoke/pilot/input/clean SPLITS_OUT=.smoke/pilot/input/splits SPLITS_SKIP_SHA=1 $(PY) kaggle/splits/build/splits.py
+	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 PILOT_OUT=$(CURDIR)/.smoke/pilot/out $(PY) kaggle/pilot/build/pilot.py
+
+pilot: pilot-build
+	FILE_PATTERN='$(PILOT_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/pilot/build outputs/pilot

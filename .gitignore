@@ -15,3 +15,5 @@ kaggle/*/build/
 !outputs/clean/cleaning_summary.json
 !outputs/splits/split_report.txt
 !outputs/splits/split_summary.json
+!outputs/pilot/pilot_report.txt
+!outputs/pilot/pilot_summary.json

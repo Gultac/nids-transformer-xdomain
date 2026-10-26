@@ -237,23 +237,39 @@ A DG model is trained **once per source** and evaluated on its in-domain test an
 
 The transformer is tuned with CE (H1) and the same hyperparameters are reused for T2–T4, so the steps of the ablation differ only in loss and alignment.
 
-### Compute estimate
+### Compute estimate (measured by the pilot, 2026-10-26)
 
-These are **assumptions to be checked by the pilot**. Single-GPU T4, mixed precision, batch 2,048, data kept on the GPU; early stopping on source val with patience 5 (at most 30 epochs, about 20 expected); about 0.75M train rows.
+Pilot: kernel `nids-xdomain-pilot` v1 on T4 ×2 (torch 2.11, AMP, batch 2,048, data on the GPU). Report: `outputs/pilot/pilot_report.txt`.
 
-| Item | Runs | Assumed time per run | GPU hours (one GPU) |
-|---|---:|---:|---:|
-| Pilot (measure speed, check the pipeline end to end) | – | – | 1.0 |
-| H1 Transformer tuning (at most 10 epochs) | 56 | 4 min | 3.7 |
-| T1 + T2 Transformer DG (CE, LA) | 70 | 8 min | 9.3 |
-| T3 + T4 Transformer DA (MMD, CORAL; about 2× per step) | 100 | 14 min | 23.3 |
-| H2 MLP tuning | 28 | 1.5 min | 0.7 |
-| B1 MLP DG | 35 | 3 min | 1.8 |
-| B2 CNN-LSTM DG (the LSTM runs step by step over 30 positions) | 35 | 10 min | 5.8 |
-| **Total GPU work** | **324** | | **≈ 45.6 h** |
-| B3 + B4 Random Forest / XGBoost | 70 | 5–10 min | 0 (about 8 CPU hours; CPU sessions use no weekly quota) |
+| Measured | Value |
+|---|---|
+| Transformer DG, scenario A (61 features), cic2017 | 33,746 train rows/s (20.7 s per epoch for 698k rows); converged in **14 epochs** (best epoch 9) |
+| Transformer DG, scenario B (46 features), nf_ton | 40,833 rows/s (18.8 s per epoch for 768k rows) |
+| Transformer DA, MMD (A) | 12,856 rows/s, **2.6×** the DG time per epoch |
+| Transformer DA, CORAL (A) | 16,815 rows/s, **2.0×** the DG time per epoch |
+| MLP DG (A) | 569,274 rows/s (1.2 s per epoch); converged in 15 epochs |
+| CNN-LSTM DG (A) | 85,904 rows/s (8.1 s per epoch) |
+| Val pass per epoch (transformer) | 1.2–1.5 s |
+| Inference, transformer | about 103k rows/s (A), 135k rows/s (B); scoring all test sets of a run takes seconds |
+| Two runs at once on T4 ×2 | ×1.05 and ×0.93 the isolated time per epoch, so **no slowdown** |
+| Pilot cost | 0.33 quota hours (19.5 min) |
 
-Each run also evaluates on every test set and saves predictions. That is included in the per-run times; inference on at most about 3M rows takes seconds.
+Estimate: 15 epochs per run (as measured for DG; DA is assumed to be the same), 60 s overhead per run (process start, loading, preprocessing, inference), B DA speed scaled from A by the measured B/A ratio for DG, and actual train-sample sizes per source and direction.
+
+| Item | Runs | GPU hours (one GPU) |
+|---|---:|---:|
+| Pilot (done) | – | 0.33 |
+| H1 Transformer tuning (at most 10 epochs) | 56 | 4.0 |
+| T1 + T2 Transformer DG (CE, LA) | 70 | 7.1 |
+| T3 Transformer DA, MMD | 50 | 11.2 |
+| T4 Transformer DA, CORAL | 50 | 8.8 |
+| H2 MLP tuning | 28 | 0.6 |
+| B1 MLP DG | 35 | 0.8 |
+| B2 CNN-LSTM DG | 35 | 1.8 |
+| Post-hoc near-duplicate analysis (10.3) | – | 0.3 |
+| **Total** | **324** | **≈ 34.5 h** (was assumed 45.6 h) |
+| Worst case: DA needs all 30 epochs | | +20 h, about 54.5 h |
+| B3 + B4 Random Forest / XGBoost | 70 | 0 (CPU) |
 
 ### Quota
 
@@ -262,8 +278,9 @@ The weekly GPU quota is **30.00 h**, according to `kaggle quota` on 2026-10-26. 
 Plan: run on **GPU T4 ×2** (`kaggle kernels push --accelerator NvidiaTeslaT4`), with two independent runs at a time, one per GPU (`CUDA_VISIBLE_DEVICES=0` / `1`).
 
 - **T4 ×2 accounting, measured on 2026-10-26:** kernel `nids-xdomain-quota-probe` ran on T4 ×2 (the log lists `GPU 0: Tesla T4` and `GPU 1: Tesla T4`) and held the session for 600 s. Quota used went from 0.00 h to **0.17 h**. **Kaggle charges session time, not GPU time: a T4 ×2 session-hour costs one quota hour.**
-- So with two runs at a time, about 45.6 h of single-GPU work needs about **23 session-hours**, plus inefficiency (the two queues won't finish together, plus per-session startup): roughly **25–28 quota hours**.
-- That is just under the 30 h of one week, with almost no margin, so the plan uses **two weekly quotas**. Week 1 (until the 2026-10-31 reset): pilot, tuning, DG runs and baselines, about 12 h. Week 2: DA runs, about 12–14 h. This leaves room for reruns.
+- With two runs at a time (measured: no slowdown), ≈ 34.5 h of single-GPU work needs **≈ 19 quota hours** including about 10% for uneven queues. That fits in **one** weekly quota (29.5 h left after the probe and the pilot). The worst case (DA needs all 30 epochs) is ≈ 30 quota hours, so the plan keeps **two weeks**:
+  - **Week 1** (until the 2026-10-31 reset): H1, H2, T1, T2, B1, B2, about 8 quota hours.
+  - **Week 2:** T3, T4 and the post-hoc analysis, about 11 quota hours (up to about 21 in the worst case).
 - **5 seeds everywhere; seeds are not cut.**
 
 Sessions stop after 12 hours. Each kernel works through a queue of runs, skips completed runs, and saves every finished run to its output, so the next version resumes from the previous output (as in the CNN-LSTM project).
@@ -304,6 +321,19 @@ Efficiency table, as it will appear in the paper (one row per model and input sh
 
 DA variants (T3/T4) have the same inference cost as T2 (alignment is a training-time loss only); their training time and training memory are reported separately.
 
+**Preliminary values (pilot, untrained weights; size and speed do not depend on training).** T4, torch 2.11; Kaggle CPU with 2 threads.
+
+| Model | Input | Params | FLOPs / flow | Size | GPU batch ms/1k (FP32 / AMP) | GPU single ms/1k (FP32) | CPU batch ms/1k (1 thread / 2) | CPU single ms/1k (1 thread) | GPU mem infer, batch 1k / 16k | Peak GPU mem train |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Transformer | 61 / 6 | 108,806 | 15.1 M | 437 KiB | 17.0 / 10.9 | 1,227 | 618 / 376 | 1,493 | 120 / 1,749 MiB | 1,474 MiB (DG); 2,513 (MMD); 2,038 (CORAL) |
+| Transformer | 46 / 2 | 106,626 | 10.9 M | 429 KiB | 14.2 / 9.9 | 1,218 | 480 / 265 | 1,413 | 91 / 1,328 MiB | 1,139 MiB |
+| MLP | 61 / 6 | 58,310 | 0.11 M | 238 KiB | 0.44 / 0.60 | 354 | 1.8 / 1.1 | 160 | 12 / 45 MiB | 261 MiB |
+| MLP | 46 / 2 | 54,210 | 0.11 M | 222 KiB | 0.48 / 0.65 | 361 | 1.8 / 1.1 | 165 | 11 / 44 MiB | – |
+| CNN-LSTM | 61 / 6 | 166,086 | 10.9 M | 657 KiB | 10.2 / 3.4 | 669 | 191 / 112 | 869 | 391 / 6,118 MiB | 3,291 MiB |
+| CNN-LSTM | 46 / 2 | 165,826 | 8.3 M | 656 KiB | 14.3 / 2.8 | 678 | 139 / 70 | 842 | 306 / 4,718 MiB | – |
+
+The 46 / 5 shape is within 0.2% of 46 / 2 for every model. CNN-LSTM FLOPs include the LSTM: counted by `FlopCounterMode` where the torch version supports it (2.14), otherwise analytically (2.11); both give the same totals.
+
 ## 10. Post-hoc analyses
 
 Run after the main grid, on saved models and predictions. They are **analyses, not model selection**: nothing here feeds back into hyperparameters or the choice of "ours". CPU kernels unless stated.
@@ -335,5 +365,5 @@ Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Add
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.
 - [x] Cleaning v3 (meta columns): all 5 outputs, with `meta_*` dropped, are byte-identical to v2; per-class counts, step counts and feature lists are unchanged (2026-10-26).
 - [x] Split kernel `gltaczeynalzade/nids-xdomain-splits` v1 (2026-10-26, `configs/splits.yaml` v1): input SHA-256 values verified; all per-class counts identical to §3 (0 differences); output SHA-256 values in `outputs/splits/split_summary.json`.
-- [ ] Pilot run: measure throughput and replace the per-run time assumptions in §7.
+- [x] Pilot run `nids-xdomain-pilot` v1 (2026-10-26): speeds, convergence and efficiency measured; §7 estimate replaced by measurements; preliminary NN efficiency values in §9.
 - [ ] Time-based splits: decision deferred (§6.3).

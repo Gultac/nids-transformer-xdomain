@@ -86,6 +86,7 @@ cic_file(d18 / "DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet", 20_
 def nf_file(path, n, attacks, ip):
     attack = rng.choice(["Benign"] + attacks, n)
     data = {c: rng.integers(0, 40, n).astype(float) for c in NF[:-2]}
+    data["FLOW_START_MILLISECONDS"] = 1_500_000_000_000 + np.arange(n, dtype=np.int64) * 1000  # integer ms, as in the real files
     data["IPV4_SRC_ADDR"] = [f"{ip}{i % 250}" for i in range(n)]
     data["IPV4_DST_ADDR"] = [f"{ip}{(i * 7) % 250}" for i in range(n)]
     df = pl.DataFrame(data).with_columns(pl.Series("Label", (attack != "Benign").astype(int)), pl.Series("Attack", attack))

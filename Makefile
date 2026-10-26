@@ -1,10 +1,13 @@
-PY ?= .venv/bin/python
-KAGGLE ?= .venv/bin/kaggle
+# The venv lives outside the repository. Keep the project out of iCloud-synced folders (~/Documents,
+# ~/Desktop): "Optimize Mac Storage" offloads files there and imports then hang while they download.
+VENV ?= $(HOME)/.venvs/nids-transformer-xdomain
+PY ?= $(VENV)/bin/python
+KAGGLE ?= $(VENV)/bin/kaggle
 
 .PHONY: setup eda-smoke eda eda-status eda-pull
 
 setup:
-	python3 -m venv .venv
+	python3 -m venv $(VENV)
 	$(PY) -m pip install --upgrade pip
 	$(PY) -m pip install -r requirements.txt
 

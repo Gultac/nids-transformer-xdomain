@@ -180,6 +180,32 @@ def finish(ds, stage_path, feats, classes):
     stats["verify_nonfinite_values"] = nonfinite_count(final.lazy(), feats)
     del h
 
+    # meta_* columns are never features: verify that the data without them is the previous baseline, byte for byte.
+    meta = [c for c in final.columns if c.startswith("meta_")]
+    core = final.drop(meta)
+    probe = TMP / f"{ds}_without_meta.parquet"
+    core.write_parquet(probe, compression="zstd", statistics=True)
+    expected = CFG.get("verify_against", {}).get("sha256_without_meta", {}).get(ds)
+    got = sha256_file(probe)
+    probe.unlink()
+    stats["sha256_without_meta"] = got
+    stats["identical_to_previous"] = None if expected is None else got == expected
+    # Order-independent fingerprint of the non-meta content, for comparisons across writer versions.
+    rows = core.select(pl.struct(pl.all()).hash(seed=SEEDS[0]).alias("h"))["h"].sort().to_numpy()
+    stats["content_fingerprint"] = sha256_bytes(rows.tobytes())
+    del core, rows
+    stats["meta"] = {}
+    for c in meta:
+        col = final[c]
+        m = {"dtype": str(col.dtype), "nulls": int(col.null_count())}
+        if col.dtype.is_numeric():
+            m.update({"min": int(col.min()), "max": int(col.max())} if col.null_count() < final.height else {})
+        else:
+            m["distinct"] = int(col.n_unique())
+        stats["meta"][c] = m
+    log(f"  {ds}: identical to v{CFG.get('verify_against', {}).get('version')} without meta: "
+        f"{stats['identical_to_previous']}")
+
     out = OUT / f"{ds}.parquet"
     final.write_parquet(out, compression="zstd", statistics=True)
     dist = final.group_by(["attack", "family", "label"]).agg(pl.len().alias("n"))
@@ -356,7 +382,7 @@ def scenario_a():
             (pl.col("attack").replace_strict(fam_map, return_dtype=pl.String) != benign).cast(pl.Int8).alias("label"),
             pl.col("attack"),
             pl.col("attack").replace_strict(fam_map, return_dtype=pl.String).alias("family"),
-        ])
+        ] + [pl.col(src).alias(dst) for src, dst in A.get("meta_columns", {}).items()])
         stage = TMP / f"{ds}_stage.parquet"
         lf.sink_parquet(stage)
         rec["nonfinite_after_cast"] = nonfinite_count(pl.scan_parquet(stage), feats)
@@ -398,12 +424,15 @@ def scenario_b():
         elif feats != feats_ref:
             raise ValueError(f"{ds}: feature columns differ from the first scenario B dataset")
         # Explicit types: every feature Float64, dropped columns as strings, so no type inference is involved.
-        overrides = {c: pl.Float64 for c in feats} | {c: pl.String for c in drop_cols} | {class_col: pl.String}
+        meta_map = B.get("meta_columns", {})
+        overrides = ({c: pl.Float64 for c in feats} | {c: pl.String for c in drop_cols} | {class_col: pl.String}
+                     | {c: pl.Int64 for c in meta_map})
         raw_path = TMP / f"{ds}_raw.parquet"
         log("  CSV -> temporary parquet")
         (pl.scan_csv(path, schema_overrides=overrides)
          .select([pl.col(c) for c in feats] + [pl.col(label_col).cast(pl.Int8).alias("label"),
-                                                 pl.col(class_col).alias("attack")])
+                                                 pl.col(class_col).alias("attack")]
+                 + [pl.col(src).alias(dst) for src, dst in meta_map.items()])
          .sink_parquet(raw_path))
         lf = pl.scan_parquet(raw_path)
         rec = {"source_file": str(path.relative_to(INPUT)), "steps": []}
@@ -451,9 +480,10 @@ def scenario_b():
                   else pl.col(c) for c in feats]
         rec["steps"].append(("fill_zero", n_valid))
 
-        lf = lf.select(filled + [pl.col("label"), pl.col("attack")]).select(float32_features(feats) + [
+        metas = [pl.col(dst) for dst in meta_map.values()]
+        lf = lf.select(filled + [pl.col("label"), pl.col("attack")] + metas).select(float32_features(feats) + [
             pl.col("label"), pl.col("attack"),
-            pl.col("attack").replace_strict(fam_map, return_dtype=pl.String).alias("family")])
+            pl.col("attack").replace_strict(fam_map, return_dtype=pl.String).alias("family")] + metas)
         stage = TMP / f"{ds}_stage.parquet"
         lf.sink_parquet(stage)
         raw_path.unlink()
@@ -508,6 +538,16 @@ def write_report(summary):
             add(f"{ds:<12}" + "".join(f"{d[s]:>16,}" if s in d else f"{'-':>16}" for s in steps)
                 + f"{pct(d['drop_conflicts'], d['raw']):>8.2f}%{len(scen['features']):>9}")
 
+    va = CFG.get("verify_against")
+    if va:
+        add(f"\nVERIFICATION AGAINST v{va['version']} (each output with its meta_* columns dropped vs the v{va['version']} parquet)")
+        for scen in (A, B):
+            for ds, rec in scen["datasets"].items():
+                x = rec["dedup"]
+                ok = {True: "IDENTICAL (byte for byte)", False: "DIFFERENT", None: "no reference"}[x["identical_to_previous"]]
+                add(f"  {ds:<12} {ok:<26} sha256 without meta {x['sha256_without_meta'][:16]}...  "
+                    f"meta columns: {', '.join(x['meta']) or '-'}")
+
     add("\n2. DUPLICATES AND CONFLICTING LABELS (on Float32 features; label = original class name)")
     add("conflict rows before dedup = rows in conflicting groups before duplicates are removed;")
     add("conflict rows removed      = rows in those groups after duplicates are removed (what step drop_conflicts deletes).")
@@ -536,6 +576,11 @@ def write_report(summary):
                 + f"{pct(r['final'], total_final):>8.3f}%")
         tot = {k: sum(r[k] for r in rec["classes"].values()) for k in cols}
         add(f"    {'TOTAL':<30}{'':<12}" + "".join(f"{tot[k]:>14,}" for k in cols))
+
+    def meta_lines(x):
+        for c, m in x["meta"].items():
+            rng = (f"min {m['min']:,}, max {m['max']:,}" if "min" in m else f"{m.get('distinct', 0):,} distinct values")
+            add(f"  meta column {c} ({m['dtype']}): {rng}, nulls {m['nulls']:,} (not a feature)")
 
     def dist(title, d, n):
         add(f"  {title}: " + ", ".join(f"{k} {v:,} ({pct(v, n):.2f}%)" for k, v in d.items()))
@@ -598,6 +643,7 @@ def write_report(summary):
         composition_and_notes(rec)
         add(f"  verification: unique feature vectors {x['verify_unique_feature_vectors']}, "
             f"non-finite values {x['verify_nonfinite_values']}")
+        meta_lines(x)
 
     add("\n\n4. SCENARIO B: UQ NetFlow v3")
     add(f"\nColumns dropped ({len(B['dropped_columns'])}): {', '.join(B['dropped_columns'])}")
@@ -621,6 +667,7 @@ def write_report(summary):
         composition_and_notes(rec)
         add(f"  verification: unique feature vectors {x['verify_unique_feature_vectors']}, "
             f"non-finite values {x['verify_nonfinite_values']}")
+        meta_lines(x)
 
     add("\n\n5. FINAL FEATURE LISTS")
     for name, scen in (("A", A), ("B", B)):
@@ -635,7 +682,8 @@ def write_report(summary):
             add(f"    {j:>3}  {c}")
 
     add("\n\n6. OUTPUT FILES (/kaggle/working/clean; attach with kernel_sources: gltaczeynalzade/nids-xdomain-clean)")
-    add("Each file: features (Float32), label (Int8 0/1), attack (original class name, String), family (String).")
+    add("Each file: features (Float32), label (Int8 0/1), attack (original class name, String), family (String),")
+    add("meta_* columns (scenario A: meta_source_file; scenario B: meta_flow_start_ms). meta_* columns are NOT features.")
     for scen in (A, B):
         for ds, rec in scen["datasets"].items():
             x = rec["dedup"]

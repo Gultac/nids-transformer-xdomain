@@ -1,7 +1,7 @@
 ==============================================================================================================
 Cleaning + harmonisation report
-generated 2026-10-26T06:44:50Z | polars 1.35.2 | runtime 433.8 s
-rules: harmonization.yaml version 2, sha256 7f9db67d563f7c6690f21c2aa2f85eddda7fb8256e3efda8f56d80ad6fd44c1d
+generated 2026-10-26T14:25:00Z | polars 1.35.2 | runtime 1447.0 s
+rules: harmonization.yaml version 3, sha256 bd6a63ee3937b48696bf9a10a1349611b85dc0fbbbeef1199b4cb7129153437a
 ==============================================================================================================
 
 1. ROW COUNTS AFTER EACH STEP
@@ -12,6 +12,13 @@ cic2018            6,659,532       6,659,424       6,540,941       6,540,941    
 nf_unsw            2,365,424       2,365,424               -       2,365,424               -       2,365,424       2,365,424       1,063,057       1,060,547   44.84%       46
 nf_ton            27,520,260      27,520,260               -      27,520,260               -      27,520,260      27,520,260       4,138,289       4,045,767   14.70%       46
 nf_cic2018        20,115,529      19,622,779               -      19,622,779               -      19,622,779      19,622,779       8,826,391       8,785,080   43.67%       46
+
+VERIFICATION AGAINST v2 (each output with its meta_* columns dropped vs the v2 parquet)
+  cic2017      IDENTICAL (byte for byte)  sha256 without meta afcc091f315f5bc2...  meta columns: meta_source_file
+  cic2018      IDENTICAL (byte for byte)  sha256 without meta e90e12edcf2437aa...  meta columns: meta_source_file
+  nf_unsw      IDENTICAL (byte for byte)  sha256 without meta 269429ba915489ee...  meta columns: meta_flow_start_ms
+  nf_ton       IDENTICAL (byte for byte)  sha256 without meta 0ee6ff21d8d4e148...  meta columns: meta_flow_start_ms
+  nf_cic2018   IDENTICAL (byte for byte)  sha256 without meta 236079494c5bc0dc...  meta columns: meta_flow_start_ms
 
 2. DUPLICATES AND CONFLICTING LABELS (on Float32 features; label = original class name)
 conflict rows before dedup = rows in conflicting groups before duplicates are removed;
@@ -78,6 +85,7 @@ Columns dropped (16): Fwd Avg Bytes/Bulk, Bwd Avg Bytes/Bulk, Fwd Avg Packets/Bu
   final binary label: 0 1,859,679 (84.77%), 1 334,083 (15.23%)
   final family composition: Benign: Benign 1,859,679 | Botnet: Bot 1,397 | BruteForce: FTP-Patator 5,927, SSH-Patator 3,217 | DDoS: DDoS 127,992 | DoS: DoS Hulk 172,530, DoS GoldenEye 10,277, DoS slowloris 5,372, DoS Slowhttptest 5,228 | Web: Web Attack - Brute Force 1,470, Web Attack - XSS 652, Web Attack - Sql Injection 21
   verification: unique feature vectors True, non-finite values 0
+  meta column meta_source_file (String): 8 distinct values, nulls 0 (not a feature)
 
 --- cic2018: 10 files, 6,659,532 -> 5,954,446 rows
   known invalid classes (dropped right after loading): FTP-BruteForce 53; DoS attacks-SlowHTTPTest 55
@@ -122,6 +130,7 @@ Columns dropped (16): Fwd Avg Bytes/Bulk, Bwd Avg Bytes/Bulk, Fwd Avg Packets/Bu
   final family composition: Benign: Benign 4,743,647 | Botnet: Bot 144,058 | BruteForce: SSH-Bruteforce 94,048 | DDoS: DDoS attacks-LOIC-HTTP 575,012, DDOS attack-HOIC 198,860, DDOS attack-LOIC-UDP 1,730 | DoS: DoS attacks-Hulk 145,199, DoS attacks-GoldenEye 41,392, DoS attacks-Slowloris 9,660 | Web: Brute Force -Web 545, Brute Force -XSS 218, SQL Injection 77
   NOTE: BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class).
   verification: unique feature vectors True, non-finite values 0
+  meta column meta_source_file (String): 10 distinct values, nulls 0 (not a feature)
 
 
 4. SCENARIO B: UQ NetFlow v3
@@ -152,6 +161,7 @@ Columns dropped (7): FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_AD
   final binary label: 0 966,017 (91.09%), 1 94,530 (8.91%)
   final family composition: Benign: Benign 966,017 | Other: Exploits 39,661, Fuzzers 26,234, Reconnaissance 11,610, Generic 5,324, DoS 5,229, Backdoor 3,470, Shellcode 1,638, Analysis 1,226, Worms 138
   verification: unique feature vectors True, non-finite values 0
+  meta column meta_flow_start_ms (Int64): min 1,421,927,381,000, max 1,424,262,564,917, nulls 0 (not a feature)
 
 --- nf_ton: datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv, 27,520,260 -> 4,045,767 rows
   Label vs Attack inconsistent rows: 0
@@ -177,6 +187,7 @@ Columns dropped (7): FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_AD
   final binary label: 0 938,842 (23.21%), 1 3,106,925 (76.79%)
   final family composition: Benign: Benign 938,842 | BruteForce: password 689,559 | DDoS: ddos 448,407 | DoS: dos 34,023 | Other: scanning 35,897, Backdoor 19,955, mitm 4,664, ransomware 2,683 | Web: xss 1,537,877, injection 333,860
   verification: unique feature vectors True, non-finite values 0
+  meta column meta_flow_start_ms (Int64): min 1,556,028,590,672, max 1,556,549,150,918, nulls 0 (not a feature)
 
 --- nf_cic2018: datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv, 20,115,529 -> 8,785,080 rows
   Label vs Attack inconsistent rows: 0
@@ -210,6 +221,7 @@ Columns dropped (7): FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_AD
   final family composition: Benign: Benign 8,018,534 | BruteForce: SSH-Bruteforce 93,980 | DDoS: DDoS_attacks-LOIC-HTTP 265,826, DDOS_attack-HOIC 244,060, DDOS_attack-LOIC-UDP 1,723 | DoS: DoS_attacks-Hulk 100,071, DoS_attacks-GoldenEye 27,410, DoS_attacks-Slowloris 3,510 | Other: Infilteration 26,483, Bot 2,804 | Web: Brute_Force_-Web 588, SQL_Injection 91
   NOTE: BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class).
   verification: unique feature vectors True, non-finite values 0
+  meta column meta_flow_start_ms (Int64): min 1,518,611,287,705, max 1,520,021,065,524, nulls 0 (not a feature)
 
 
 5. FINAL FEATURE LISTS
@@ -327,9 +339,10 @@ Scenario B: 46 features (expected 46)
 
 
 6. OUTPUT FILES (/kaggle/working/clean; attach with kernel_sources: gltaczeynalzade/nids-xdomain-clean)
-Each file: features (Float32), label (Int8 0/1), attack (original class name, String), family (String).
-  cic2017.parquet        2,193,762 rows      163.1 MiB  sha256 afcc091f315f5bc20f82bd3bef0e6c5cbdf75bf6a55daaa73f4ba98f8b3dce11
-  cic2018.parquet        5,954,446 rows      429.3 MiB  sha256 e90e12edcf2437aa985b713e6a6b6e7112bab722e205723ec46e7f9f6c325513
-  nf_unsw.parquet        1,060,547 rows       47.4 MiB  sha256 269429ba915489eed41962089ea5731d1535b5364a97e28b9f0e7ed47aada624
-  nf_ton.parquet         4,045,767 rows      117.1 MiB  sha256 0ee6ff21d8d4e1489b0144abcc35cf266ff44c2c3473aa6eb9e5b422f35a65f3
-  nf_cic2018.parquet     8,785,080 rows      378.9 MiB  sha256 236079494c5bc0dc63e7830941a43c04144b16e33ab157193617d21e35f9b6c9
+Each file: features (Float32), label (Int8 0/1), attack (original class name, String), family (String),
+meta_* columns (scenario A: meta_source_file; scenario B: meta_flow_start_ms). meta_* columns are NOT features.
+  cic2017.parquet        2,193,762 rows      163.1 MiB  sha256 cac805fd2780b89231cc6dd65a14543101dcd1389834ff8ee172776a9cbf06ef
+  cic2018.parquet        5,954,446 rows      429.3 MiB  sha256 f3250866dacd4bbc32ce970de8c0b412e004f16f618d85e7eddda2aae921f173
+  nf_unsw.parquet        1,060,547 rows       49.6 MiB  sha256 597733c5c63fdb91e3f3267e3224d78cf3a99ee5489a4c7783d6811ff5c54d87
+  nf_ton.parquet         4,045,767 rows      122.0 MiB  sha256 7848f31b6cd79e8846a859e8cdbd61aafa6d6eee659fcbb7bd1d94c3c5aa75d6
+  nf_cic2018.parquet     8,785,080 rows      389.3 MiB  sha256 0be9e5d3a3791cc80ba46f6741a5edaa3fdd61834f0508c38c9e6a15b879afef

@@ -28,7 +28,7 @@ outputs/<k>/  kernel outputs downloaded from Kaggle (not committed)
 Code is written here, run on Kaggle as a committed version, and the outputs are downloaded back.
 
 ```bash
-make setup        # .venv with the Kaggle CLI and polars; needs ~/.kaggle/kaggle.json (chmod 600)
+make setup        # venv in ~/.venvs/nids-transformer-xdomain; needs ~/.kaggle/kaggle.json (chmod 600)
 make eda-smoke    # run the EDA kernel locally on synthetic files shaped like the real ones
 make eda          # kaggle kernels push, check status every 60 s, kaggle kernels output -> outputs/eda/
 make eda-status   # check status only

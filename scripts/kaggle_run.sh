@@ -7,7 +7,7 @@ set -uo pipefail
 KDIR=${1:?kernel dir}
 OUT=${2:?output dir}
 POLL=${POLL:-60}
-KAGGLE=${KAGGLE:-.venv/bin/kaggle}
+KAGGLE=${KAGGLE:-$HOME/.venvs/nids-transformer-xdomain/bin/kaggle}
 ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$KDIR/kernel-metadata.json")
 
 if [ -z "${SKIP_PUSH:-}" ]; then

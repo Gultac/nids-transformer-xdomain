@@ -4,9 +4,9 @@
 
 **Goal:** a lightweight transformer for flow-based intrusion detection, evaluated on more than in-distribution accuracy. The questions are how well it generalizes across datasets (cross-domain) and how it handles severe class imbalance. Rows that are duplicated or carry conflicting labels inflate in-distribution scores, so they are removed before any experiment.
 
-**Stage (2026-10-26):** EDA and cleaning/harmonization are done. This commit is the **cleaning baseline**. There is no model or training code yet.
+**Stage (2026-10-26):** EDA and cleaning/harmonization are done (cleaning baseline). The subsampling, split and experiment plan is agreed: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). There is no model or training code yet.
 
-Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 2, `configs/harmonization.yaml` version 2, sha256 `7f9db67d…c44c1d`).
+Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
 
 ---
 
@@ -30,15 +30,15 @@ The two families share no features apart from Protocol, so they are separate fea
 
 Each file has the features (Float32), `label` (Int8, 0 = benign / 1 = attack), `attack` (original class name, String) and `family` (String). Scenario A has **61 features**, scenario B **46**.
 
-| Dataset | File | Raw rows | Final rows | Kept | Benign | Attack | sha256 (prefix) |
+| Dataset | File | Raw rows | Final rows | Kept | Benign | Attack | sha256 v3 (prefix) |
 |---|---|---:|---:|---:|---:|---:|---|
-| CIC-IDS2017 (dhoogla) | `cic2017.parquet` | 2,313,810 | 2,193,762 | 94.81% | 1,859,679 | 334,083 (15.23%) | `afcc091f315f` |
-| CSE-CIC-IDS2018 (dhoogla) | `cic2018.parquet` | 6,659,532 | 5,954,446 | 89.41% | 4,743,647 | 1,210,799 (20.33%) | `e90e12edcf24` |
-| NF-UNSW-NB15-v3 | `nf_unsw.parquet` | 2,365,424 | 1,060,547 | 44.84% | 966,017 | 94,530 (8.91%) | `269429ba9154` |
-| NF-ToN-IoT-v3 | `nf_ton.parquet` | 27,520,260 | 4,045,767 | 14.70% | 938,842 | 3,106,925 (76.79%) | `0ee6ff21d8d4` |
-| NF-CSE-CIC-IDS2018-v3 | `nf_cic2018.parquet` | 20,115,529 | 8,785,080 | 43.67% | 8,018,534 | 766,546 (8.73%) | `236079494c5b` |
+| CIC-IDS2017 (dhoogla) | `cic2017.parquet` | 2,313,810 | 2,193,762 | 94.81% | 1,859,679 | 334,083 (15.23%) | `cac805fd2780` |
+| CSE-CIC-IDS2018 (dhoogla) | `cic2018.parquet` | 6,659,532 | 5,954,446 | 89.41% | 4,743,647 | 1,210,799 (20.33%) | `f3250866dacd` |
+| NF-UNSW-NB15-v3 | `nf_unsw.parquet` | 2,365,424 | 1,060,547 | 44.84% | 966,017 | 94,530 (8.91%) | `597733c5c63f` |
+| NF-ToN-IoT-v3 | `nf_ton.parquet` | 27,520,260 | 4,045,767 | 14.70% | 938,842 | 3,106,925 (76.79%) | `7848f31b6cd7` |
+| NF-CSE-CIC-IDS2018-v3 | `nf_cic2018.parquet` | 20,115,529 | 8,785,080 | 43.67% | 8,018,534 | 766,546 (8.73%) | `0be9e5d3a379` |
 
-The full SHA-256 values are in `cleaning_summary.json`. Training kernels must check them before using the data.
+The full SHA-256 values are in `cleaning_summary.json`. Training kernels must check them before using the data. Each file's SHA-256 without its `meta_*` columns (= the v2 file) is also recorded there (`sha256_without_meta`).
 
 ### Class distributions (final)
 
@@ -195,13 +195,14 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 | Kernel | Purpose | Latest version | Local output |
 |---|---|---|---|
 | `gltaczeynalzade/nids-xdomain-eda` | EDA of every input file | v2 | `outputs/eda/` (v1 in `outputs/eda_v1/`, not committed) |
-| `gltaczeynalzade/nids-xdomain-clean` | cleaning + harmonization, writes the 5 parquet files | v2 | `outputs/clean/` (report + summary only; v1 in `outputs/clean_v1/`, not committed) |
+| `gltaczeynalzade/nids-xdomain-clean` | cleaning + harmonization, writes the 5 parquet files (+ `meta_*` columns) | v3 | `outputs/clean/` (report + summary only; v1 in `outputs/clean_v1/`, not committed) |
 
 - `make eda` / `make clean`: push, check the status every 60–90 s until the run completes or errors, then `kaggle kernels output` into `outputs/<kernel>/`. The cleaning kernel downloads only `cleaning_report.txt` and `cleaning_summary.json` (`--file-pattern`); the parquet files stay on Kaggle.
 - `make clean-build`: `scripts/build_kernel.py` embeds `configs/harmonization.yaml` into `kaggle/clean/build/clean.py`, which is the copy that gets pushed.
 - `make eda-smoke` / `make clean-smoke`: run the kernel locally on small synthetic files with the real schemas before every push.
 - Later training kernels attach the cleaned data with `"kernel_sources": ["gltaczeynalzade/nids-xdomain-clean"]` and check the SHA-256 values above. Kaggle always attaches the latest version of a kernel, so this check is what guarantees the data is the baseline.
-- Credentials: `~/.kaggle/kaggle.json` (chmod 600). The Kaggle CLI is in the project `.venv`.
+- Credentials: `~/.kaggle/kaggle.json` (chmod 600). The Kaggle CLI and polars are in the venv `~/.venvs/nids-transformer-xdomain` (`make setup`).
+- Location: `~/Projects/nids-transformer-xdomain`. The project was moved out of `~/Documents` on 2026-10-26: iCloud "Optimize Mac Storage" had offloaded files there (including git objects), which made reads hang.
 
 ## 7. Next steps
 

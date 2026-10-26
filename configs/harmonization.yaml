@@ -1,7 +1,7 @@
 # Cleaning and harmonisation rules, applied by kaggle/clean/clean.py.
 # The kernel embeds this file verbatim and copies it, with its SHA-256, into its output.
 # Steps run in the order listed under `steps`, separately for each dataset.
-version: 2
+version: 3
 
 common:
   feature_dtype: Float32
@@ -14,7 +14,21 @@ common:
   # Rows are compared through two independent 64-bit hashes of the Float32 features (128 bits in total).
   # -0.0 is normalised to 0.0 first.
   hash_seeds: [0, 2654435769]
-  output_columns: [features, label, attack, family]   # label: Int8 0/1; attack, family: String
+  output_columns: [features, label, attack, family, meta]   # label: Int8 0/1; attack, family: String
+  # meta_* columns identify where a row came from (for split analysis only). They are NEVER features:
+  # they are excluded from hashing, deduplication and conflict detection, and training code must drop them.
+  # When duplicates are removed, the surviving row keeps the meta values of the first occurrence.
+
+# v3 adds only meta_* columns. Each output, with its meta columns dropped, must be byte-identical to the
+# v2 baseline parquet (same rows, same order, same Float32 feature vectors); the run fails otherwise.
+verify_against:
+  version: 2
+  sha256_without_meta:
+    cic2017: afcc091f315f5bc20f82bd3bef0e6c5cbdf75bf6a55daaa73f4ba98f8b3dce11
+    cic2018: e90e12edcf2437aa985b713e6a6b6e7112bab722e205723ec46e7f9f6c325513
+    nf_unsw: 269429ba915489eed41962089ea5731d1535b5364a97e28b9f0e7ed47aada624
+    nf_ton: 0ee6ff21d8d4e1489b0144abcc35cf266ff44c2c3473aa6eb9e5b422f35a65f3
+    nf_cic2018: 236079494c5bc0dc63e7830941a43c04144b16e33ab157193617d21e35f9b6c9
 
 scenario_a:
   description: >-
@@ -29,6 +43,8 @@ scenario_a:
       report_notes:
         - "BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class)."
   class_column: Label
+  # Day file of each row (no flow timestamps exist in the dhoogla "no-metadata" files).
+  meta_columns: {source_file: meta_source_file}
   steps: [fix_class_names, drop_known_invalid_classes, drop_classes, drop_columns, drop_negative_rows, cast,
           dedup, drop_conflicts]
 
@@ -137,6 +153,8 @@ scenario_b:
         - "BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class)."
   label_column: Label     # binary 0/1, kept as `label`
   class_column: Attack    # kept as `attack`
+  # Flow start time (ms since epoch); still dropped as a feature (drop_columns below).
+  meta_columns: {FLOW_START_MILLISECONDS: meta_flow_start_ms}
   steps: [drop_known_invalid_classes, drop_columns, fill_zero, cast, dedup, drop_conflicts]
   known_invalid_classes_reason: *invalid_reason
 

@@ -29,7 +29,7 @@ Status: **agreed plan; splits implemented** (2026-10-26). All counts come from t
 | Val (both) | 107,142 | A: 21,428 per family; B: 10,714 per class | Train caps × 15/70, so val keeps the capped train class proportions. |
 | Test | – | – | Natural class distribution. Size cap of 1,000,000 rows: above it, classes with fewer than 10,000 test rows are kept whole and the rest are sampled proportionally. Only nf_cic2018 goes over the cap (fraction 0.757; attack share moves from 8.7% to 8.9%). |
 
-Model selection metric on source val: macro-F1 for multi-class; F1 on the attack class plus PR-AUC for binary.
+Model selection metric on source val (early stopping, tuning): **macro-F1** for every task, multi-class and binary (mean of the benign and attack F1). **Balanced accuracy** on source val is logged as a secondary metric and is not used for selection. Binary tasks also report attack-class F1 and PR-AUC.
 
 ## 3. Per-class counts
 
@@ -189,7 +189,7 @@ MMD (multi-kernel, Gaussian) and CORAL on the penultimate representation, betwee
 | 3 | Logit-adjusted CE | MMD | unlabeled DA pool | DA |
 | 4 | Logit-adjusted CE | CORAL | unlabeled DA pool | DA |
 
-Steps 1→2 isolate the loss; steps 2→3/4 isolate alignment. **"Ours" = step 3 or 4**; which one is decided by the pre-registered rule in §8, not by target-test results.
+Steps 1→2 isolate the loss; steps 2→3/4 isolate alignment. **Both alignment variants are reported** as "ours" (LA + MMD, LA + CORAL); no choice between them is made, so no selection by source val or target results is needed.
 
 ### Baselines (DG, 5 seeds, same splits, same preprocessing)
 
@@ -236,6 +236,13 @@ A DG model is trained **once per source** and evaluated on its in-domain test an
 | | **Total** | | | | | | | | | **240 final GPU runs (170 transformer + 70 baseline) + 84 tuning runs = 324 GPU runs; 70 CPU runs** | |
 
 The transformer is tuned with CE (H1) and the same hyperparameters are reused for T2–T4, so the steps of the ablation differ only in loss and alignment.
+
+**H1 grid (transformer, CE, 1 seed, at most 10 epochs, per DG config):** width d ∈ {32, 64} × layers ∈ {2, 3} × learning rate ∈ {1e-3, 5e-4}; d_ff = 2d, 4 heads, dropout 0.1. These are 4 sizes; the pilot model (d = 64, 3 layers) is one of them.
+**Selection rule (per DG config):** among the 8 settings, keep those whose best source-val macro-F1 is **within 1 percentage point** of the best setting. From those, pick the **smallest model** (fewest FLOPs per flow, then fewest parameters); remaining ties go to the higher val macro-F1. Params, FLOPs and latency are reported for **every size tried** (§9), not only the selected one.
+
+**H2 grid (MLP, LA, 1 seed, at most 10 epochs, per DG config):** hidden layers ∈ {[256, 128, 64], [128, 64]} × learning rate ∈ {1e-3, 5e-4}; selection by best source-val macro-F1.
+
+**CNN-LSTM:** hyperparameters of the earlier paper, no tuning.
 
 ### Compute estimate (measured by the pilot, 2026-10-26)
 
@@ -291,7 +298,8 @@ Sessions stop after 12 hours. Each kernel works through a queue of runs, skips c
   - Per direction: report mean ± std over seeds, plus a **paired t-test across seeds**.
   - Across directions: compare methods over all directions with **Wilcoxon or Friedman + Nemenyi** (Demšar 2006), using the per-direction seed means.
   - Correct for multiple comparisons with Holm–Bonferroni.
-- **Choosing "ours" between MMD and CORAL:** whichever has the higher mean **source-val** score averaged over all directions. Both are reported in the ablation table.
+- **MMD and CORAL:** both are reported; neither is selected.
+- **Caveat (stated in the paper):** under DA, early stopping uses source-val macro-F1, and alignment lowers source-val scores (pilot, epoch 2–3: MMD 0.853, CORAL 0.815, DG 0.950). Source-val selection therefore tends to prefer epochs with weaker alignment. This is accepted, because the alternative needs target labels.
 - **Decision threshold (binary):** the threshold that maximizes F1 on source val, plus the default 0.5. Both are reported; the target is never used.
 
 ## 9. Efficiency metrics
@@ -320,6 +328,8 @@ Efficiency table, as it will appear in the paper (one row per model and input sh
 | XGBoost | same three | nodes | comparisons / flow | – | – | | | – | | CPU time |
 
 DA variants (T3/T4) have the same inference cost as T2 (alignment is a training-time loss only); their training time and training memory are reported separately.
+
+All four transformer sizes of the H1 grid (d ∈ {32, 64} × layers ∈ {2, 3}) and both MLP sizes of H2 are measured, so the paper can show the accuracy/efficiency trade-off and not only the selected model. Note from the pilot: at d = 64 / 3 layers, the transformer (15.1 M FLOPs per flow) is **heavier than the CNN-LSTM baseline** (10.9 M); the smaller sizes decide whether the "lightweight" claim holds in FLOPs and latency.
 
 **Preliminary values (pilot, untrained weights; size and speed do not depend on training).** T4, torch 2.11; Kaggle CPU with 2 threads.
 

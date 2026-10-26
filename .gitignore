@@ -17,3 +17,7 @@ kaggle/*/build/
 !outputs/splits/split_summary.json
 !outputs/pilot/pilot_report.txt
 !outputs/pilot/pilot_summary.json
+!outputs/grid_w1/grid_report.txt
+!outputs/grid_w1/grid_summary.json
+!outputs/grid_w1/selection.json
+!outputs/grid_w1/efficiency.json

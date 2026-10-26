@@ -28,6 +28,14 @@ def macro_f1(y: torch.Tensor, pred: torch.Tensor, n_classes: int) -> tuple[float
     return float(f1[present].mean()), [float(v) for v in f1]
 
 
+def balanced_accuracy(y: torch.Tensor, pred: torch.Tensor, n_classes: int) -> float:
+    """Mean per-class recall over classes present in y."""
+    cm = torch.bincount(y * n_classes + pred, minlength=n_classes * n_classes).view(n_classes, n_classes).double()
+    support = cm.sum(1)
+    present = support > 0
+    return float((cm.diag()[present] / support[present]).mean())
+
+
 @torch.no_grad()
 def predict_logits(model, x: torch.Tensor, batch: int, amp: bool) -> torch.Tensor:
     model.eval()
@@ -43,6 +51,7 @@ class RunResult:
     epochs_run: int = 0
     best_epoch: int = 0
     best_val: float = float("nan")
+    best_val_balanced_acc: float = float("nan")
     history: list = field(default_factory=list)       # per epoch: train loss, align loss, val metric, times
     train_seconds: float = 0.0
     peak_train_mem_mb: float = 0.0
@@ -50,12 +59,13 @@ class RunResult:
 
 
 def fit(model, xs, ys, xv, yv, n_classes: int, prior: np.ndarray, cfg: dict, *, loss: str, align: str | None = None,
-        xt_pool: torch.Tensor | None = None, max_epochs: int | None = None, seed: int = 0, log=print) -> RunResult:
+        xt_pool: torch.Tensor | None = None, max_epochs: int | None = None, seed: int = 0, lr: float | None = None,
+        log=print) -> RunResult:
     tc, device = cfg["training"], xs.device
     amp = tc["amp"] and device.type == "cuda"
     tau = cfg["loss"]["logit_adjustment_tau"] if loss == "la" else 0.0
     crit = LogitAdjustedCE(prior, tau).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
+    opt = torch.optim.AdamW(model.parameters(), lr=lr or tc["lr"], weight_decay=tc["weight_decay"])
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=tc["lr_factor"], patience=tc["lr_patience"])
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     gen = torch.Generator(device=device).manual_seed(seed)
@@ -102,18 +112,20 @@ def fit(model, xs, ys, xv, yv, n_classes: int, prior: np.ndarray, cfg: dict, *, 
         t1 = time.perf_counter()
         pred = predict_logits(model, xv, tc["eval_batch_size"], amp).argmax(1)
         val, _ = macro_f1(yv, pred, n_classes)
+        val_bacc = balanced_accuracy(yv, pred, n_classes)
         sync(device)
         t_val = time.perf_counter() - t1
         sched.step(val)
         res.history.append({"epoch": epoch, "loss": tot / steps, "align_loss": tot_al / steps if da else None,
-                            "align_weight": w, "val_macro_f1": val, "train_s": t_train, "val_s": t_val,
+                            "align_weight": w, "val_macro_f1": val, "val_balanced_acc": val_bacc, "train_s": t_train, "val_s": t_val,
                             "lr": opt.param_groups[0]["lr"]})
         res.train_seconds += t_train + t_val
         log(f"    epoch {epoch:>2}: loss {tot / steps:.4f}" + (f" align {tot_al / steps:.4f} (w {w:.2f})" if da else "")
-            + f" | val macro-F1 {val:.4f} | train {t_train:.1f}s val {t_val:.1f}s")
+            + f" | val macro-F1 {val:.4f} bal-acc {val_bacc:.4f} | train {t_train:.1f}s val {t_val:.1f}s")
         res.epochs_run = epoch
         if val > res.best_val or np.isnan(res.best_val):
             res.best_val, res.best_epoch, bad = val, epoch, 0
+            res.best_val_balanced_acc = val_bacc
             best_state = copy.deepcopy(model.state_dict())
         else:
             bad += 1

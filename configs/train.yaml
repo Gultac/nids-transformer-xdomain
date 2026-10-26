@@ -1,6 +1,6 @@
 # Training settings shared by the pilot and the experiment grid (docs/SPLIT_PLAN.md sections 1, 5, 7, 9).
 # Kernels embed this file verbatim (scripts/build_kernel.py) and copy it, with its SHA-256, into their output.
-version: 1
+version: 2
 
 # Inputs: kernel outputs of nids-xdomain-clean (cleaning v3) and nids-xdomain-splits (v1). Every file is checked
 # against these SHA-256 values before use.
@@ -81,3 +81,38 @@ pilot:
     - {name: cnnlstm_dg_la_cic2017, model: cnn_lstm, loss: la, source: cic2017, task: a_family, epochs: 3}
     - {name: tf_dg_la_nf_ton, model: transformer, loss: la, source: nf_ton, task: b_binary, epochs: 3, time_inference_on: [nf_ton, nf_cic2018]}
   parallel_check: {name: tf_dg_ce_cic2017_parallel, model: transformer, loss: ce, source: cic2017, task: a_family, epochs: 3}
+
+# Week-1 grid (docs/SPLIT_PLAN.md section 7): tuning H1/H2, then T1, T2, B1, B2 with 5 seeds.
+grid:
+  seeds: [0, 1, 2, 3, 4]
+  tuning_seed: 0
+  tuning_max_epochs: 10
+  # DG configs: one model per source and task, evaluated on its own test set and on every target test set.
+  configs:
+    - {source: cic2017, task: a_family, tests: [cic2017, cic2018]}
+    - {source: cic2018, task: a_family, tests: [cic2018, cic2017]}
+    - {source: nf_unsw, task: b_binary, tests: [nf_unsw, nf_ton, nf_cic2018]}
+    - {source: nf_ton, task: b_binary, tests: [nf_ton, nf_unsw, nf_cic2018]}
+    - {source: nf_cic2018, task: b_binary, tests: [nf_cic2018, nf_unsw, nf_ton]}
+    - {source: nf_ton, task: b_family, tests: [nf_ton, nf_cic2018]}
+    - {source: nf_cic2018, task: b_family, tests: [nf_cic2018, nf_ton]}
+  tuning:
+    H1:
+      model: transformer
+      loss: ce
+      grid: {d_model: [32, 64], n_layers: [2, 3], lr: [1.0e-3, 5.0e-4]}
+      d_ff_factor: 2            # d_ff = 2 * d_model
+      select: {rule: smallest_within, tolerance: 0.01}   # smallest FLOPs/flow within 1 pp of the best val macro-F1
+    H2:
+      model: mlp
+      loss: la
+      grid: {hidden: [[256, 128, 64], [128, 64]], lr: [1.0e-3, 5.0e-4]}
+      select: {rule: best}
+  final:
+    - {block: T1, model: transformer, loss: ce, settings_from: H1}
+    - {block: T2, model: transformer, loss: la, settings_from: H1}
+    - {block: B1, model: mlp, loss: la, settings_from: H2}
+    - {block: B2, model: cnn_lstm, loss: la}
+  # Stop starting new runs once this much session time has passed; the next kernel version resumes from the
+  # previous version's output (attached as an input), skipping completed runs.
+  session_budget_hours: 11.0

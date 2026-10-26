@@ -138,8 +138,9 @@ class CNNLSTM(nn.Module):
         return self.head(self.embed(x))
 
 
-def build(name: str, n_features: int, n_classes: int, cfg: dict) -> nn.Module:
-    p = dict(cfg["models"][name])
+def build(name: str, n_features: int, n_classes: int, cfg: dict, overrides: dict | None = None) -> nn.Module:
+    """Model from configs/train.yaml `models.<name>`, with optional hyperparameter overrides (tuning grids)."""
+    p = {**cfg["models"][name], **(overrides or {})}
     if name == "transformer":
         return TabTransformer(n_features, n_classes, **p)
     if name == "mlp":

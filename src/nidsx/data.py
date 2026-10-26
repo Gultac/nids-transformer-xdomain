@@ -86,7 +86,10 @@ def load_parts(cfg: dict, ds: str, task: str, parts: tuple[str, ...]) -> tuple[d
         else:
             y = None
         x = sub.select(feats).to_numpy().astype(np.float32, copy=False)
-        out[part] = Part(x=x, y=y, n=sub.height)
+        if os.environ.get("NIDSX_SMOKE_ROWS"):          # local smoke tests only: keep the first k rows
+            k = int(os.environ["NIDSX_SMOKE_ROWS"])
+            x, y = x[:k], (y[:k] if y is not None else None)
+        out[part] = Part(x=x, y=y, n=len(x))
     return out, feats
 
 

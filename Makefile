@@ -85,3 +85,20 @@ pilot-smoke: pilot-build
 
 pilot: pilot-build
 	FILE_PATTERN='$(PILOT_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/pilot/build outputs/pilot
+
+# ---- week-1 grid (GPU T4 x2): H1, H2 tuning, then T1, T2, B1, B2 (configs/train.yaml `grid`)
+.PHONY: grid-build grid-smoke grid
+GRID_FILES ?= (grid_report\.txt|grid_summary\.json|selection\.json|efficiency\.json)$$
+
+grid-build:
+	$(PY) scripts/build_kernel.py kaggle/grid_w1 configs/train.yaml src/nidsx
+
+# CPU run of the built kernel on the pilot smoke inputs (600 rows per part, 2 epochs), then a second run that
+# must skip every completed run (resume check). Needs pilot-smoke first.
+grid-smoke: grid-build
+	rm -rf .smoke/grid
+	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/grid $(PY) kaggle/grid_w1/build/grid.py
+	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/grid $(PY) kaggle/grid_w1/build/grid.py 2>&1 | grep -E "runs to do|already complete"
+
+grid: grid-build
+	FILE_PATTERN='$(GRID_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w1/build outputs/grid_w1

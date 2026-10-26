@@ -1,0 +1,96 @@
+"""grid_report.txt / grid_summary.json for the week-1 grid."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+
+
+def _load(out: Path) -> list[dict]:
+    return [json.loads(p.read_text()) for p in sorted((out / "runs").glob("*/result.json"))]
+
+
+def _ms(v: list[float]) -> str:
+    v = [x for x in v if x == x]
+    if not v:
+        return "-"
+    return f"{np.mean(v):.4f}±{np.std(v, ddof=1):.4f}" if len(v) > 1 else f"{v[0]:.4f}"
+
+
+def write_report(cfg: dict, out: Path, status: dict, runtime: float):
+    runs = _load(out)
+    sel = json.loads((out / "selection.json").read_text()) if (out / "selection.json").exists() else {}
+    eff = json.loads((out / "efficiency.json").read_text()) if (out / "efficiency.json").exists() else []
+    gpu_s = sum(r["wall_seconds"] for r in runs)
+    summary = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session_seconds": runtime,
+               "status": status, "selection": sel, "efficiency": eff, "gpu_run_seconds": gpu_s,
+               "runs": [{k: v for k, v in r.items() if k != "fit"} | {"fit": {k: v for k, v in r["fit"].items()}}
+                        for r in runs]}
+    (out / "grid_summary.json").write_text(json.dumps(summary, indent=1, default=float))
+
+    L = ["=" * 120, "Week-1 grid report (H1, H2, T1, T2, B1, B2)",
+         f"generated {summary['generated_utc']} | session {runtime / 3600:.2f} h | sum of run wall time {gpu_s / 3600:.2f} GPU-h",
+         f"status: tuning {status['tuning']}, final {status['final']}, efficiency {status['efficiency']}; "
+         f"runs not done in this session: {len(status['left'])}", "=" * 120]
+    add = L.append
+    if status["left"]:
+        add("not done: " + ", ".join(status["left"][:20]) + (" ..." if len(status["left"]) > 20 else ""))
+
+    tune = [r for r in runs if r["spec"]["phase"] == "tune"]
+    for block in cfg["grid"]["tuning"]:
+        add(f"\n{'1' if block == 'H1' else '2'}. {block} TUNING (source val only; * = selected)")
+        add(f"    {'config':<24}{'setting':<26}{'params':>9}{'FLOPs/flow':>13}{'val macro-F1':>13}{'val bal-acc':>12}"
+            f"{'best ep':>8}{'epochs':>7}{'s/epoch':>8}")
+        for c in cfg["grid"]["configs"]:
+            key = f"{c['source']}__{c['task']}"
+            rows = sorted((r for r in tune if r["spec"]["block"] == block and f"{r['spec']['source']}__{r['spec']['task']}" == key),
+                          key=lambda r: (r["flops"], r["spec"]["lr"]))
+            chosen = sel.get(block, {}).get(key, {}).get("setting")
+            for r in rows:
+                f, h = r["fit"], r["fit"]["history"]
+                spe = float(np.median([e["train_s"] for e in h])) if h else float("nan")
+                mark = " *" if r["spec"]["setting"] == chosen else ""
+                add(f"    {key:<24}{r['spec']['setting']:<26}{r['params']:>9,}{r['flops']:>13,}{f['best_val']:>13.4f}"
+                    f"{f.get('best_val_balanced_acc', float('nan')):>12.4f}{f['best_epoch']:>8}{f['epochs_run']:>7}{spe:>8.1f}{mark}")
+            if chosen:
+                s = sel[block][key]
+                add(f"    {'':<24}-> {chosen} (val {s['val']:.4f}; best setting {s['best_val']:.4f}; FLOPs {s['flops']:,})")
+
+    final = [r for r in runs if r["spec"]["phase"] == "final"]
+    add("\n3. FINAL RUNS (mean±std over seeds; selection/early stopping on source val; test sets never used for choices)")
+    add(f"    {'block':<6}{'model':<12}{'config':<24}{'seeds':>6}{'val macro-F1':>18}{'val bal-acc':>18}{'epochs':>7}{'min/run':>8}")
+    groups = {}
+    for r in final:
+        groups.setdefault((r["spec"]["block"], r["spec"]["model"], f"{r['spec']['source']}__{r['spec']['task']}"), []).append(r)
+    for (b, m, key), rs in sorted(groups.items()):
+        add(f"    {b:<6}{m:<12}{key:<24}{len(rs):>6}{_ms([r['fit']['best_val'] for r in rs]):>18}"
+            f"{_ms([r['fit'].get('best_val_balanced_acc', float('nan')) for r in rs]):>18}"
+            f"{np.mean([r['fit']['epochs_run'] for r in rs]):>7.1f}{np.mean([r['wall_seconds'] for r in rs]) / 60:>8.1f}")
+    add("\n4. TEST RESULTS (macro-F1 / balanced accuracy, mean±std over seeds; ID = in-domain test, others cross-domain)")
+    for (b, m, key), rs in sorted(groups.items()):
+        tests = rs[0].get("tests", {})
+        parts = []
+        for ds in tests:
+            mf = _ms([r["tests"][ds]["argmax"]["macro_f1"] for r in rs if ds in r.get("tests", {})])
+            ba = _ms([r["tests"][ds]["argmax"]["balanced_acc"] for r in rs if ds in r.get("tests", {})])
+            extra = ""
+            if "pr_auc" in tests[ds]:
+                extra = f", PR-AUC {_ms([r['tests'][ds]['pr_auc'] for r in rs])}"
+            parts.append(f"{ds}{' (ID)' if tests[ds]['in_domain'] else ''}: {mf} / {ba}{extra}")
+        add(f"    {b} {m:<11} {key:<24} " + " | ".join(parts))
+
+    if eff:
+        add("\n5. EFFICIENCY (every size tried; latency = ms per 1,000 flows, median)")
+        add(f"    {'model':<12}{'size':<26}{'F/C':>6}{'params':>9}{'FLOPs/flow':>13}{'KiB':>6}{'GPU b32':>8}{'GPU bAMP':>9}"
+            f"{'GPU s32':>8}{'CPU1 b':>8}{'CPU1 s':>8}{'mem b16k':>9}")
+        for e in eff:
+            size = ",".join(f"{k}={v}" for k, v in e["overrides"].items() if k != "d_ff") or "default"
+            g = lambda k: f"{e[k]:>8.1f}" if k in e else f"{'-':>8}"  # noqa: E731
+            add(f"    {e['model']:<12}{size[:25]:<26}{str(e['n_features']) + '/' + str(e['n_classes']):>6}{e['params']:>9,}"
+                f"{e['flops']:>13,}{e['size_bytes'] / 1024:>6.0f}" + g("gpu_fp32_batch_ms") + g("gpu_amp_batch_ms").rjust(9)
+                + g("gpu_fp32_single_ms") + g("cpu1_batch_ms") + g("cpu1_single_ms")
+                + (f"{e['gpu_infer_mem_mb_b16384']:>9.0f}" if "gpu_infer_mem_mb_b16384" in e else f"{'-':>9}"))
+    (out / "grid_report.txt").write_text("\n".join(L) + "\n")
+    print("\n".join(L), flush=True)

@@ -277,7 +277,60 @@ Sessions stop after 12 hours. Each kernel works through a queue of runs, skips c
 - **Choosing "ours" between MMD and CORAL:** whichever has the higher mean **source-val** score averaged over all directions. Both are reported in the ablation table.
 - **Decision threshold (binary):** the threshold that maximizes F1 on source val, plus the default 0.5. Both are reported; the target is never used.
 
-## 9. Open items
+## 9. Efficiency metrics
+
+The title claims "lightweight", so every model is measured with the same protocol. NN models are measured once per **(model, input shape)**: scenario A (61 features, 6 classes), scenario B binary (46 features, 2 classes), scenario B families (46 features, 5 classes). Measurements are made on the T4 in the pilot / training kernels and on the Kaggle CPU; tree models are measured in their CPU kernels.
+
+| Metric | Definition | How it is measured |
+|---|---|---|
+| Parameters | Trainable parameters (NN). Trees: total number of nodes over all trees. | `sum(p.numel())`; RF/XGBoost node counts from the fitted model. |
+| FLOPs per sample | Forward pass for one flow; one multiply-add = 2 FLOPs. Trees: mean number of split comparisons per flow (summed over trees), reported in its own column, not as FLOPs. | `torch.utils.flop_counter.FlopCounterMode` on a single flow. LSTM layers are added analytically (8·(in·h + h²) per step per layer), because the counter does not count cuDNN/aten LSTM ops. |
+| Latency, batch | ms per 1,000 flows, passed as **one batch of 1,000**. | Model forward only (preprocessing reported separately). Median of 20 timed repeats after 5 warm-ups; `torch.cuda.synchronize()` around GPU timings. |
+| Latency, single | ms per 1,000 flows, passed as **1,000 sequential single-flow calls**. | Same protocol. This is the streaming/online case. |
+| Devices for latency | GPU: T4, FP32 eval and AMP (FP16) eval. CPU: Kaggle CPU, `torch.set_num_threads(1)` (deployment-like) and all cores. | Each (device, mode) is a separate column. |
+| Peak GPU memory | `torch.cuda.max_memory_allocated()`: (a) during training (one epoch, batch 2,048, including DA batches for T3/T4); (b) during inference with batch 1,000 and 16,384. | Reset with `torch.cuda.reset_peak_memory_stats()` before each measurement. |
+| Saved model size | Bytes of the saved FP32 `state_dict` (NN); `joblib` (RF) / `ubj` (XGBoost) file size. | Measured after training. |
+| Training cost | Wall time per epoch and total GPU time per run (from the run logs). | Reported per run; summarized per model. |
+
+Efficiency table, as it will appear in the paper (one row per model and input shape; values filled from the measurements):
+
+| Model | Input (features / classes) | Params | FLOPs / flow | GPU batch ms/1k (FP32 / AMP) | GPU single ms/1k | CPU batch ms/1k (1 thread / all) | CPU single ms/1k | Peak GPU mem train / infer | Model size | Train time / run |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Transformer (ours) | 61 / 6 · 46 / 2 · 46 / 5 | | | | | | | | | |
+| MLP | same three | | | | | | | | | |
+| CNN-LSTM | same three | | | | | | | | | |
+| Random Forest | same three | nodes | comparisons / flow | – | – | | | – | | CPU time |
+| XGBoost | same three | nodes | comparisons / flow | – | – | | | – | | CPU time |
+
+DA variants (T3/T4) have the same inference cost as T2 (alignment is a training-time loss only); their training time and training memory are reported separately.
+
+## 10. Post-hoc analyses
+
+Run after the main grid, on saved models and predictions. They are **analyses, not model selection**: nothing here feeds back into hyperparameters or the choice of "ours". CPU kernels unless stated.
+
+### 10.1 Feature-shift analysis (KS test)
+
+- For every direction (source → target) and every feature: two-sample Kolmogorov–Smirnov statistic **D** between the source train sample and the target test sample, both after the source's preprocessing (log1p + standardization fitted on source train). KS is invariant to monotone transforms, so D equals the raw-feature D; preprocessing is applied for consistency with what the model sees.
+- 100,000 rows per side (stratified-proportional subsample, fixed seed) to keep it cheap. With samples this large almost every p-value is ≈ 0, so the paper reports **D as the effect size**, ranks features by D, and gives p-values with Holm correction only for completeness.
+- Also computed on **benign traffic only**, to separate covariate shift within a class from shift caused by different class mixes.
+- Linked to results: Spearman correlation between a feature's D and its importance drop (10.2), and between the mean D of a direction and its cross-domain performance drop.
+
+### 10.2 Feature importance: in-domain vs cross-domain
+
+- **Transformer / MLP / CNN-LSTM:** SHAP values with `shap.GradientExplainer` (background: 500 rows of source train; explained: 2,000 rows stratified by class from the source test set (in-domain) and from each target test set (cross-domain)). All 5 seeds; mean |SHAP| per feature, averaged over seeds. CPU is enough for models this small (estimated < 1 CPU-hour in total).
+- **Transformer, secondary:** CLS-token attention rollout averaged over the same rows, reported with the usual caveat that attention is not an explanation; used only to check agreement with SHAP (Spearman).
+- **RF / XGBoost:** exact TreeSHAP on the same rows.
+- Reported: top-10 features per (model, direction) in-domain vs cross-domain, rank correlation (Spearman, Kendall) between the two rankings, and top-10 overlap. Features with high shift (10.1) and high in-domain importance are flagged as likely causes of cross-domain degradation.
+
+### 10.3 Near-duplicate leakage (agreed in §6)
+
+- For each dataset: exact nearest-neighbour search of every **test** row against the **train sample** in the preprocessed feature space (L2), in chunks on the GPU. **Needs GPU: ≈ 0.3 GPU-hours** in total (largest case ~0.87M train × 1.0M test × 61 features).
+- ε = 1st percentile of nearest-neighbour distances within the train sample (computed on a 100k subsample), fixed before looking at test results. The exact-match rate (distance 0) is reported too.
+- Reported per class: near-duplicate rate, and in-domain scores (from the saved predictions) on the full test set vs on the test rows that have **no** near-duplicate in train.
+
+Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Added to the week-2 budget.
+
+## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.
 - [x] Cleaning v3 (meta columns): all 5 outputs, with `meta_*` dropped, are byte-identical to v2; per-class counts, step counts and feature lists are unchanged (2026-10-26).

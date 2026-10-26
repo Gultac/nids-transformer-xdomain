@@ -1,6 +1,6 @@
 # Subsampling, split and experiment plan
 
-Status: **agreed plan, not implemented yet** (2026-10-26). All counts come from the cleaning baseline (`outputs/clean/cleaning_summary.json`, cleaning v2/v3; v3 only adds `meta_*` columns). The per-class tables were computed exactly from those counts with the split and cap rules below.
+Status: **agreed plan; splits implemented** (2026-10-26). All counts come from the cleaning baseline (`outputs/clean/cleaning_summary.json`, cleaning v2/v3; v3 only adds `meta_*` columns). The per-class tables were computed exactly from those counts with the split and cap rules below.
 
 ---
 
@@ -334,5 +334,6 @@ Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Add
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.
 - [x] Cleaning v3 (meta columns): all 5 outputs, with `meta_*` dropped, are byte-identical to v2; per-class counts, step counts and feature lists are unchanged (2026-10-26).
+- [x] Split kernel `gltaczeynalzade/nids-xdomain-splits` v1 (2026-10-26, `configs/splits.yaml` v1): input SHA-256 values verified; all per-class counts identical to §3 (0 differences); output SHA-256 values in `outputs/splits/split_summary.json`.
 - [ ] Pilot run: measure throughput and replace the per-run time assumptions in §7.
 - [ ] Time-based splits: decision deferred (§6.3).

@@ -1,0 +1,106 @@
+==============================================================================================================
+Split + subsampling report
+generated 2026-10-26T17:14:36Z | runtime 47.7 s
+rules: splits.yaml version 1, sha256 1597763b5dc401dcca65bbac8b316207ba8df67e30605a4c546d4f1300c734cf
+seeds: {'split': 20261026, 'subsample': 20261027, 'da_pool': 20261028}
+==============================================================================================================
+
+1. SIZES USED
+dataset            final       train        val       test  train used   val used  test used   DA pool  attack % train used
+cic2017        2,193,762   1,535,646    329,058    329,058     698,480    149,668    329,058   500,000                28.4%
+cic2018        5,954,446   4,168,124    893,161    893,161     866,426    185,657    893,161   500,000                42.3%
+nf_unsw        1,060,547     742,393    159,077    159,077     566,180    121,317    159,077   500,000                11.7%
+nf_ton         4,045,767   2,832,045    606,861    606,861     768,060    164,579    606,861   500,000                34.9%
+nf_cic2018     8,785,080   6,149,566  1,317,757  1,317,757     743,833    159,386  1,000,000   500,000                32.8%
+
+2. PER-CLASS COUNTS (test sampling fraction shown when the test set was capped)
+
+--- cic2017 (scenario A)
+    class                       family            final      train       val      test  train used  val used  test used  DA pool
+    Benign                      Benign        1,859,679  1,301,777   278,951   278,951     500,000   107,142    278,951  423,658
+    DoS Hulk                    DoS             172,530    120,772    25,879    25,879      85,383    18,298     25,879   39,427
+    DDoS                        DDoS            127,992     89,596    19,198    19,198      89,596    19,198     19,198   29,209
+    DoS GoldenEye               DoS              10,277      7,195     1,541     1,541       7,195     1,541      1,541    2,363
+    FTP-Patator                 BruteForce        5,927      4,149       889       889       4,149       889        889    1,316
+    DoS slowloris               DoS               5,372      3,762       805       805       3,762       805        805    1,276
+    DoS Slowhttptest            DoS               5,228      3,660       784       784       3,660       784        784    1,196
+    SSH-Patator                 BruteForce        3,217      2,253       482       482       2,253       482        482      743
+    Web Attack - Brute Force    Web               1,470      1,030       220       220       1,030       220        220      330
+    Bot                         Botnet            1,397        979       209       209         979       209        209      314
+    Web Attack - XSS            Web                 652        458        97        97         458        97         97      164 *
+    Web Attack - Sql Injection  Web                  21         15         3         3          15         3          3        4 *
+    TOTAL                                     2,193,762  1,535,646   329,058   329,058     698,480   149,668    329,058  500,000
+
+--- cic2018 (scenario A)
+    class                       family            final      train       val      test  train used  val used  test used  DA pool
+    Benign                      Benign        4,743,647  3,320,553   711,547   711,547     500,000   107,142    711,547  398,742
+    DDoS attacks-LOIC-HTTP      DDoS            575,012    402,510    86,251    86,251      49,394    10,585     86,251   48,099
+    DDOS attack-HOIC            DDoS            198,860    139,202    29,829    29,829      49,394    10,584     29,829   16,700
+    DoS attacks-Hulk            DoS             145,199    101,641    21,779    21,779      64,262    13,771     21,779   12,046
+    Bot                         Botnet          144,058    100,842    21,608    21,608     100,000    21,428     21,608   12,058
+    SSH-Bruteforce              BruteForce       94,048     65,834    14,107    14,107      65,834    14,107     14,107    7,860
+    DoS attacks-GoldenEye       DoS              41,392     28,976     6,208     6,208      28,976     6,208      6,208    3,465
+    DoS attacks-Slowloris       DoS               9,660      6,762     1,449     1,449       6,762     1,449      1,449      806
+    DDOS attack-LOIC-UDP        DDoS              1,730      1,212       259       259       1,212       259        259      150
+    Brute Force -Web            Web                 545        383        81        81         383        81         81       50 *
+    Brute Force -XSS            Web                 218        154        32        32         154        32         32       15 *
+    SQL Injection               Web                  77         55        11        11          55        11         11        9 *
+    TOTAL                                     5,954,446  4,168,124   893,161   893,161     866,426   185,657    893,161  500,000
+
+--- nf_unsw (scenario B)
+    class                       family            final      train       val      test  train used  val used  test used  DA pool
+    Benign                      Benign          966,017    676,213   144,902   144,902     500,000   107,142    144,902  455,349
+    Exploits                    Other            39,661     27,763     5,949     5,949      27,763     5,949      5,949   18,782
+    Fuzzers                     Other            26,234     18,364     3,935     3,935      18,364     3,935      3,935   12,405
+    Reconnaissance              Other            11,610      8,128     1,741     1,741       8,128     1,741      1,741    5,430
+    Generic                     Other             5,324      3,728       798       798       3,728       798        798    2,484
+    DoS                         Other             5,229      3,661       784       784       3,661       784        784    2,482
+    Backdoor                    Other             3,470      2,430       520       520       2,430       520        520    1,664
+    Shellcode                   Other             1,638      1,148       245       245       1,148       245        245      766
+    Analysis                    Other             1,226        860       183       183         860       183        183      575
+    Worms                       Other               138         98        20        20          98        20         20       63 *
+    TOTAL                                     1,060,547    742,393   159,077   159,077     566,180   121,317    159,077  500,000
+
+--- nf_ton (scenario B)
+    class                       family            final      train       val      test  train used  val used  test used  DA pool
+    xss                         Web           1,537,877  1,076,515   230,681   230,681      50,000    10,714    230,681  190,552
+    Benign                      Benign          938,842    657,190   140,826   140,826     500,000   107,142    140,826  115,692
+    password                    BruteForce      689,559    482,693   103,433   103,433      50,000    10,714    103,433   85,313
+    ddos                        DDoS            448,407    313,885    67,261    67,261      50,000    10,714     67,261   55,207
+    injection                   Web             333,860    233,702    50,079    50,079      50,000    10,714     50,079   41,187
+    scanning                    Other            35,897     25,129     5,384     5,384      25,129     5,384      5,384    4,433
+    dos                         DoS              34,023     23,817     5,103     5,103      23,817     5,103      5,103    4,228
+    Backdoor                    Other            19,955     13,969     2,993     2,993      13,969     2,993      2,993    2,465
+    mitm                        Other             4,664      3,266       699       699       3,266       699        699      573
+    ransomware                  Other             2,683      1,879       402       402       1,879       402        402      350
+    TOTAL                                     4,045,767  2,832,045   606,861   606,861     768,060   164,579    606,861  500,000
+
+--- nf_cic2018 (scenario B; test sampled with fraction 0.7571 for classes with >= 10,000 test rows)
+    class                       family            final      train       val      test  train used  val used  test used  DA pool
+    Benign                      Benign        8,018,534  5,612,974 1,202,780 1,202,780     500,000   107,142    910,667  456,134
+    DDoS_attacks-LOIC-HTTP      DDoS            265,826    186,080    39,873    39,873      50,000    10,714     30,189   15,123
+    DDOS_attack-HOIC            DDoS            244,060    170,842    36,609    36,609      50,000    10,714     27,718   13,977
+    DoS_attacks-Hulk            DoS             100,071     70,051    15,010    15,010      50,000    10,714     11,365    5,761
+    SSH-Bruteforce              BruteForce       93,980     65,786    14,097    14,097      50,000    10,714     10,673    5,369
+    DoS_attacks-GoldenEye       DoS              27,410     19,188     4,111     4,111      19,188     4,111      4,111    1,554
+    Infilteration               Other            26,483     18,539     3,972     3,972      18,539     3,972      3,972    1,553
+    DoS_attacks-Slowloris       DoS               3,510      2,458       526       526       2,458       526        526      227
+    Bot                         Other             2,804      1,964       420       420       1,964       420        420      156
+    DDOS_attack-LOIC-UDP        DDoS              1,723      1,207       258       258       1,207       258        258      105
+    Brute_Force_-Web            Web                 588        412        88        88         412        88         88       36 *
+    SQL_Injection               Web                  91         65        13        13          65        13         13        5 *
+    TOTAL                                     8,785,080  6,149,566 1,317,757 1,317,757     743,833   159,386  1,000,000  500,000
+
+(* = fewer than 100 test rows; DA pool class counts are diagnostics only, the pool is drawn without labels)
+
+3. FILES
+  input  notebooks/gltaczeynalzade/nids-xdomain-clean/clean/cic2017.parquet  sha256 cac805fd2780b89231cc6dd65a14543101dcd1389834ff8ee172776a9cbf06ef
+  output cic2017.parquet        sha256 f4713dda805f29b4843e71e70ad814cdc9332563c049507ab16295bc6ba4409e
+  input  notebooks/gltaczeynalzade/nids-xdomain-clean/clean/cic2018.parquet  sha256 f3250866dacd4bbc32ce970de8c0b412e004f16f618d85e7eddda2aae921f173
+  output cic2018.parquet        sha256 3bc7e421cff35c72d2ae88341f7fb06705498e351963650716a8d0418d7a8b25
+  input  notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_unsw.parquet  sha256 597733c5c63fdb91e3f3267e3224d78cf3a99ee5489a4c7783d6811ff5c54d87
+  output nf_unsw.parquet        sha256 297762fed9e4495c60eebc84c1295b807f7c39662f5d5f3a7f7065f69fbf3d90
+  input  notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_ton.parquet  sha256 7848f31b6cd79e8846a859e8cdbd61aafa6d6eee659fcbb7bd1d94c3c5aa75d6
+  output nf_ton.parquet         sha256 a0b53b0411ff2602f9a0cadb3fbbd7a233c2f1887dc0a567c757395b77124ac8
+  input  notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_cic2018.parquet  sha256 0be9e5d3a3791cc80ba46f6741a5edaa3fdd61834f0508c38c9e6a15b879afef
+  output nf_cic2018.parquet     sha256 b8cf09b7c6690700ef9dc577ed2add5c2560cf13a4cddfb4b1e59ee73e6d7950

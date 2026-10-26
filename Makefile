@@ -51,3 +51,20 @@ clean-status:
 
 clean-pull:
 	SKIP_PUSH=1 FILE_PATTERN='$(CLEAN_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/clean/build outputs/clean
+
+# ---- split + subsampling kernel (rules: configs/splits.yaml)
+.PHONY: splits-build splits-smoke splits
+SPLITS_FILES ?= split_(report\.txt|summary\.json)$$
+
+splits-build:
+	$(PY) scripts/build_kernel.py kaggle/splits configs/splits.yaml
+
+# Label-only inputs with the exact cleaned per-class counts; results must match docs/SPLIT_PLAN.md.
+splits-smoke: splits-build
+	rm -rf .smoke/splits
+	$(PY) scripts/make_fake_split_input.py outputs/clean/cleaning_summary.json .smoke/splits/input
+	SPLITS_INPUT=.smoke/splits/input SPLITS_OUT=.smoke/splits/out SPLITS_SKIP_SHA=1 $(PY) kaggle/splits/build/splits.py
+
+# Push, wait, download the report and summary into outputs/splits/ (split files stay on Kaggle).
+splits: splits-build
+	FILE_PATTERN='$(SPLITS_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/splits/build outputs/splits

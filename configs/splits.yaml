@@ -1,0 +1,41 @@
+# Split + subsampling rules (docs/SPLIT_PLAN.md sections 1-3), applied by kaggle/splits/splits.py.
+# The kernel embeds this file verbatim and copies it, with its SHA-256, into its output.
+version: 1
+
+# Cleaned inputs: kernel output of gltaczeynalzade/nids-xdomain-clean (cleaning v3). Each file is checked
+# against this SHA-256 before use; the run fails on any mismatch.
+inputs:
+  kernel: gltaczeynalzade/nids-xdomain-clean
+  files:
+    cic2017: {file: cic2017.parquet, sha256: cac805fd2780b89231cc6dd65a14543101dcd1389834ff8ee172776a9cbf06ef, scenario: a}
+    cic2018: {file: cic2018.parquet, sha256: f3250866dacd4bbc32ce970de8c0b412e004f16f618d85e7eddda2aae921f173, scenario: a}
+    nf_unsw: {file: nf_unsw.parquet, sha256: 597733c5c63fdb91e3f3267e3224d78cf3a99ee5489a4c7783d6811ff5c54d87, scenario: b}
+    nf_ton: {file: nf_ton.parquet, sha256: 7848f31b6cd79e8846a859e8cdbd61aafa6d6eee659fcbb7bd1d94c3c5aa75d6, scenario: b}
+    nf_cic2018: {file: nf_cic2018.parquet, sha256: 0be9e5d3a3791cc80ba46f6741a5edaa3fdd61834f0508c38c9e6a15b879afef, scenario: b}
+
+seeds:
+  split: 20261026       # train/val/test assignment
+  subsample: 20261027   # train/val caps and test sampling
+  da_pool: 20261028     # label-agnostic DA pool
+# Per-class random streams: numpy default_rng([seed, crc32(class name)]), so a class's assignment does not
+# depend on which other classes exist or on their order.
+
+split:
+  stratify_on: attack       # original class name
+  val_fraction: 0.15        # per class: val = floor(0.15 n), test = floor(0.15 n), train = rest
+  test_fraction: 0.15
+
+caps:
+  benign_class: Benign
+  train:
+    benign: 500000
+    scenario_a_per_family: 100000   # shared within a family smallest class first (water-filling)
+    scenario_b_per_class: 50000
+  val_factor: 0.2142857142857143    # 15/70; val caps = int(train cap * val_factor)
+
+test_sample:
+  max_rows: 1000000          # per dataset
+  keep_whole_below: 10000    # classes with fewer test rows are kept whole; the rest are sampled proportionally
+
+da_pool:
+  rows: 500000               # uniform random sample of the target's train split, drawn without labels

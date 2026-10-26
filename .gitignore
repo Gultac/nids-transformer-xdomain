@@ -13,3 +13,5 @@ kaggle/*/build/
 !outputs/eda/label_distribution.csv
 !outputs/clean/cleaning_report.txt
 !outputs/clean/cleaning_summary.json
+!outputs/splits/split_report.txt
+!outputs/splits/split_summary.json

@@ -1,0 +1,764 @@
+{
+ "generated_utc": "2026-10-26T17:14:36Z",
+ "runtime_seconds": 47.7,
+ "config_version": 1,
+ "config_sha256": "1597763b5dc401dcca65bbac8b316207ba8df67e30605a4c546d4f1300c734cf",
+ "seeds": {
+  "split": 20261026,
+  "subsample": 20261027,
+  "da_pool": 20261028
+ },
+ "versions": {
+  "polars": "1.35.2",
+  "numpy": "2.1.3",
+  "python": "3.13.15"
+ },
+ "datasets": {
+  "cic2017": {
+   "input": {
+    "file": "notebooks/gltaczeynalzade/nids-xdomain-clean/clean/cic2017.parquet",
+    "sha256": "cac805fd2780b89231cc6dd65a14543101dcd1389834ff8ee172776a9cbf06ef",
+    "rows": 2193762
+   },
+   "output": {
+    "file": "cic2017.parquet",
+    "sha256": "f4713dda805f29b4843e71e70ad814cdc9332563c049507ab16295bc6ba4409e",
+    "bytes": 7062953
+   },
+   "scenario": "a",
+   "test_sample_fraction": 1.0,
+   "classes": {
+    "Benign": {
+     "family": "Benign",
+     "final": 1859679,
+     "train": 1301777,
+     "val": 278951,
+     "test": 278951,
+     "train_used": 500000,
+     "val_used": 107142,
+     "test_used": 278951,
+     "da_pool": 423658
+    },
+    "Bot": {
+     "family": "Botnet",
+     "final": 1397,
+     "train": 979,
+     "val": 209,
+     "test": 209,
+     "train_used": 979,
+     "val_used": 209,
+     "test_used": 209,
+     "da_pool": 314
+    },
+    "DDoS": {
+     "family": "DDoS",
+     "final": 127992,
+     "train": 89596,
+     "val": 19198,
+     "test": 19198,
+     "train_used": 89596,
+     "val_used": 19198,
+     "test_used": 19198,
+     "da_pool": 29209
+    },
+    "DoS GoldenEye": {
+     "family": "DoS",
+     "final": 10277,
+     "train": 7195,
+     "val": 1541,
+     "test": 1541,
+     "train_used": 7195,
+     "val_used": 1541,
+     "test_used": 1541,
+     "da_pool": 2363
+    },
+    "DoS Hulk": {
+     "family": "DoS",
+     "final": 172530,
+     "train": 120772,
+     "val": 25879,
+     "test": 25879,
+     "train_used": 85383,
+     "val_used": 18298,
+     "test_used": 25879,
+     "da_pool": 39427
+    },
+    "DoS Slowhttptest": {
+     "family": "DoS",
+     "final": 5228,
+     "train": 3660,
+     "val": 784,
+     "test": 784,
+     "train_used": 3660,
+     "val_used": 784,
+     "test_used": 784,
+     "da_pool": 1196
+    },
+    "DoS slowloris": {
+     "family": "DoS",
+     "final": 5372,
+     "train": 3762,
+     "val": 805,
+     "test": 805,
+     "train_used": 3762,
+     "val_used": 805,
+     "test_used": 805,
+     "da_pool": 1276
+    },
+    "FTP-Patator": {
+     "family": "BruteForce",
+     "final": 5927,
+     "train": 4149,
+     "val": 889,
+     "test": 889,
+     "train_used": 4149,
+     "val_used": 889,
+     "test_used": 889,
+     "da_pool": 1316
+    },
+    "SSH-Patator": {
+     "family": "BruteForce",
+     "final": 3217,
+     "train": 2253,
+     "val": 482,
+     "test": 482,
+     "train_used": 2253,
+     "val_used": 482,
+     "test_used": 482,
+     "da_pool": 743
+    },
+    "Web Attack - Brute Force": {
+     "family": "Web",
+     "final": 1470,
+     "train": 1030,
+     "val": 220,
+     "test": 220,
+     "train_used": 1030,
+     "val_used": 220,
+     "test_used": 220,
+     "da_pool": 330
+    },
+    "Web Attack - Sql Injection": {
+     "family": "Web",
+     "final": 21,
+     "train": 15,
+     "val": 3,
+     "test": 3,
+     "train_used": 15,
+     "val_used": 3,
+     "test_used": 3,
+     "da_pool": 4
+    },
+    "Web Attack - XSS": {
+     "family": "Web",
+     "final": 652,
+     "train": 458,
+     "val": 97,
+     "test": 97,
+     "train_used": 458,
+     "val_used": 97,
+     "test_used": 97,
+     "da_pool": 164
+    }
+   },
+   "totals": {
+    "final": 2193762,
+    "train": 1535646,
+    "val": 329058,
+    "test": 329058,
+    "train_used": 698480,
+    "val_used": 149668,
+    "test_used": 329058,
+    "da_pool": 500000
+   }
+  },
+  "cic2018": {
+   "input": {
+    "file": "notebooks/gltaczeynalzade/nids-xdomain-clean/clean/cic2018.parquet",
+    "sha256": "f3250866dacd4bbc32ce970de8c0b412e004f16f618d85e7eddda2aae921f173",
+    "rows": 5954446
+   },
+   "output": {
+    "file": "cic2018.parquet",
+    "sha256": "3bc7e421cff35c72d2ae88341f7fb06705498e351963650716a8d0418d7a8b25",
+    "bytes": 18635701
+   },
+   "scenario": "a",
+   "test_sample_fraction": 1.0,
+   "classes": {
+    "Benign": {
+     "family": "Benign",
+     "final": 4743647,
+     "train": 3320553,
+     "val": 711547,
+     "test": 711547,
+     "train_used": 500000,
+     "val_used": 107142,
+     "test_used": 711547,
+     "da_pool": 398742
+    },
+    "Bot": {
+     "family": "Botnet",
+     "final": 144058,
+     "train": 100842,
+     "val": 21608,
+     "test": 21608,
+     "train_used": 100000,
+     "val_used": 21428,
+     "test_used": 21608,
+     "da_pool": 12058
+    },
+    "Brute Force -Web": {
+     "family": "Web",
+     "final": 545,
+     "train": 383,
+     "val": 81,
+     "test": 81,
+     "train_used": 383,
+     "val_used": 81,
+     "test_used": 81,
+     "da_pool": 50
+    },
+    "Brute Force -XSS": {
+     "family": "Web",
+     "final": 218,
+     "train": 154,
+     "val": 32,
+     "test": 32,
+     "train_used": 154,
+     "val_used": 32,
+     "test_used": 32,
+     "da_pool": 15
+    },
+    "DDOS attack-HOIC": {
+     "family": "DDoS",
+     "final": 198860,
+     "train": 139202,
+     "val": 29829,
+     "test": 29829,
+     "train_used": 49394,
+     "val_used": 10584,
+     "test_used": 29829,
+     "da_pool": 16700
+    },
+    "DDOS attack-LOIC-UDP": {
+     "family": "DDoS",
+     "final": 1730,
+     "train": 1212,
+     "val": 259,
+     "test": 259,
+     "train_used": 1212,
+     "val_used": 259,
+     "test_used": 259,
+     "da_pool": 150
+    },
+    "DDoS attacks-LOIC-HTTP": {
+     "family": "DDoS",
+     "final": 575012,
+     "train": 402510,
+     "val": 86251,
+     "test": 86251,
+     "train_used": 49394,
+     "val_used": 10585,
+     "test_used": 86251,
+     "da_pool": 48099
+    },
+    "DoS attacks-GoldenEye": {
+     "family": "DoS",
+     "final": 41392,
+     "train": 28976,
+     "val": 6208,
+     "test": 6208,
+     "train_used": 28976,
+     "val_used": 6208,
+     "test_used": 6208,
+     "da_pool": 3465
+    },
+    "DoS attacks-Hulk": {
+     "family": "DoS",
+     "final": 145199,
+     "train": 101641,
+     "val": 21779,
+     "test": 21779,
+     "train_used": 64262,
+     "val_used": 13771,
+     "test_used": 21779,
+     "da_pool": 12046
+    },
+    "DoS attacks-Slowloris": {
+     "family": "DoS",
+     "final": 9660,
+     "train": 6762,
+     "val": 1449,
+     "test": 1449,
+     "train_used": 6762,
+     "val_used": 1449,
+     "test_used": 1449,
+     "da_pool": 806
+    },
+    "SQL Injection": {
+     "family": "Web",
+     "final": 77,
+     "train": 55,
+     "val": 11,
+     "test": 11,
+     "train_used": 55,
+     "val_used": 11,
+     "test_used": 11,
+     "da_pool": 9
+    },
+    "SSH-Bruteforce": {
+     "family": "BruteForce",
+     "final": 94048,
+     "train": 65834,
+     "val": 14107,
+     "test": 14107,
+     "train_used": 65834,
+     "val_used": 14107,
+     "test_used": 14107,
+     "da_pool": 7860
+    }
+   },
+   "totals": {
+    "final": 5954446,
+    "train": 4168124,
+    "val": 893161,
+    "test": 893161,
+    "train_used": 866426,
+    "val_used": 185657,
+    "test_used": 893161,
+    "da_pool": 500000
+   }
+  },
+  "nf_unsw": {
+   "input": {
+    "file": "notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_unsw.parquet",
+    "sha256": "597733c5c63fdb91e3f3267e3224d78cf3a99ee5489a4c7783d6811ff5c54d87",
+    "rows": 1060547
+   },
+   "output": {
+    "file": "nf_unsw.parquet",
+    "sha256": "297762fed9e4495c60eebc84c1295b807f7c39662f5d5f3a7f7065f69fbf3d90",
+    "bytes": 3455341
+   },
+   "scenario": "b",
+   "test_sample_fraction": 1.0,
+   "classes": {
+    "Analysis": {
+     "family": "Other",
+     "final": 1226,
+     "train": 860,
+     "val": 183,
+     "test": 183,
+     "train_used": 860,
+     "val_used": 183,
+     "test_used": 183,
+     "da_pool": 575
+    },
+    "Backdoor": {
+     "family": "Other",
+     "final": 3470,
+     "train": 2430,
+     "val": 520,
+     "test": 520,
+     "train_used": 2430,
+     "val_used": 520,
+     "test_used": 520,
+     "da_pool": 1664
+    },
+    "Benign": {
+     "family": "Benign",
+     "final": 966017,
+     "train": 676213,
+     "val": 144902,
+     "test": 144902,
+     "train_used": 500000,
+     "val_used": 107142,
+     "test_used": 144902,
+     "da_pool": 455349
+    },
+    "DoS": {
+     "family": "Other",
+     "final": 5229,
+     "train": 3661,
+     "val": 784,
+     "test": 784,
+     "train_used": 3661,
+     "val_used": 784,
+     "test_used": 784,
+     "da_pool": 2482
+    },
+    "Exploits": {
+     "family": "Other",
+     "final": 39661,
+     "train": 27763,
+     "val": 5949,
+     "test": 5949,
+     "train_used": 27763,
+     "val_used": 5949,
+     "test_used": 5949,
+     "da_pool": 18782
+    },
+    "Fuzzers": {
+     "family": "Other",
+     "final": 26234,
+     "train": 18364,
+     "val": 3935,
+     "test": 3935,
+     "train_used": 18364,
+     "val_used": 3935,
+     "test_used": 3935,
+     "da_pool": 12405
+    },
+    "Generic": {
+     "family": "Other",
+     "final": 5324,
+     "train": 3728,
+     "val": 798,
+     "test": 798,
+     "train_used": 3728,
+     "val_used": 798,
+     "test_used": 798,
+     "da_pool": 2484
+    },
+    "Reconnaissance": {
+     "family": "Other",
+     "final": 11610,
+     "train": 8128,
+     "val": 1741,
+     "test": 1741,
+     "train_used": 8128,
+     "val_used": 1741,
+     "test_used": 1741,
+     "da_pool": 5430
+    },
+    "Shellcode": {
+     "family": "Other",
+     "final": 1638,
+     "train": 1148,
+     "val": 245,
+     "test": 245,
+     "train_used": 1148,
+     "val_used": 245,
+     "test_used": 245,
+     "da_pool": 766
+    },
+    "Worms": {
+     "family": "Other",
+     "final": 138,
+     "train": 98,
+     "val": 20,
+     "test": 20,
+     "train_used": 98,
+     "val_used": 20,
+     "test_used": 20,
+     "da_pool": 63
+    }
+   },
+   "totals": {
+    "final": 1060547,
+    "train": 742393,
+    "val": 159077,
+    "test": 159077,
+    "train_used": 566180,
+    "val_used": 121317,
+    "test_used": 159077,
+    "da_pool": 500000
+   }
+  },
+  "nf_ton": {
+   "input": {
+    "file": "notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_ton.parquet",
+    "sha256": "7848f31b6cd79e8846a859e8cdbd61aafa6d6eee659fcbb7bd1d94c3c5aa75d6",
+    "rows": 4045767
+   },
+   "output": {
+    "file": "nf_ton.parquet",
+    "sha256": "a0b53b0411ff2602f9a0cadb3fbbd7a233c2f1887dc0a567c757395b77124ac8",
+    "bytes": 12732728
+   },
+   "scenario": "b",
+   "test_sample_fraction": 1.0,
+   "classes": {
+    "Backdoor": {
+     "family": "Other",
+     "final": 19955,
+     "train": 13969,
+     "val": 2993,
+     "test": 2993,
+     "train_used": 13969,
+     "val_used": 2993,
+     "test_used": 2993,
+     "da_pool": 2465
+    },
+    "Benign": {
+     "family": "Benign",
+     "final": 938842,
+     "train": 657190,
+     "val": 140826,
+     "test": 140826,
+     "train_used": 500000,
+     "val_used": 107142,
+     "test_used": 140826,
+     "da_pool": 115692
+    },
+    "ddos": {
+     "family": "DDoS",
+     "final": 448407,
+     "train": 313885,
+     "val": 67261,
+     "test": 67261,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 67261,
+     "da_pool": 55207
+    },
+    "dos": {
+     "family": "DoS",
+     "final": 34023,
+     "train": 23817,
+     "val": 5103,
+     "test": 5103,
+     "train_used": 23817,
+     "val_used": 5103,
+     "test_used": 5103,
+     "da_pool": 4228
+    },
+    "injection": {
+     "family": "Web",
+     "final": 333860,
+     "train": 233702,
+     "val": 50079,
+     "test": 50079,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 50079,
+     "da_pool": 41187
+    },
+    "mitm": {
+     "family": "Other",
+     "final": 4664,
+     "train": 3266,
+     "val": 699,
+     "test": 699,
+     "train_used": 3266,
+     "val_used": 699,
+     "test_used": 699,
+     "da_pool": 573
+    },
+    "password": {
+     "family": "BruteForce",
+     "final": 689559,
+     "train": 482693,
+     "val": 103433,
+     "test": 103433,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 103433,
+     "da_pool": 85313
+    },
+    "ransomware": {
+     "family": "Other",
+     "final": 2683,
+     "train": 1879,
+     "val": 402,
+     "test": 402,
+     "train_used": 1879,
+     "val_used": 402,
+     "test_used": 402,
+     "da_pool": 350
+    },
+    "scanning": {
+     "family": "Other",
+     "final": 35897,
+     "train": 25129,
+     "val": 5384,
+     "test": 5384,
+     "train_used": 25129,
+     "val_used": 5384,
+     "test_used": 5384,
+     "da_pool": 4433
+    },
+    "xss": {
+     "family": "Web",
+     "final": 1537877,
+     "train": 1076515,
+     "val": 230681,
+     "test": 230681,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 230681,
+     "da_pool": 190552
+    }
+   },
+   "totals": {
+    "final": 4045767,
+    "train": 2832045,
+    "val": 606861,
+    "test": 606861,
+    "train_used": 768060,
+    "val_used": 164579,
+    "test_used": 606861,
+    "da_pool": 500000
+   }
+  },
+  "nf_cic2018": {
+   "input": {
+    "file": "notebooks/gltaczeynalzade/nids-xdomain-clean/clean/nf_cic2018.parquet",
+    "sha256": "0be9e5d3a3791cc80ba46f6741a5edaa3fdd61834f0508c38c9e6a15b879afef",
+    "rows": 8785080
+   },
+   "output": {
+    "file": "nf_cic2018.parquet",
+    "sha256": "b8cf09b7c6690700ef9dc577ed2add5c2560cf13a4cddfb4b1e59ee73e6d7950",
+    "bytes": 27089569
+   },
+   "scenario": "b",
+   "test_sample_fraction": 0.7571350284208813,
+   "classes": {
+    "Benign": {
+     "family": "Benign",
+     "final": 8018534,
+     "train": 5612974,
+     "val": 1202780,
+     "test": 1202780,
+     "train_used": 500000,
+     "val_used": 107142,
+     "test_used": 910667,
+     "da_pool": 456134
+    },
+    "Bot": {
+     "family": "Other",
+     "final": 2804,
+     "train": 1964,
+     "val": 420,
+     "test": 420,
+     "train_used": 1964,
+     "val_used": 420,
+     "test_used": 420,
+     "da_pool": 156
+    },
+    "Brute_Force_-Web": {
+     "family": "Web",
+     "final": 588,
+     "train": 412,
+     "val": 88,
+     "test": 88,
+     "train_used": 412,
+     "val_used": 88,
+     "test_used": 88,
+     "da_pool": 36
+    },
+    "DDOS_attack-HOIC": {
+     "family": "DDoS",
+     "final": 244060,
+     "train": 170842,
+     "val": 36609,
+     "test": 36609,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 27718,
+     "da_pool": 13977
+    },
+    "DDOS_attack-LOIC-UDP": {
+     "family": "DDoS",
+     "final": 1723,
+     "train": 1207,
+     "val": 258,
+     "test": 258,
+     "train_used": 1207,
+     "val_used": 258,
+     "test_used": 258,
+     "da_pool": 105
+    },
+    "DDoS_attacks-LOIC-HTTP": {
+     "family": "DDoS",
+     "final": 265826,
+     "train": 186080,
+     "val": 39873,
+     "test": 39873,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 30189,
+     "da_pool": 15123
+    },
+    "DoS_attacks-GoldenEye": {
+     "family": "DoS",
+     "final": 27410,
+     "train": 19188,
+     "val": 4111,
+     "test": 4111,
+     "train_used": 19188,
+     "val_used": 4111,
+     "test_used": 4111,
+     "da_pool": 1554
+    },
+    "DoS_attacks-Hulk": {
+     "family": "DoS",
+     "final": 100071,
+     "train": 70051,
+     "val": 15010,
+     "test": 15010,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 11365,
+     "da_pool": 5761
+    },
+    "DoS_attacks-Slowloris": {
+     "family": "DoS",
+     "final": 3510,
+     "train": 2458,
+     "val": 526,
+     "test": 526,
+     "train_used": 2458,
+     "val_used": 526,
+     "test_used": 526,
+     "da_pool": 227
+    },
+    "Infilteration": {
+     "family": "Other",
+     "final": 26483,
+     "train": 18539,
+     "val": 3972,
+     "test": 3972,
+     "train_used": 18539,
+     "val_used": 3972,
+     "test_used": 3972,
+     "da_pool": 1553
+    },
+    "SQL_Injection": {
+     "family": "Web",
+     "final": 91,
+     "train": 65,
+     "val": 13,
+     "test": 13,
+     "train_used": 65,
+     "val_used": 13,
+     "test_used": 13,
+     "da_pool": 5
+    },
+    "SSH-Bruteforce": {
+     "family": "BruteForce",
+     "final": 93980,
+     "train": 65786,
+     "val": 14097,
+     "test": 14097,
+     "train_used": 50000,
+     "val_used": 10714,
+     "test_used": 10673,
+     "da_pool": 5369
+    }
+   },
+   "totals": {
+    "final": 8785080,
+    "train": 6149566,
+    "val": 1317757,
+    "test": 1317757,
+    "train_used": 743833,
+    "val_used": 159386,
+    "test_used": 1000000,
+    "da_pool": 500000
+   }
+  }
+ }
+}

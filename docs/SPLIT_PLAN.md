@@ -233,7 +233,7 @@ A DG model is trained **once per source** and evaluated on its in-domain test an
 | B4 | XGBoost | post-hoc LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | CPU |
 | H1 | Transformer tuning | CE | – | DG | 2 | 3 | 2 | 7 × 8 settings | 1 | 56 | GPU |
 | H2 | MLP tuning | LA | – | DG | 2 | 3 | 2 | 7 × 4 settings | 1 | 28 | GPU |
-| | **Total** | | | | | | | | | **190 final GPU runs + 84 tuning runs; 70 CPU runs** | |
+| | **Total** | | | | | | | | | **240 final GPU runs (170 transformer + 70 baseline) + 84 tuning runs = 324 GPU runs; 70 CPU runs** | |
 
 The transformer is tuned with CE (H1) and the same hyperparameters are reused for T2–T4, so the steps of the ablation differ only in loss and alignment.
 

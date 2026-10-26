@@ -102,7 +102,10 @@ grid:
       loss: ce
       grid: {d_model: [32, 64], n_layers: [2, 3], lr: [1.0e-3, 5.0e-4]}
       d_ff_factor: 2            # d_ff = 2 * d_model
-      select: {rule: smallest_within, tolerance: 0.01}   # smallest FLOPs/flow within 1 pp of the best val macro-F1
+      # ONE size for the whole paper: each size scored by its mean (over all 7 DG configs) of the per-config best
+      # val macro-F1 over learning rates; the size with the fewest FLOPs/flow within 1 pp of the best mean wins.
+      # The learning rate is then chosen per config for that size.
+      select: {rule: smallest_within_mean, tolerance: 0.01}
     H2:
       model: mlp
       loss: la

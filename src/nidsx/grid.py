@@ -220,23 +220,57 @@ def execute(specs: list[dict], out: Path, cfg: dict, budget_s: float) -> list[st
     return deferred + failed
 
 
+def _size_key(st: dict) -> str:
+    return json.dumps(st["overrides"], sort_keys=True)
+
+
 def select(cfg: dict, out: Path) -> dict:
-    """Per tuning block and DG config, the setting chosen by the block's rule (source-val macro-F1 only)."""
-    g, sel = cfg["grid"], {}
+    """Settings chosen by each tuning block's rule (source-val macro-F1 of the tuning runs only).
+
+    best: per DG config, the setting with the highest val macro-F1.
+    smallest_within_mean: ONE model size for all DG configs. Per config and size, the best learning rate is
+    taken; each size is scored by the mean of those values over all configs; the size with the fewest
+    FLOPs/flow (then params) among sizes within `tolerance` of the best mean is chosen. The learning rate is
+    then chosen per config for that size (highest val; exact ties go to grid order).
+    """
+    g, sel = cfg["grid"], {"size_selection": {}}
     for block, t in g["tuning"].items():
-        sel[block] = {}
+        rows = {}
         for c in g["configs"]:
-            rows = []
+            rows[ckey(c)] = []
             for st in settings(t):
                 rid = f"{block}__{t['model']}__{st['tag']}__{ckey(c)}__s{g['tuning_seed']}"
                 r = json.loads((out / "runs" / rid / "result.json").read_text())
-                rows.append({**st, "setting": st["tag"], "val": r["fit"]["best_val"], "flops": r["flops"], "params": r["params"]})
-            best = max(r["val"] for r in rows)
-            if t["select"]["rule"] == "smallest_within":
-                cands = [r for r in rows if r["val"] >= best - t["select"]["tolerance"]]
-                chosen = min(cands, key=lambda r: (r["flops"], r["params"], -r["val"]))
+                rows[ckey(c)].append({**st, "setting": st["tag"], "size": _size_key(st), "val": r["fit"]["best_val"],
+                                      "flops": r["flops"], "params": r["params"]})
+        rule = t["select"]["rule"]
+        if rule == "smallest_within_mean":
+            sizes = list(dict.fromkeys(_size_key(st) for st in settings(t)))
+            table = []
+            for sz in sizes:
+                per = {k: max(r["val"] for r in rs if r["size"] == sz) for k, rs in rows.items()}
+                any_rows = [r for rs in rows.values() for r in rs if r["size"] == sz]
+                table.append({"size": sz, "overrides": json.loads(sz), "mean_val": float(np.mean(list(per.values()))),
+                              "per_config_val": per, "flops_mean": float(np.mean([r["flops"] for r in any_rows])),
+                              "params_mean": float(np.mean([r["params"] for r in any_rows]))})
+            best_mean = max(s["mean_val"] for s in table)
+            cands = [s for s in table if s["mean_val"] >= best_mean - t["select"]["tolerance"]]
+            size = min(cands, key=lambda s: (s["flops_mean"], s["params_mean"], -s["mean_val"]))
+            for s in table:
+                s["within_tolerance"] = s in cands
+                s["selected"] = s is size
+            sel["size_selection"][block] = {"rule": rule, "tolerance": t["select"]["tolerance"],
+                                            "best_mean_val": best_mean, "selected": size["size"], "sizes": table}
+        sel[block] = {}
+        for c in g["configs"]:
+            rs = rows[ckey(c)]
+            best = max(r["val"] for r in rs)
+            if rule == "smallest_within_mean":
+                chosen = max((r for r in rs if r["size"] == size["size"]), key=lambda r: r["val"])
+            elif rule == "best":
+                chosen = max(rs, key=lambda r: (r["val"], -r["flops"]))
             else:
-                chosen = max(rows, key=lambda r: (r["val"], -r["flops"]))
+                raise ValueError(f"unknown selection rule {rule}")
             sel[block][ckey(c)] = {"setting": chosen["setting"], "overrides": chosen["overrides"], "lr": chosen["lr"],
                                    "val": chosen["val"], "best_val": best, "flops": chosen["flops"], "params": chosen["params"]}
     return sel

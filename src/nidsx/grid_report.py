@@ -58,6 +58,15 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float):
                 s = sel[block][key]
                 add(f"    {'':<24}-> {chosen} (val {s['val']:.4f}; best setting {s['best_val']:.4f}; FLOPs {s['flops']:,})")
 
+    for block, ss in sel.get("size_selection", {}).items():
+        add(f"\n   {block} SIZE SELECTION ({ss['rule']}, tolerance {ss['tolerance']:.3f}; mean over all DG configs of the "
+            f"per-config best val macro-F1 over learning rates; * = selected, + = within tolerance)")
+        add(f"    {'size':<46}{'FLOPs/flow (mean)':>18}{'params (mean)':>15}{'mean val':>10}")
+        for s in ss["sizes"]:
+            mark = " *" if s["selected"] else (" +" if s["within_tolerance"] else "")
+            add(f"    {s['size']:<46}{s['flops_mean']:>18,.0f}{s['params_mean']:>15,.0f}{s['mean_val']:>10.4f}{mark}")
+        add(f"    -> {ss['selected']} (best mean {ss['best_mean_val']:.4f})")
+
     final = [r for r in runs if r["spec"]["phase"] == "final"]
     add("\n3. FINAL RUNS (mean±std over seeds; selection/early stopping on source val; test sets never used for choices)")
     add(f"    {'block':<6}{'model':<12}{'config':<24}{'seeds':>6}{'val macro-F1':>18}{'val bal-acc':>18}{'epochs':>7}{'min/run':>8}")

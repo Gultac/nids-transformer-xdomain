@@ -237,8 +237,8 @@ A DG model is trained **once per source** and evaluated on its in-domain test an
 
 The transformer is tuned with CE (H1) and the same hyperparameters are reused for T2–T4, so the steps of the ablation differ only in loss and alignment.
 
-**H1 grid (transformer, CE, 1 seed, at most 10 epochs, per DG config):** width d ∈ {32, 64} × layers ∈ {2, 3} × learning rate ∈ {1e-3, 5e-4}; d_ff = 2d, 4 heads, dropout 0.1. These are 4 sizes; the pilot model (d = 64, 3 layers) is one of them.
-**Selection rule (per DG config):** among the 8 settings, keep those whose best source-val macro-F1 is **within 1 percentage point** of the best setting. From those, pick the **smallest model** (fewest FLOPs per flow, then fewest parameters); remaining ties go to the higher val macro-F1. Params, FLOPs and latency are reported for **every size tried** (§9), not only the selected one.
+**H1 grid (transformer, CE, 1 seed, at most 10 epochs, run for each of the 7 DG configs):** width d ∈ {32, 64} × layers ∈ {2, 3} × learning rate ∈ {1e-3, 5e-4}; d_ff = 2d, 4 heads, dropout 0.1. These are 4 sizes; the pilot model (d = 64, 3 layers) is one of them.
+**Selection rule: one transformer size for the whole paper.** For each DG config and size, take the best source-val macro-F1 over the two learning rates; score each size by the **mean of these values over all 7 DG configs**. Among the sizes whose mean is **within 1 percentage point** of the best mean, pick the **smallest** (fewest FLOPs per flow, then fewest parameters; FLOPs differ slightly between the 61- and 46-feature inputs, so the mean over configs is used). That size is used in every config and in T1–T4. The **learning rate is then chosen per DG config** for that size (higher source-val macro-F1; exact ties go to grid order, i.e. 1e-3 first). Params, FLOPs and latency are reported for **every size tried** (§9), not only the selected one, and the per-config val table of all sizes is reported so the effect of using one size is visible.
 
 **H2 grid (MLP, LA, 1 seed, at most 10 epochs, per DG config):** hidden layers ∈ {[256, 128, 64], [128, 64]} × learning rate ∈ {1e-3, 5e-4}; selection by best source-val macro-F1.
 

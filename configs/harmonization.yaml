@@ -1,0 +1,172 @@
+# Cleaning and harmonisation rules, applied by kaggle/clean/clean.py.
+# The kernel embeds this file verbatim and copies it, with its SHA-256, into its output.
+# Steps run in the order listed under `steps`, separately for each dataset.
+version: 2
+
+common:
+  feature_dtype: Float32
+  # Exact duplicates are identical (features + attack). A conflicting-label group is a set of rows with
+  # identical features and more than one attack class; all of its rows are removed.
+  # Both use the original class name (`attack`), so surviving rows are unambiguous for every target
+  # derived from it (binary label, family).
+  duplicate_key: [features, attack]
+  conflict_label: attack
+  # Rows are compared through two independent 64-bit hashes of the Float32 features (128 bits in total).
+  # -0.0 is normalised to 0.0 first.
+  hash_seeds: [0, 2654435769]
+  output_columns: [features, label, attack, family]   # label: Int8 0/1; attack, family: String
+
+scenario_a:
+  description: >-
+    dhoogla CIC-IDS2017 and CSE-CIC-IDS2018 (CICFlowMeter features, identical 78-column schema),
+    multi-class over attack families.
+  datasets:
+    cic2017: {kaggle: dhoogla/cicids2017, files: "*.parquet"}
+    cic2018:
+      kaggle: dhoogla/csecicids2018
+      files: "*.parquet"
+      known_invalid_classes: [FTP-BruteForce, DoS attacks-SlowHTTPTest]
+      report_notes:
+        - "BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class)."
+  class_column: Label
+  steps: [fix_class_names, drop_known_invalid_classes, drop_classes, drop_columns, drop_negative_rows, cast,
+          dedup, drop_conflicts]
+
+  # Classes listed under a dataset's known_invalid_classes are removed right after loading, before any other
+  # row filter, and counted as their own step. Every listed class must exist in the data.
+  known_invalid_classes_reason: &invalid_reason >-
+    Failed / degenerate attack traffic: after cleaning, all rows of the class collapse to a single feature
+    vector that is shared with other labels (cleaning run v1: every row of these classes was removed by the
+    conflicting-label rule). Excluded explicitly rather than through the conflict rule.
+
+  # U+FFFD replaces the en dash in the 2017 web-attack labels ("Web Attack � Brute Force").
+  fix_class_names:
+    - {find: "�", replace: "-"}
+
+  drop_classes: [PortScan, Heartbleed, Infiltration, Infilteration]
+
+  # Exact class names after fix_class_names; `*` is a wildcard. A class that matches no family stops the run.
+  families:
+    Benign: [Benign]
+    DoS: [DoS Hulk, DoS GoldenEye, DoS slowloris, DoS Slowhttptest,
+          DoS attacks-Hulk, DoS attacks-GoldenEye, DoS attacks-Slowloris, DoS attacks-SlowHTTPTest]
+    DDoS: [DDoS, DDoS attacks-LOIC-HTTP, DDOS attack-HOIC, DDOS attack-LOIC-UDP]
+    BruteForce: [FTP-Patator, SSH-Patator, FTP-BruteForce, SSH-Bruteforce]
+    Web: ["Web Attack *", Brute Force -Web, Brute Force -XSS, SQL Injection]
+    Botnet: [Bot]
+  unmatched_family: error
+  benign_family: Benign   # label = 0 for this family, 1 otherwise
+
+  # Constant (or near-constant) in all 18 files according to the EDA.
+  drop_constant_columns:
+    - Fwd Avg Bytes/Bulk
+    - Bwd Avg Bytes/Bulk
+    - Fwd Avg Packets/Bulk
+    - Bwd Avg Packets/Bulk
+    - Fwd Avg Bulk Rate
+    - Bwd Avg Bulk Rate
+    - Bwd PSH Flags
+    - Bwd URG Flags
+    - Fwd URG Flags
+    - CWE Flag Count
+
+  # Dropped column -> the column it duplicates. A column is dropped only if it equals its partner on every
+  # row of both datasets after casting both to Float32, or if it is a documented exception below;
+  # otherwise it is kept and the report says why.
+  drop_redundant_columns:
+    Subflow Fwd Packets: Total Fwd Packets
+    Subflow Bwd Packets: Total Backward Packets
+    Subflow Fwd Bytes: Fwd Packets Length Total
+    Subflow Bwd Bytes: Bwd Packets Length Total
+    Avg Fwd Segment Size: Fwd Packet Length Mean
+    Avg Bwd Segment Size: Bwd Packet Length Mean
+
+  # Dropped although not identical on every row. The counts are from cleaning run v1 (cic2017 + cic2018,
+  # Float32 comparison); the report flags it if a run observes different counts.
+  redundant_column_exceptions:
+    Subflow Fwd Bytes:
+      mismatch_rows: 1
+      of_rows: 8973342
+      max_abs_diff: 29662
+      reason: equal to Fwd Packets Length Total on all but 1 of 8,973,342 rows
+    Subflow Bwd Bytes:
+      mismatch_rows: 199
+      of_rows: 8973342
+      max_abs_diff: 494519
+      reason: equal to Bwd Packets Length Total on all but 199 of 8,973,342 rows
+
+  # A row is dropped if any of these columns is negative (counter overflow / clock artefacts).
+  # Init Fwd/Bwd Win Bytes = -1 is a valid "not observed" sentinel and is kept.
+  drop_negative_rows:
+    - Flow Duration
+    - Flow Bytes/s
+    - Flow Packets/s
+    - Flow IAT Mean
+    - Flow IAT Std
+    - Flow IAT Max
+    - Flow IAT Min
+    - Fwd IAT Total
+    - Fwd IAT Mean
+    - Fwd IAT Std
+    - Fwd IAT Max
+    - Fwd IAT Min
+    - Bwd IAT Total
+    - Bwd IAT Mean
+    - Bwd IAT Std
+    - Bwd IAT Max
+    - Bwd IAT Min
+    - Fwd Header Length
+    - Bwd Header Length
+    - Fwd Seg Size Min
+
+  expected_feature_count: 61   # 77 features - 10 constant - 6 redundant
+
+scenario_b:
+  description: >-
+    UQ NetFlow v3 (NF-UNSW-NB15-v3, NF-ToN-IoT-v3, NF-CSE-CIC-IDS2018-v3, identical 55-column schema),
+    binary detection, plus a ToN-IoT <-> CIC-IDS2018 family sub-task.
+  datasets:
+    nf_unsw: {kaggle: gltaczeynalzade/nf-v3-nids, file: NF-UNSW-NB15-v3.csv, family_map: unsw}
+    nf_ton: {kaggle: gltaczeynalzade/nf-v3-nids, file: NF-ToN-IoT-v3.csv, family_map: ton_cic2018}
+    nf_cic2018:
+      kaggle: gltaczeynalzade/nf-v3-nids
+      file: NF-CICIDS2018-v3.csv
+      family_map: ton_cic2018
+      known_invalid_classes: [FTP-BruteForce, DoS_attacks-SlowHTTPTest, Brute_Force_-XSS]
+      report_notes:
+        - "BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class)."
+  label_column: Label     # binary 0/1, kept as `label`
+  class_column: Attack    # kept as `attack`
+  steps: [drop_known_invalid_classes, drop_columns, fill_zero, cast, dedup, drop_conflicts]
+  known_invalid_classes_reason: *invalid_reason
+
+  # Flow identifiers and shortcut features.
+  drop_columns:
+    - FLOW_START_MILLISECONDS
+    - FLOW_END_MILLISECONDS
+    - IPV4_SRC_ADDR
+    - IPV4_DST_ADDR
+    - L4_SRC_PORT
+    - L4_DST_PORT
+    - DNS_QUERY_ID
+
+  # inf and null are replaced by 0 in these columns (only NF-UNSW-NB15-v3 has them, per the EDA).
+  fill_zero:
+    columns: [SRC_TO_DST_SECOND_BYTES, DST_TO_SRC_SECOND_BYTES]
+    values: [inf, -inf, NaN, null]
+
+  # Case-sensitive class names, `*` is a wildcard; classes matching no family get `default`.
+  # Rows with family Other are kept in the files and excluded from the family sub-task only.
+  family_maps:
+    ton_cic2018:
+      Benign: [Benign]
+      DoS: [dos, "DoS_attacks-*"]
+      DDoS: [ddos, "DDOS_attack-*", "DDoS_attacks-*"]
+      BruteForce: [password, FTP-BruteForce, SSH-Bruteforce]
+      Web: [xss, injection, Brute_Force_-Web, Brute_Force_-XSS, SQL_Injection]
+      default: Other
+    unsw:   # the family sub-task is ToN <-> CIC2018 only
+      Benign: [Benign]
+      default: Other
+
+  expected_feature_count: 46   # 53 features - 7 dropped

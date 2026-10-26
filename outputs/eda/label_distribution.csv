@@ -1,0 +1,163 @@
+dataset,file,label_col,class,count,pct
+cicids2017,datasets/dhoogla/cicids2017/Benign-Monday-no-metadata.parquet,Label,Benign,458831,100.0000
+cicids2017,datasets/dhoogla/cicids2017/Botnet-Friday-no-metadata.parquet,Label,Benign,174601,99.1837
+cicids2017,datasets/dhoogla/cicids2017/Botnet-Friday-no-metadata.parquet,Label,Bot,1437,0.8163
+cicids2017,datasets/dhoogla/cicids2017/Bruteforce-Tuesday-no-metadata.parquet,Label,Benign,380564,97.6521
+cicids2017,datasets/dhoogla/cicids2017/Bruteforce-Tuesday-no-metadata.parquet,Label,FTP-Patator,5931,1.5219
+cicids2017,datasets/dhoogla/cicids2017/Bruteforce-Tuesday-no-metadata.parquet,Label,SSH-Patator,3219,0.8260
+cicids2017,datasets/dhoogla/cicids2017/DDoS-Friday-no-metadata.parquet,Label,DDoS,128014,57.8558
+cicids2017,datasets/dhoogla/cicids2017/DDoS-Friday-no-metadata.parquet,Label,Benign,93250,42.1442
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,Benign,391235,66.8788
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,DoS Hulk,172846,29.5468
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,DoS GoldenEye,10286,1.7583
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,DoS slowloris,5385,0.9205
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,DoS Slowhttptest,5228,0.8937
+cicids2017,datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet,Label,Heartbleed,11,0.0019
+cicids2017,datasets/dhoogla/cicids2017/Infiltration-Thursday-no-metadata.parquet,Label,Benign,207594,99.9827
+cicids2017,datasets/dhoogla/cicids2017/Infiltration-Thursday-no-metadata.parquet,Label,Infiltration,36,0.0173
+cicids2017,datasets/dhoogla/cicids2017/Portscan-Friday-no-metadata.parquet,Label,Benign,117566,98.3635
+cicids2017,datasets/dhoogla/cicids2017/Portscan-Friday-no-metadata.parquet,Label,PortScan,1956,1.6365
+cicids2017,datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet,Label,Benign,153677,98.6247
+cicids2017,datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet,Label,Web Attack � Brute Force,1470,0.9434
+cicids2017,datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet,Label,Web Attack � XSS,652,0.4184
+cicids2017,datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet,Label,Web Attack � Sql Injection,21,0.0135
+csecicids2018,datasets/dhoogla/csecicids2018/Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,627052,81.2678
+csecicids2018,datasets/dhoogla/csecicids2018/Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet,Label,Bot,144535,18.7322
+csecicids2018,datasets/dhoogla/csecicids2018/Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,525245,84.8064
+csecicids2018,datasets/dhoogla/csecicids2018/Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet,Label,SSH-Bruteforce,94048,15.1851
+csecicids2018,datasets/dhoogla/csecicids2018/Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet,Label,FTP-BruteForce,53,0.0086
+csecicids2018,datasets/dhoogla/csecicids2018/DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DDoS attacks-LOIC-HTTP,575364,60.2573
+csecicids2018,datasets/dhoogla/csecicids2018/DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,379482,39.7427
+csecicids2018,datasets/dhoogla/csecicids2018/DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,360805,64.2693
+csecicids2018,datasets/dhoogla/csecicids2018/DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DDOS attack-HOIC,198861,35.4226
+csecicids2018,datasets/dhoogla/csecicids2018/DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DDOS attack-LOIC-UDP,1730,0.3082
+csecicids2018,datasets/dhoogla/csecicids2018/DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,743498,93.5439
+csecicids2018,datasets/dhoogla/csecicids2018/DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DoS attacks-GoldenEye,41406,5.2095
+csecicids2018,datasets/dhoogla/csecicids2018/DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DoS attacks-Slowloris,9908,1.2466
+csecicids2018,datasets/dhoogla/csecicids2018/DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,446619,75.4586
+csecicids2018,datasets/dhoogla/csecicids2018/DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DoS attacks-Hulk,145199,24.5321
+csecicids2018,datasets/dhoogla/csecicids2018/DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet,Label,DoS attacks-SlowHTTPTest,55,0.0093
+csecicids2018,datasets/dhoogla/csecicids2018/Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,400424,87.6445
+csecicids2018,datasets/dhoogla/csecicids2018/Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Infilteration,56449,12.3555
+csecicids2018,datasets/dhoogla/csecicids2018/Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,187136,75.1037
+csecicids2018,datasets/dhoogla/csecicids2018/Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet,Label,Infilteration,62034,24.8963
+csecicids2018,datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,829883,99.9589
+csecicids2018,datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Brute Force -Web,228,0.0275
+csecicids2018,datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Brute Force -XSS,79,0.0095
+csecicids2018,datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet,Label,SQL Injection,34,0.0041
+csecicids2018,datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Benign,828864,99.9348
+csecicids2018,datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Brute Force -Web,340,0.0410
+csecicids2018,datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet,Label,Brute Force -XSS,150,0.0181
+csecicids2018,datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet,Label,SQL Injection,51,0.0061
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Label,0,16792214,61.0176
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Label,1,10728046,38.9824
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,Benign,16792214,61.0176
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,ddos,4141256,15.0480
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,xss,2834435,10.2994
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,password,1594777,5.7949
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,scanning,1358977,4.9381
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,injection,381777,1.3873
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,dos,203456,0.7393
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,Backdoor,203384,0.7390
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,mitm,6013,0.0218
+NF-ToN-IoT-v3,datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv,Attack,ransomware,3971,0.0144
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Label,0,2237731,94.6017
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Label,1,127693,5.3983
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Benign,2237731,94.6017
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Exploits,42748,1.8072
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Fuzzers,33816,1.4296
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Generic,19651,0.8308
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Reconnaissance,17074,0.7218
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,DoS,5980,0.2528
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Backdoor,4659,0.1970
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Shellcode,2381,0.1007
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Analysis,1226,0.0518
+NF-UNSW-NB15-v3,datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv,Attack,Worms,158,0.0067
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Label,0,17514626,87.0702
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Label,1,2600903,12.9298
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,Benign,17514626,87.0702
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DDOS_attack-HOIC,1032311,5.1319
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,FTP-BruteForce,386720,1.9225
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DDoS_attacks-LOIC-HTTP,288589,1.4347
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,Bot,207703,1.0326
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,SSH-Bruteforce,188474,0.9370
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,Infilteration,188152,0.9354
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DoS_attacks-SlowHTTPTest,105550,0.5247
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DoS_attacks-Hulk,100076,0.4975
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DoS_attacks-GoldenEye,61300,0.3047
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DoS_attacks-Slowloris,36040,0.1792
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,DDOS_attack-LOIC-UDP,3450,0.0172
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,Brute_Force_-Web,1618,0.0080
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,Brute_Force_-XSS,480,0.0024
+NF-CSE-CIC-IDS2018-v3,datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv,Attack,SQL_Injection,440,0.0022
+NF-CSE-CIC-IDS2018-v3,ALL,Label,0,17514626,87.0702
+NF-CSE-CIC-IDS2018-v3,ALL,Label,1,2600903,12.9298
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,Benign,17514626,87.0702
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DDOS_attack-HOIC,1032311,5.1319
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,FTP-BruteForce,386720,1.9225
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DDoS_attacks-LOIC-HTTP,288589,1.4347
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,Bot,207703,1.0326
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,SSH-Bruteforce,188474,0.9370
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,Infilteration,188152,0.9354
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DoS_attacks-SlowHTTPTest,105550,0.5247
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DoS_attacks-Hulk,100076,0.4975
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DoS_attacks-GoldenEye,61300,0.3047
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DoS_attacks-Slowloris,36040,0.1792
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,DDOS_attack-LOIC-UDP,3450,0.0172
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,Brute_Force_-Web,1618,0.0080
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,Brute_Force_-XSS,480,0.0024
+NF-CSE-CIC-IDS2018-v3,ALL,Attack,SQL_Injection,440,0.0022
+NF-ToN-IoT-v3,ALL,Label,0,16792214,61.0176
+NF-ToN-IoT-v3,ALL,Label,1,10728046,38.9824
+NF-ToN-IoT-v3,ALL,Attack,Benign,16792214,61.0176
+NF-ToN-IoT-v3,ALL,Attack,ddos,4141256,15.0480
+NF-ToN-IoT-v3,ALL,Attack,xss,2834435,10.2994
+NF-ToN-IoT-v3,ALL,Attack,password,1594777,5.7949
+NF-ToN-IoT-v3,ALL,Attack,scanning,1358977,4.9381
+NF-ToN-IoT-v3,ALL,Attack,injection,381777,1.3873
+NF-ToN-IoT-v3,ALL,Attack,dos,203456,0.7393
+NF-ToN-IoT-v3,ALL,Attack,Backdoor,203384,0.7390
+NF-ToN-IoT-v3,ALL,Attack,mitm,6013,0.0218
+NF-ToN-IoT-v3,ALL,Attack,ransomware,3971,0.0144
+NF-UNSW-NB15-v3,ALL,Label,0,2237731,94.6017
+NF-UNSW-NB15-v3,ALL,Label,1,127693,5.3983
+NF-UNSW-NB15-v3,ALL,Attack,Benign,2237731,94.6017
+NF-UNSW-NB15-v3,ALL,Attack,Exploits,42748,1.8072
+NF-UNSW-NB15-v3,ALL,Attack,Fuzzers,33816,1.4296
+NF-UNSW-NB15-v3,ALL,Attack,Generic,19651,0.8308
+NF-UNSW-NB15-v3,ALL,Attack,Reconnaissance,17074,0.7218
+NF-UNSW-NB15-v3,ALL,Attack,DoS,5980,0.2528
+NF-UNSW-NB15-v3,ALL,Attack,Backdoor,4659,0.1970
+NF-UNSW-NB15-v3,ALL,Attack,Shellcode,2381,0.1007
+NF-UNSW-NB15-v3,ALL,Attack,Analysis,1226,0.0518
+NF-UNSW-NB15-v3,ALL,Attack,Worms,158,0.0067
+cicids2017,ALL,Label,Benign,1977318,85.4572
+cicids2017,ALL,Label,DoS Hulk,172846,7.4702
+cicids2017,ALL,Label,DDoS,128014,5.5326
+cicids2017,ALL,Label,DoS GoldenEye,10286,0.4445
+cicids2017,ALL,Label,FTP-Patator,5931,0.2563
+cicids2017,ALL,Label,DoS slowloris,5385,0.2327
+cicids2017,ALL,Label,DoS Slowhttptest,5228,0.2259
+cicids2017,ALL,Label,SSH-Patator,3219,0.1391
+cicids2017,ALL,Label,PortScan,1956,0.0845
+cicids2017,ALL,Label,Web Attack � Brute Force,1470,0.0635
+cicids2017,ALL,Label,Bot,1437,0.0621
+cicids2017,ALL,Label,Web Attack � XSS,652,0.0282
+cicids2017,ALL,Label,Infiltration,36,0.0016
+cicids2017,ALL,Label,Web Attack � Sql Injection,21,0.0009
+cicids2017,ALL,Label,Heartbleed,11,0.0005
+csecicids2018,ALL,Label,Benign,5329008,80.0208
+csecicids2018,ALL,Label,DDoS attacks-LOIC-HTTP,575364,8.6397
+csecicids2018,ALL,Label,DDOS attack-HOIC,198861,2.9861
+csecicids2018,ALL,Label,DoS attacks-Hulk,145199,2.1803
+csecicids2018,ALL,Label,Bot,144535,2.1703
+csecicids2018,ALL,Label,Infilteration,118483,1.7791
+csecicids2018,ALL,Label,SSH-Bruteforce,94048,1.4122
+csecicids2018,ALL,Label,DoS attacks-GoldenEye,41406,0.6218
+csecicids2018,ALL,Label,DoS attacks-Slowloris,9908,0.1488
+csecicids2018,ALL,Label,DDOS attack-LOIC-UDP,1730,0.0260
+csecicids2018,ALL,Label,Brute Force -Web,568,0.0085
+csecicids2018,ALL,Label,Brute Force -XSS,229,0.0034
+csecicids2018,ALL,Label,SQL Injection,85,0.0013
+csecicids2018,ALL,Label,DoS attacks-SlowHTTPTest,55,0.0008
+csecicids2018,ALL,Label,FTP-BruteForce,53,0.0008

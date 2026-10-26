@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+kaggle.json
+outputs/*/*
+!outputs/*/.gitkeep
+.smoke/
+kaggle/*/build/
+# Baseline reports are versioned (small); logs, parquet and *_v1 archives are not.
+!outputs/eda/eda_report.txt
+!outputs/eda/eda_summary.json
+!outputs/eda/label_distribution.csv
+!outputs/clean/cleaning_report.txt
+!outputs/clean/cleaning_summary.json

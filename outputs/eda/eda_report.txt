@@ -1,0 +1,918 @@
+====================================================================================================
+NIDS cross-domain EDA report
+generated 2026-10-25T21:39:47Z | polars 1.35.2 | runtime 1385.7 s
+====================================================================================================
+
+1. FILES
+  #  dataset                  file                                                             size         rows cols  grp
+  1  cicids2017               Benign-Monday-no-metadata.parquet                            54.1 MiB      458,831   78   S1
+  2  cicids2017               Botnet-Friday-no-metadata.parquet                            18.9 MiB      176,038   78   S1
+  3  cicids2017               Bruteforce-Tuesday-no-metadata.parquet                       44.0 MiB      389,714   78   S1
+  4  cicids2017               DDoS-Friday-no-metadata.parquet                              24.1 MiB      221,264   78   S1
+  5  cicids2017               DoS-Wednesday-no-metadata.parquet                            65.0 MiB      584,991   78   S1
+  6  cicids2017               Infiltration-Thursday-no-metadata.parquet                    22.1 MiB      207,630   78   S1
+  7  cicids2017               Portscan-Friday-no-metadata.parquet                          13.0 MiB      119,522   78   S1
+  8  cicids2017               WebAttacks-Thursday-no-metadata.parquet                      16.8 MiB      155,820   78   S1
+  9  csecicids2018            Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet   79.6 MiB      771,587   78   S1
+ 10  csecicids2018            Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.   72.9 MiB      619,346   78   S1
+ 11  csecicids2018            DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet   85.3 MiB      954,846   78   S1
+ 12  csecicids2018            DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parqu   31.9 MiB      561,396   78   S1
+ 13  csecicids2018            DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet   94.0 MiB      794,812   78   S1
+ 14  csecicids2018            DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet     55.3 MiB      591,873   78   S1
+ 15  csecicids2018            Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parq   48.6 MiB      456,873   78   S1
+ 16  csecicids2018            Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parqu   27.9 MiB      249,170   78   S1
+ 17  csecicids2018            Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet   99.1 MiB      830,224   78   S1
+ 18  csecicids2018            Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet     96.7 MiB      829,405   78   S1
+ 19  NF-ToN-IoT-v3            NF-ToN-IoT-v3.csv                                             4.9 GiB   27,520,260   55   S2
+ 20  NF-UNSW-NB15-v3          NF-UNSW-NB15-v3.csv                                         550.6 MiB    2,365,424   55   S2
+ 21  NF-CSE-CIC-IDS2018-v3    NF-CICIDS2018-v3.csv                                          3.9 GiB   20,115,529   55   S2
+
+
+2. DATASET TOTALS (duplicates counted across all files of a dataset)
+
+NF-CSE-CIC-IDS2018-v3: 1 files, 20,115,529 rows, schema groups S2
+  exact duplicate rows           628,474  (3.12%)
+  feature duplicate rows       5,607,103  (27.87%)
+  conflicting-label groups         8,980  covering 905,599 rows (4.50%)
+  class distribution [Label] (2 classes):
+    0                                          17,514,626   87.0702%
+    1                                           2,600,903   12.9298%
+  class distribution [Attack] (15 classes):
+    Benign                                     17,514,626   87.0702%
+    DDOS_attack-HOIC                            1,032,311    5.1319%
+    FTP-BruteForce                                386,720    1.9225%
+    DDoS_attacks-LOIC-HTTP                        288,589    1.4347%
+    Bot                                           207,703    1.0326%
+    SSH-Bruteforce                                188,474    0.9370%
+    Infilteration                                 188,152    0.9354%
+    DoS_attacks-SlowHTTPTest                      105,550    0.5247%
+    DoS_attacks-Hulk                              100,076    0.4975%
+    DoS_attacks-GoldenEye                          61,300    0.3047%
+    DoS_attacks-Slowloris                          36,040    0.1792%
+    DDOS_attack-LOIC-UDP                            3,450    0.0172%
+    Brute_Force_-Web                                1,618    0.0080%
+    Brute_Force_-XSS                                  480    0.0024%
+    SQL_Injection                                     440    0.0022%
+
+NF-ToN-IoT-v3: 1 files, 27,520,260 rows, schema groups S2
+  exact duplicate rows         1,816,137  (6.60%)
+  feature duplicate rows      21,634,226  (78.61%)
+  conflicting-label groups        69,089  covering 13,205,468 rows (47.98%)
+  class distribution [Label] (2 classes):
+    0                                          16,792,214   61.0176%
+    1                                          10,728,046   38.9824%
+  class distribution [Attack] (10 classes):
+    Benign                                     16,792,214   61.0176%
+    ddos                                        4,141,256   15.0480%
+    xss                                         2,834,435   10.2994%
+    password                                    1,594,777    5.7949%
+    scanning                                    1,358,977    4.9381%
+    injection                                     381,777    1.3873%
+    dos                                           203,456    0.7393%
+    Backdoor                                      203,384    0.7390%
+    mitm                                            6,013    0.0218%
+    ransomware                                      3,971    0.0144%
+
+NF-UNSW-NB15-v3: 1 files, 2,365,424 rows, schema groups S2
+  exact duplicate rows            14,815  (0.63%)
+  feature duplicate rows       1,134,553  (47.96%)
+  conflicting-label groups         1,270  covering 20,058 rows (0.85%)
+  class distribution [Label] (2 classes):
+    0                                           2,237,731   94.6017%
+    1                                             127,693    5.3983%
+  class distribution [Attack] (10 classes):
+    Benign                                      2,237,731   94.6017%
+    Exploits                                       42,748    1.8072%
+    Fuzzers                                        33,816    1.4296%
+    Generic                                        19,651    0.8308%
+    Reconnaissance                                 17,074    0.7218%
+    DoS                                             5,980    0.2528%
+    Backdoor                                        4,659    0.1970%
+    Shellcode                                       2,381    0.1007%
+    Analysis                                        1,226    0.0518%
+    Worms                                             158    0.0067%
+
+cicids2017: 8 files, 2,313,810 rows, schema groups S1
+  exact duplicate rows            26,146  (1.13%)
+  feature duplicate rows          26,218  (1.13%)
+  conflicting-label groups            72  covering 146 rows (0.01%)
+  WARNING: class names containing U+FFFD (encoding damage in the source): ['Web Attack � Brute Force', 'Web Attack � Sql Injection', 'Web Attack � XSS']
+  class distribution [Label] (15 classes):
+    Benign                                      1,977,318   85.4572%
+    DoS Hulk                                      172,846    7.4702%
+    DDoS                                          128,014    5.5326%
+    DoS GoldenEye                                  10,286    0.4445%
+    FTP-Patator                                     5,931    0.2563%
+    DoS slowloris                                   5,385    0.2327%
+    DoS Slowhttptest                                5,228    0.2259%
+    SSH-Patator                                     3,219    0.1391%
+    PortScan                                        1,956    0.0845%
+    Web Attack � Brute Force                        1,470    0.0635%
+    Bot                                             1,437    0.0621%
+    Web Attack � XSS                                  652    0.0282%
+    Infiltration                                       36    0.0016%
+    Web Attack � Sql Injection                         21    0.0009%
+    Heartbleed                                         11    0.0005%
+
+csecicids2018: 10 files, 6,659,532 rows, schema groups S1
+  exact duplicate rows                 0  (0.00%)
+  feature duplicate rows          16,954  (0.25%)
+  conflicting-label groups        16,954  covering 33,908 rows (0.51%)
+  class distribution [Label] (15 classes):
+    Benign                                      5,329,008   80.0208%
+    DDoS attacks-LOIC-HTTP                        575,364    8.6397%
+    DDOS attack-HOIC                              198,861    2.9861%
+    DoS attacks-Hulk                              145,199    2.1803%
+    Bot                                           144,535    2.1703%
+    Infilteration                                 118,483    1.7791%
+    SSH-Bruteforce                                 94,048    1.4122%
+    DoS attacks-GoldenEye                          41,406    0.6218%
+    DoS attacks-Slowloris                           9,908    0.1488%
+    DDOS attack-LOIC-UDP                            1,730    0.0260%
+    Brute Force -Web                                  568    0.0085%
+    Brute Force -XSS                                  229    0.0034%
+    SQL Injection                                      85    0.0013%
+    DoS attacks-SlowHTTPTest                           55    0.0008%
+    FTP-BruteForce                                     53    0.0008%
+
+
+3. PER-FILE DETAILS
+Duplicates: exact = all columns; feature = excluding label and identifier columns; conflicting = identical features with more than one value of the most granular label column.
+
+--- [1] datasets/dhoogla/cicids2017/Benign-Monday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 54.1 MiB | 458,831 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (11): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate, Label
+columns with negative values (11): Flow Duration (min -1), Flow Bytes/s (min -1.2e+07), Flow Packets/s (min -2e+06), Flow IAT Mean (min -1), Flow IAT Max (min -1), Flow IAT Min (min -14), Fwd Header Length (min -1.92935e+09), Bwd Header Length (min -1.6777e+08), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1), Fwd Seg Size Min (min -8.38853e+07)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 1 classes
+    Benign                                        458,831  100.0000%
+
+--- [2] datasets/dhoogla/cicids2017/Botnet-Friday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 18.9 MiB | 176,038 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (8): Flow Duration (min -12), Flow Bytes/s (min -1.2e+07), Flow Packets/s (min -2e+06), Flow IAT Mean (min -12), Flow IAT Max (min -12), Flow IAT Min (min -13), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 2 (0.00%) | conflicting-label groups 2 (4 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        174,601   99.1837%
+    Bot                                             1,437    0.8163%
+
+--- [3] datasets/dhoogla/cicids2017/Bruteforce-Tuesday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 44.0 MiB | 389,714 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (10): Flow Duration (min -4), Flow Packets/s (min -2e+06), Flow IAT Mean (min -4), Flow IAT Max (min -4), Flow IAT Min (min -13), Fwd Header Length (min -3.22122e+10), Bwd Header Length (min -1.07374e+09), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1), Fwd Seg Size Min (min -5.36871e+08)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 3 classes
+    Benign                                        380,564   97.6521%
+    FTP-Patator                                     5,931    1.5219%
+    SSH-Patator                                     3,219    0.8260%
+
+--- [4] datasets/dhoogla/cicids2017/DDoS-Friday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 24.1 MiB | 221,264 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (9): Flow Duration (min -1), Flow Bytes/s (min -1.2e+07), Flow Packets/s (min -2e+06), Flow IAT Mean (min -1), Flow IAT Max (min -1), Flow IAT Min (min -12), Fwd IAT Min (min -12), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 2 classes
+    DDoS                                          128,014   57.8558%
+    Benign                                         93,250   42.1442%
+
+--- [5] datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 65.0 MiB | 584,991 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (11): Flow Duration (min -1), Flow Bytes/s (min -1.2e+07), Flow Packets/s (min -2e+06), Flow IAT Mean (min -1), Flow IAT Max (min -1), Flow IAT Min (min -14), Fwd IAT Min (min -8), Fwd Header Length (min -11), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1), Fwd Seg Size Min (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 48 (0.01%) | conflicting-label groups 48 (96 rows)
+label columns: Label
+  [Label] 6 classes
+    Benign                                        391,235   66.8788%
+    DoS Hulk                                      172,846   29.5468%
+    DoS GoldenEye                                  10,286    1.7583%
+    DoS slowloris                                   5,385    0.9205%
+    DoS Slowhttptest                                5,228    0.8937%
+    Heartbleed                                         11    0.0019%
+
+--- [6] datasets/dhoogla/cicids2017/Infiltration-Thursday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 22.1 MiB | 207,630 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (8): Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (8): Flow Duration (min -2), Flow Bytes/s (min -1.2e+07), Flow Packets/s (min -2e+06), Flow IAT Mean (min -2), Flow IAT Max (min -2), Flow IAT Min (min -12), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        207,594   99.9827%
+    Infiltration                                       36    0.0173%
+
+--- [7] datasets/dhoogla/cicids2017/Portscan-Friday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 13.0 MiB | 119,522 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (8): Flow Duration (min -13), Flow Bytes/s (min -1.93e+08), Flow Packets/s (min -2e+06), Flow IAT Mean (min -13), Flow IAT Max (min -13), Flow IAT Min (min -13), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        117,566   98.3635%
+    PortScan                                        1,956    1.6365%
+
+--- [8] datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet
+dataset cicids2017 (Kaggle source cicids2017) | parquet 16.8 MiB | 155,820 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (8): Flow Duration (min -1), Flow Bytes/s (min -2.61e+08), Flow Packets/s (min -2e+06), Flow IAT Mean (min -1), Flow IAT Max (min -1), Flow IAT Min (min -12), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 4 classes
+    Benign                                        153,677   98.6247%
+    Web Attack � Brute Force                        1,470    0.9434%
+    Web Attack � XSS                                  652    0.4184%
+    Web Attack � Sql Injection                         21    0.0135%
+
+--- [9] datasets/dhoogla/csecicids2018/Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 79.6 MiB | 771,587 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 127 (0.02%) | conflicting-label groups 127 (254 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        627,052   81.2678%
+    Bot                                           144,535   18.7322%
+
+--- [10] datasets/dhoogla/csecicids2018/Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 72.9 MiB | 619,346 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (11): Flow Duration (min -9.19011e+11), Flow Packets/s (min -0.00102976), Flow IAT Mean (min -3.40701e+11), Flow IAT Max (min -1.59438e+11), Flow IAT Min (min -9.43564e+11), Fwd IAT Total (min -9.19011e+11), Fwd IAT Mean (min -3.40701e+11), Fwd IAT Max (min -1.59438e+11), Fwd IAT Min (min -9.43564e+11), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 7 (0.00%) | conflicting-label groups 7 (14 rows)
+label columns: Label
+  [Label] 3 classes
+    Benign                                        525,245   84.8064%
+    SSH-Bruteforce                                 94,048   15.1851%
+    FTP-BruteForce                                     53    0.0086%
+
+--- [11] datasets/dhoogla/csecicids2018/DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 85.3 MiB | 954,846 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 2 classes
+    DDoS attacks-LOIC-HTTP                        575,364   60.2573%
+    Benign                                        379,482   39.7427%
+
+--- [12] datasets/dhoogla/csecicids2018/DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 31.9 MiB | 561,396 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 3 classes
+    Benign                                        360,805   64.2693%
+    DDOS attack-HOIC                              198,861   35.4226%
+    DDOS attack-LOIC-UDP                            1,730    0.3082%
+
+--- [13] datasets/dhoogla/csecicids2018/DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 94.0 MiB | 794,812 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 49 (0.01%) | conflicting-label groups 49 (98 rows)
+label columns: Label
+  [Label] 3 classes
+    Benign                                        743,498   93.5439%
+    DoS attacks-GoldenEye                          41,406    5.2095%
+    DoS attacks-Slowloris                           9,908    1.2466%
+
+--- [14] datasets/dhoogla/csecicids2018/DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 55.3 MiB | 591,873 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 0 (0.00%) | conflicting-label groups 0 (0 rows)
+label columns: Label
+  [Label] 3 classes
+    Benign                                        446,619   75.4586%
+    DoS attacks-Hulk                              145,199   24.5321%
+    DoS attacks-SlowHTTPTest                           55    0.0093%
+
+--- [15] datasets/dhoogla/csecicids2018/Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 48.6 MiB | 456,873 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (8): Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 8,187 (1.79%) | conflicting-label groups 8,187 (16,374 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        400,424   87.6445%
+    Infilteration                                  56,449   12.3555%
+
+--- [16] datasets/dhoogla/csecicids2018/Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 27.9 MiB | 249,170 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (8): Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (2): Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 8,577 (3.44%) | conflicting-label groups 8,577 (17,154 rows)
+label columns: Label
+  [Label] 2 classes
+    Benign                                        187,136   75.1037%
+    Infilteration                                  62,034   24.8963%
+
+--- [17] datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 99.1 MiB | 830,224 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (11): Flow Duration (min -8.2822e+11), Flow Packets/s (min -0.00889532), Flow IAT Mean (min -8.2822e+11), Flow IAT Max (min -8.2822e+11), Flow IAT Min (min -9.47405e+11), Fwd IAT Total (min -8.2822e+11), Fwd IAT Mean (min -8.2822e+11), Fwd IAT Max (min -8.2822e+11), Fwd IAT Min (min -9.47405e+11), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 3 (0.00%) | conflicting-label groups 3 (6 rows)
+label columns: Label
+  [Label] 4 classes
+    Benign                                        829,883   99.9589%
+    Brute Force -Web                                  228    0.0275%
+    Brute Force -XSS                                   79    0.0095%
+    SQL Injection                                      34    0.0041%
+
+--- [18] datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet
+dataset csecicids2018 (Kaggle source csecicids2018) | parquet 96.7 MiB | 829,405 rows x 78 cols | schema group S1 | dtypes: parquet schema
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (10): Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, CWE Flag Count, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate
+columns with negative values (4): Flow IAT Min (min -2228), Fwd IAT Min (min -2171), Init Fwd Win Bytes (min -1), Init Bwd Win Bytes (min -1)
+identifier columns excluded from feature duplicates: -
+duplicates: exact 0 (0.00%) | feature 4 (0.00%) | conflicting-label groups 4 (8 rows)
+label columns: Label
+  [Label] 4 classes
+    Benign                                        828,864   99.9348%
+    Brute Force -Web                                  340    0.0410%
+    Brute Force -XSS                                  150    0.0181%
+    SQL Injection                                      51    0.0061%
+
+--- [19] datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv
+dataset NF-ToN-IoT-v3 (Kaggle source nf-v3-nids) | csv 4.9 GiB | 27,520,260 rows x 55 cols | schema group S2 | dtypes: inferred from first 100,000 rows
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (0): -
+identifier columns excluded from feature duplicates: FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_ADDR, L4_SRC_PORT, IPV4_DST_ADDR, L4_DST_PORT
+duplicates: exact 1,816,137 (6.60%) | feature 21,634,226 (78.61%) | conflicting-label groups 69,089 (13,205,468 rows)
+label columns: Label, Attack
+  [Label] 2 classes
+    0                                          16,792,214   61.0176%
+    1                                          10,728,046   38.9824%
+  [Attack] 10 classes
+    Benign                                     16,792,214   61.0176%
+    ddos                                        4,141,256   15.0480%
+    xss                                         2,834,435   10.2994%
+    password                                    1,594,777    5.7949%
+    scanning                                    1,358,977    4.9381%
+    injection                                     381,777    1.3873%
+    dos                                           203,456    0.7393%
+    Backdoor                                      203,384    0.7390%
+    mitm                                            6,013    0.0218%
+    ransomware                                      3,971    0.0144%
+  crosstab Label x Attack:
+    0 | Benign                                           16,792,214
+    1 | ddos                                              4,141,256
+    1 | xss                                               2,834,435
+    1 | password                                          1,594,777
+    1 | scanning                                          1,358,977
+    1 | injection                                           381,777
+    1 | dos                                                 203,456
+    1 | Backdoor                                            203,384
+    1 | mitm                                                  6,013
+    1 | ransomware                                            3,971
+NetFlow v3 identification: NF-ToN-IoT-v3 (confidence high, margin 0.845); filename hint NF-ToN-IoT-v3 -> agrees: True
+
+--- [20] datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv
+dataset NF-UNSW-NB15-v3 (Kaggle source nf-v3-nids) | csv 550.6 MiB | 2,365,424 rows x 55 cols | schema group S2 | dtypes: inferred from first 100,000 rows
+nulls: 63,425 in 1 columns -> SRC_TO_DST_SECOND_BYTES=63,425
+NaN:   0 in 0 columns
+inf:   181,561 in 2 columns -> SRC_TO_DST_SECOND_BYTES=59,068, DST_TO_SRC_SECOND_BYTES=122,493
+constant columns (0): -
+identifier columns excluded from feature duplicates: FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_ADDR, L4_SRC_PORT, IPV4_DST_ADDR, L4_DST_PORT
+duplicates: exact 14,815 (0.63%) | feature 1,134,553 (47.96%) | conflicting-label groups 1,270 (20,058 rows)
+label columns: Label, Attack
+  [Label] 2 classes
+    0                                           2,237,731   94.6017%
+    1                                             127,693    5.3983%
+  [Attack] 10 classes
+    Benign                                      2,237,731   94.6017%
+    Exploits                                       42,748    1.8072%
+    Fuzzers                                        33,816    1.4296%
+    Generic                                        19,651    0.8308%
+    Reconnaissance                                 17,074    0.7218%
+    DoS                                             5,980    0.2528%
+    Backdoor                                        4,659    0.1970%
+    Shellcode                                       2,381    0.1007%
+    Analysis                                        1,226    0.0518%
+    Worms                                             158    0.0067%
+  crosstab Label x Attack:
+    0 | Benign                                            2,237,731
+    1 | Exploits                                             42,748
+    1 | Fuzzers                                              33,816
+    1 | Generic                                              19,651
+    1 | Reconnaissance                                       17,074
+    1 | DoS                                                   5,980
+    1 | Backdoor                                              4,659
+    1 | Shellcode                                             2,381
+    1 | Analysis                                              1,226
+    1 | Worms                                                   158
+NetFlow v3 identification: NF-UNSW-NB15-v3 (confidence high, margin 0.894); filename hint NF-UNSW-NB15-v3 -> agrees: True
+
+--- [21] datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv
+dataset NF-CSE-CIC-IDS2018-v3 (Kaggle source nf-v3-nids) | csv 3.9 GiB | 20,115,529 rows x 55 cols | schema group S2 | dtypes: inferred from first 100,000 rows
+nulls: 0 in 0 columns
+NaN:   0 in 0 columns
+inf:   0 in 0 columns
+constant columns (1): FTP_COMMAND_RET_CODE
+identifier columns excluded from feature duplicates: FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_ADDR, L4_SRC_PORT, IPV4_DST_ADDR, L4_DST_PORT
+duplicates: exact 628,474 (3.12%) | feature 5,607,103 (27.87%) | conflicting-label groups 8,980 (905,599 rows)
+label columns: Label, Attack
+  [Label] 2 classes
+    0                                          17,514,626   87.0702%
+    1                                           2,600,903   12.9298%
+  [Attack] 15 classes
+    Benign                                     17,514,626   87.0702%
+    DDOS_attack-HOIC                            1,032,311    5.1319%
+    FTP-BruteForce                                386,720    1.9225%
+    DDoS_attacks-LOIC-HTTP                        288,589    1.4347%
+    Bot                                           207,703    1.0326%
+    SSH-Bruteforce                                188,474    0.9370%
+    Infilteration                                 188,152    0.9354%
+    DoS_attacks-SlowHTTPTest                      105,550    0.5247%
+    DoS_attacks-Hulk                              100,076    0.4975%
+    DoS_attacks-GoldenEye                          61,300    0.3047%
+    DoS_attacks-Slowloris                          36,040    0.1792%
+    DDOS_attack-LOIC-UDP                            3,450    0.0172%
+    Brute_Force_-Web                                1,618    0.0080%
+    Brute_Force_-XSS                                  480    0.0024%
+    SQL_Injection                                     440    0.0022%
+  crosstab Label x Attack:
+    0 | Benign                                           17,514,626
+    1 | DDOS_attack-HOIC                                  1,032,311
+    1 | FTP-BruteForce                                      386,720
+    1 | DDoS_attacks-LOIC-HTTP                              288,589
+    1 | Bot                                                 207,703
+    1 | SSH-Bruteforce                                      188,474
+    1 | Infilteration                                       188,152
+    1 | DoS_attacks-SlowHTTPTest                            105,550
+    1 | DoS_attacks-Hulk                                    100,076
+    1 | DoS_attacks-GoldenEye                                61,300
+    1 | DoS_attacks-Slowloris                                36,040
+    1 | DDOS_attack-LOIC-UDP                                  3,450
+    1 | Brute_Force_-Web                                      1,618
+    1 | Brute_Force_-XSS                                        480
+    1 | SQL_Injection                                           440
+NetFlow v3 identification: NF-CSE-CIC-IDS2018-v3 (confidence high, margin 0.844); filename hint NF-CSE-CIC-IDS2018-v3 -> agrees: True
+
+
+4. SCHEMA GROUPS (identical ordered column names; 'A|B' = dtype differs between files of the group)
+
+[S1] 78 columns | datasets: cicids2017, csecicids2018 | 18 files | 32 columns with file-dependent dtype
+    datasets/dhoogla/cicids2017/Benign-Monday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/Botnet-Friday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/Bruteforce-Tuesday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/DDoS-Friday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/DoS-Wednesday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/Infiltration-Thursday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/Portscan-Friday-no-metadata.parquet
+    datasets/dhoogla/cicids2017/WebAttacks-Thursday-no-metadata.parquet
+    datasets/dhoogla/csecicids2018/Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet
+    datasets/dhoogla/csecicids2018/Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet
+  columns (position, name, dtype):
+      0  Protocol                                      Int8
+      1  Flow Duration                                 Int32|Int64
+      2  Total Fwd Packets                             Int16|Int32
+      3  Total Backward Packets                        Int16|Int32|Int8
+      4  Fwd Packets Length Total                      Int16|Int32
+      5  Bwd Packets Length Total                      Float32|Int16|Int32
+      6  Fwd Packet Length Max                         Int16|Int32
+      7  Fwd Packet Length Min                         Int16
+      8  Fwd Packet Length Mean                        Float32
+      9  Fwd Packet Length Std                         Float32
+     10  Bwd Packet Length Max                         Int16|Int32
+     11  Bwd Packet Length Min                         Int16
+     12  Bwd Packet Length Mean                        Float32
+     13  Bwd Packet Length Std                         Float32
+     14  Flow Bytes/s                                  Float32|Float64
+     15  Flow Packets/s                                Float32|Float64
+     16  Flow IAT Mean                                 Float32
+     17  Flow IAT Std                                  Float32
+     18  Flow IAT Max                                  Float32|Int32|Int64
+     19  Flow IAT Min                                  Float32|Int32|Int64
+     20  Fwd IAT Total                                 Float32|Int32|Int64
+     21  Fwd IAT Mean                                  Float32
+     22  Fwd IAT Std                                   Float32
+     23  Fwd IAT Max                                   Float32|Int32|Int64
+     24  Fwd IAT Min                                   Float32|Int32|Int64
+     25  Bwd IAT Total                                 Float32|Int32
+     26  Bwd IAT Mean                                  Float32
+     27  Bwd IAT Std                                   Float32
+     28  Bwd IAT Max                                   Float32|Int32
+     29  Bwd IAT Min                                   Float32|Int32
+     30  Fwd PSH Flags                                 Int8
+     31  Bwd PSH Flags                                 Int8
+     32  Fwd URG Flags                                 Int8
+     33  Bwd URG Flags                                 Int8
+     34  Fwd Header Length                             Int16|Int32|Int64
+     35  Bwd Header Length                             Int16|Int32
+     36  Fwd Packets/s                                 Float32
+     37  Bwd Packets/s                                 Float32
+     38  Packet Length Min                             Int16
+     39  Packet Length Max                             Int16|Int32
+     40  Packet Length Mean                            Float32
+     41  Packet Length Std                             Float32
+     42  Packet Length Variance                        Float32
+     43  FIN Flag Count                                Int8
+     44  SYN Flag Count                                Int8
+     45  RST Flag Count                                Int8
+     46  PSH Flag Count                                Int8
+     47  ACK Flag Count                                Int8
+     48  URG Flag Count                                Int8
+     49  CWE Flag Count                                Int8
+     50  ECE Flag Count                                Int8
+     51  Down/Up Ratio                                 Int16|Int8
+     52  Avg Packet Size                               Float32
+     53  Avg Fwd Segment Size                          Float32
+     54  Avg Bwd Segment Size                          Float32
+     55  Fwd Avg Bytes/Bulk                            Int8
+     56  Fwd Avg Packets/Bulk                          Int8
+     57  Fwd Avg Bulk Rate                             Int8
+     58  Bwd Avg Bytes/Bulk                            Int8
+     59  Bwd Avg Packets/Bulk                          Int8
+     60  Bwd Avg Bulk Rate                             Int8
+     61  Subflow Fwd Packets                           Int16|Int32
+     62  Subflow Fwd Bytes                             Int16|Int32
+     63  Subflow Bwd Packets                           Int16|Int32|Int8
+     64  Subflow Bwd Bytes                             Int16|Int32
+     65  Init Fwd Win Bytes                            Int32
+     66  Init Bwd Win Bytes                            Int16|Int32
+     67  Fwd Act Data Packets                          Int16|Int32
+     68  Fwd Seg Size Min                              Int32|Int8
+     69  Active Mean                                   Float32
+     70  Active Std                                    Float32
+     71  Active Max                                    Float32|Int32
+     72  Active Min                                    Float32|Int32
+     73  Idle Mean                                     Float32
+     74  Idle Std                                      Float32
+     75  Idle Max                                      Float32|Int32|Int64
+     76  Idle Min                                      Float32|Int32|Int64
+     77  Label                                         Categorical
+
+[S2] 55 columns | datasets: NF-CSE-CIC-IDS2018-v3, NF-ToN-IoT-v3, NF-UNSW-NB15-v3 | 3 files | 3 columns with file-dependent dtype
+    datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv
+    datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv
+    datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv
+  columns (position, name, dtype):
+      0  FLOW_START_MILLISECONDS                       Int64
+      1  FLOW_END_MILLISECONDS                         Int64
+      2  IPV4_SRC_ADDR                                 String
+      3  L4_SRC_PORT                                   Int64
+      4  IPV4_DST_ADDR                                 String
+      5  L4_DST_PORT                                   Int64
+      6  PROTOCOL                                      Int64
+      7  L7_PROTO                                      Float64|Int64
+      8  IN_BYTES                                      Int64
+      9  IN_PKTS                                       Int64
+     10  OUT_BYTES                                     Int64
+     11  OUT_PKTS                                      Int64
+     12  TCP_FLAGS                                     Int64
+     13  CLIENT_TCP_FLAGS                              Int64
+     14  SERVER_TCP_FLAGS                              Int64
+     15  FLOW_DURATION_MILLISECONDS                    Int64
+     16  DURATION_IN                                   Int64
+     17  DURATION_OUT                                  Int64
+     18  MIN_TTL                                       Int64
+     19  MAX_TTL                                       Int64
+     20  LONGEST_FLOW_PKT                              Int64
+     21  SHORTEST_FLOW_PKT                             Int64
+     22  MIN_IP_PKT_LEN                                Int64
+     23  MAX_IP_PKT_LEN                                Int64
+     24  SRC_TO_DST_SECOND_BYTES                       Float64|Int64
+     25  DST_TO_SRC_SECOND_BYTES                       Float64|Int64
+     26  RETRANSMITTED_IN_BYTES                        Int64
+     27  RETRANSMITTED_IN_PKTS                         Int64
+     28  RETRANSMITTED_OUT_BYTES                       Int64
+     29  RETRANSMITTED_OUT_PKTS                        Int64
+     30  SRC_TO_DST_AVG_THROUGHPUT                     Int64
+     31  DST_TO_SRC_AVG_THROUGHPUT                     Int64
+     32  NUM_PKTS_UP_TO_128_BYTES                      Int64
+     33  NUM_PKTS_128_TO_256_BYTES                     Int64
+     34  NUM_PKTS_256_TO_512_BYTES                     Int64
+     35  NUM_PKTS_512_TO_1024_BYTES                    Int64
+     36  NUM_PKTS_1024_TO_1514_BYTES                   Int64
+     37  TCP_WIN_MAX_IN                                Int64
+     38  TCP_WIN_MAX_OUT                               Int64
+     39  ICMP_TYPE                                     Int64
+     40  ICMP_IPV4_TYPE                                Int64
+     41  DNS_QUERY_ID                                  Int64
+     42  DNS_QUERY_TYPE                                Int64
+     43  DNS_TTL_ANSWER                                Int64
+     44  FTP_COMMAND_RET_CODE                          Int64
+     45  SRC_TO_DST_IAT_MIN                            Int64
+     46  SRC_TO_DST_IAT_MAX                            Int64
+     47  SRC_TO_DST_IAT_AVG                            Int64
+     48  SRC_TO_DST_IAT_STDDEV                         Int64
+     49  DST_TO_SRC_IAT_MIN                            Int64
+     50  DST_TO_SRC_IAT_MAX                            Int64
+     51  DST_TO_SRC_IAT_AVG                            Int64
+     52  DST_TO_SRC_IAT_STDDEV                         Int64
+     53  Label                                         Int64
+     54  Attack                                        String
+
+
+5. SCHEMA DIFFERENCES BETWEEN GROUPS (names matched case/space/punctuation-insensitively)
+
+S1 vs S2: same column order: False
+  only in S1 (76): Flow Duration, Total Fwd Packets, Total Backward Packets, Fwd Packets Length Total, Bwd Packets Length Total, Fwd Packet Length Max, Fwd Packet Length Min, Fwd Packet Length Mean, Fwd Packet Length Std, Bwd Packet Length Max, Bwd Packet Length Min, Bwd Packet Length Mean, Bwd Packet Length Std, Flow Bytes/s, Flow Packets/s, Flow IAT Mean, Flow IAT Std, Flow IAT Max, Flow IAT Min, Fwd IAT Total, Fwd IAT Mean, Fwd IAT Std, Fwd IAT Max, Fwd IAT Min, Bwd IAT Total, Bwd IAT Mean, Bwd IAT Std, Bwd IAT Max, Bwd IAT Min, Fwd PSH Flags, Bwd PSH Flags, Fwd URG Flags, Bwd URG Flags, Fwd Header Length, Bwd Header Length, Fwd Packets/s, Bwd Packets/s, Packet Length Min, Packet Length Max, Packet Length Mean, Packet Length Std, Packet Length Variance, FIN Flag Count, SYN Flag Count, RST Flag Count, PSH Flag Count, ACK Flag Count, URG Flag Count, CWE Flag Count, ECE Flag Count, Down/Up Ratio, Avg Packet Size, Avg Fwd Segment Size, Avg Bwd Segment Size, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate, Subflow Fwd Packets, Subflow Fwd Bytes, Subflow Bwd Packets, Subflow Bwd Bytes, Init Fwd Win Bytes, Init Bwd Win Bytes, Fwd Act Data Packets, Fwd Seg Size Min, Active Mean, Active Std, Active Max, Active Min, Idle Mean, Idle Std, Idle Max, Idle Min
+  only in S2 (53): FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_ADDR, L4_SRC_PORT, IPV4_DST_ADDR, L4_DST_PORT, L7_PROTO, IN_BYTES, IN_PKTS, OUT_BYTES, OUT_PKTS, TCP_FLAGS, CLIENT_TCP_FLAGS, SERVER_TCP_FLAGS, FLOW_DURATION_MILLISECONDS, DURATION_IN, DURATION_OUT, MIN_TTL, MAX_TTL, LONGEST_FLOW_PKT, SHORTEST_FLOW_PKT, MIN_IP_PKT_LEN, MAX_IP_PKT_LEN, SRC_TO_DST_SECOND_BYTES, DST_TO_SRC_SECOND_BYTES, RETRANSMITTED_IN_BYTES, RETRANSMITTED_IN_PKTS, RETRANSMITTED_OUT_BYTES, RETRANSMITTED_OUT_PKTS, SRC_TO_DST_AVG_THROUGHPUT, DST_TO_SRC_AVG_THROUGHPUT, NUM_PKTS_UP_TO_128_BYTES, NUM_PKTS_128_TO_256_BYTES, NUM_PKTS_256_TO_512_BYTES, NUM_PKTS_512_TO_1024_BYTES, NUM_PKTS_1024_TO_1514_BYTES, TCP_WIN_MAX_IN, TCP_WIN_MAX_OUT, ICMP_TYPE, ICMP_IPV4_TYPE, DNS_QUERY_ID, DNS_QUERY_TYPE, DNS_TTL_ANSWER, FTP_COMMAND_RET_CODE, SRC_TO_DST_IAT_MIN, SRC_TO_DST_IAT_MAX, SRC_TO_DST_IAT_AVG, SRC_TO_DST_IAT_STDDEV, DST_TO_SRC_IAT_MIN, DST_TO_SRC_IAT_MAX, DST_TO_SRC_IAT_AVG, DST_TO_SRC_IAT_STDDEV, Attack
+  spelled differently (1): 'Protocol'~'PROTOCOL'
+  dtype mismatches (2): Protocol Int8->Int64, Label Categorical->Int64
+
+
+6. NETFLOW v3 IDENTIFICATION (score = 0.6 class Jaccard + 0.25 IP-prefix share + 0.15 row-count match)
+
+datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv
+  verdict: NF-ToN-IoT-v3  confidence: high  margin: 0.845
+  filename hint: NF-ToN-IoT-v3  agrees with content: True
+    NF-UNSW-NB15-v3          score 0.106 | classes 0.176 | IP prefixes 0.000 | rows 0.000
+    NF-ToN-IoT-v3            score 1.000 | classes 1.000 | IP prefixes 1.000 | rows 1.000
+    NF-CSE-CIC-IDS2018-v3    score 0.155 | classes 0.042 | IP prefixes 0.000 | rows 0.864
+  top source /16 prefixes: 192.168.x.x (27,255,270), 172.17.x.x (97,255), 176.28.x.x (42,391), 52.59.x.x (41,903), 18.184.x.x (27,803)
+  classes not in the NF-ToN-IoT-v3 fingerprint: -
+
+datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv
+  verdict: NF-UNSW-NB15-v3  confidence: high  margin: 0.894
+  filename hint: NF-UNSW-NB15-v3  agrees with content: True
+    NF-UNSW-NB15-v3          score 1.000 | classes 1.000 | IP prefixes 0.999 | rows 1.000
+    NF-ToN-IoT-v3            score 0.106 | classes 0.176 | IP prefixes 0.000 | rows 0.000
+    NF-CSE-CIC-IDS2018-v3    score 0.036 | classes 0.042 | IP prefixes 0.000 | rows 0.070
+  top source /16 prefixes: 59.166.x.x (2,205,164), 175.45.x.x (127,693), 149.171.x.x (30,696), 10.40.x.x (1,844), 192.168.x.x (26)
+  classes not in the NF-UNSW-NB15-v3 fingerprint: -
+
+datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv
+  verdict: NF-CSE-CIC-IDS2018-v3  confidence: high  margin: 0.844
+  filename hint: NF-CSE-CIC-IDS2018-v3  agrees with content: True
+    NF-UNSW-NB15-v3          score 0.036 | classes 0.042 | IP prefixes 0.000 | rows 0.070
+    NF-ToN-IoT-v3            score 0.155 | classes 0.042 | IP prefixes 0.000 | rows 0.864
+    NF-CSE-CIC-IDS2018-v3    score 0.999 | classes 1.000 | IP prefixes 0.995 | rows 1.000
+  top source /16 prefixes: 172.31.x.x (12,743,766), 18.219.x.x (573,387), 18.218.x.x (530,528), 213.202.x.x (397,831), 18.221.x.x (392,894)
+  classes not in the NF-CSE-CIC-IDS2018-v3 fingerprint: -
+
+
+7. AUXILIARY FILES (not profiled)
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/FurtherInformation.txt  143.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/bag-info.txt  839.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/bagit.txt  55.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NetFlow_v3_Features.csv  2.9 KiB
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/manifest-sha1.txt  134.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt  164.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/FurtherInformation.txt  143.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/bag-info.txt  839.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/bagit.txt  55.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NetFlow_v3_Features.csv  2.9 KiB
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/manifest-sha1.txt  136.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt  164.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/FurtherInformation.txt  143.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/bag-info.txt  839.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/bagit.txt  55.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NetFlow_v3_Features.csv  2.9 KiB
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/manifest-sha1.txt  137.0 B
+  datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt  164.0 B
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/FurtherInformation.txt (identical copies elsewhere omitted)
+For full metadata and information about this dataset, including licensing details, please see https://espace.library.uq.edu.au/view/UQ:44d7c5e.
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/bag-info.txt (identical copies elsewhere omitted)
+Organizational-Unit: School of Electrical Engineering and Computer Science
+Source-Organization: University of Queensland
+Organization-Address: Brisbane, Queensland, Australia 4072
+Contact-Name: Mr Majed Luay
+Contact-Email: s4517659@student.uq.edu.au
+External-Description: UQRDM dataset created from NFV3DATA-A11964-A11964
+Bagging-Date: 2025-02-28
+External-Identifier: 02934b58528a226b_NFV3DATA-A11964_A11964
+Bag-Group-Identifier: 02934b58528a226b_NFV3DATA-A11964_A11964
+Bag-Count: 1 of 1
+RAiD: https://hdl.handle.net/102.100.100/602564
+FOR Codes: [
+    "4604 - Cybersecurity and privacy"
+]
+Data Types: 
+Creator: {
+    "firstName": "Majed",
+    "surname": "Luay",
+    "displayName": "Mr Majed Luay",
+    "mail": "s4517659@student.uq.edu.au",
+    "eduPersonPrincipalName": "s4517659@uq.edu.au",
+    "eduPersonOrcid": "0009-0002-2103-3023"
+}
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/bagit.txt (identical copies elsewhere omitted)
+BagIt-Version: 0.96
+Tag-File-Character-Encoding: UTF-8
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NetFlow_v3_Features.csv (identical copies elsewhere omitted)
+﻿Feature,Description
+IPV4_SRC_ADDR,IPv4 source address
+IPV4_DST_ADDR,IPv4 destination address
+L4_SRC_PORT,IPv4 source port number
+L4_DST_PORT,IPv4 destination port number
+PROTOCOL,IP protocol identifier byte
+L7_PROTO,Layer 7 protocol (numeric)
+IN_BYTES,Incoming number of bytes
+OUT_BYTES,Outgoing number of bytes
+IN_PKTS,Incoming number of packets
+OUT_PKTS,Outgoing number of packets
+FLOW_DURATION_MILLISECONDS,Flow duration in milliseconds
+TCP_FLAGS,Cumulative of all TCP flags
+CLIENT_TCP_FLAGS,Cumulative of all client TCP flags
+SERVER_TCP_FLAGS,Cumulative of all server TCP flags
+DURATION_IN,Client to Server stream duration (msec)
+DURATION_OUT,Client to Server stream duration (msec)
+MIN_TTL,Min flow TTL
+MAX_TTL,Max flow TTL
+LONGEST_FLOW_PKT,Longest packet (bytes) of the flow
+SHORTEST_FLOW_PKT,Shortest packet (bytes) of the flow
+MIN_IP_PKT_LEN,Len of the smallest flow IP packet observed
+MAX_IP_PKT_LEN,Len of the largest flow IP packet observed
+SRC_TO_DST_SECOND_BYTES,Src to dst Bytes/sec
+DST_TO_SRC_SECOND_BYTES,Dst to src Bytes/sec
+RETRANSMITTED_IN_BYTES,Number of retransmitted TCP flow bytes (src->dst)
+RETRANSMITTED_IN_PKTS,Number of retransmitted TCP flow packets (src->dst)
+RETRANSMITTED_OUT_BYTES,Number of retransmitted TCP flow bytes (dst->src)
+RETRANSMITTED_OUT_PKTS,Number of retransmitted TCP flow packets (dst->src)
+SRC_TO_DST_AVG_THROUGHPUT,Src to dst average thpt (bps)
+DST_TO_SRC_AVG_THROUGHPUT,Dst to src average thpt (bps)
+NUM_PKTS_UP_TO_128_BYTES,Packets whose IP size <= 128
+NUM_PKTS_128_TO_256_BYTES,Packets whose IP size > 128 and <= 256
+NUM_PKTS_256_TO_512_BYTES,Packets whose IP size > 256 and <= 512
+NUM_PKTS_512_TO_1024_BYTES,Packets whose IP size > 512 and <= 1024
+NUM_PKTS_1024_TO_1514_BYTES,Packets whose IP size >��1024 and <= 1514
+TCP_WIN_MAX_IN,Max TCP Window (src->dst)
+TCP_WIN_MAX_OUT,Max TCP Window (dst->src)
+ICMP_TYPE,ICMP Type * 256 + ICMP code
+ICMP_IPV4_TYPE,ICMP Type
+DNS_QUERY_ID,DNS query transaction Id
+DNS_QUERY_TYPE,"DNS query type (e.g. 1=A, 2=NS..)"
+DNS_TTL_ANSWER,TTL of the first A record (if any)
+FTP_COMMAND_RET_CODE,FTP client command return code
+FLOW_START_MILLISECONDS,Flow start timestamp in milliseconds
+FLOW_END_MILLISECONDS,Flow end timestamp in milliseconds
+SRC_TO_DST_IAT_MIN                ,Minimum Inter-Packet Arrval Time (src->dst)
+SRC_TO_DST_IAT_MAX                ,Maximum Inter-Packet Arrval Time (src->dst)
+SRC_TO_DST_IAT_AVG                ,Average Inter-Packet Arrval Time (src->dst)
+SRC_TO_DST_IAT_STDDEV             ,Sandard Deviaion Inter-Packet Arrval Time (src->dst)
+DST_TO_SRC_IAT_MIN                ,Minimum Inter-Packet Arrval Time (dst > src)
+DST_TO_SRC_IAT_MAX                ,Minimum Inter-Packet Arrval Time  (dst > src)
+DST_TO_SRC_IAT_AVG                ,Minimum Inter-Packet Arrval Time  (dst > src)
+DST_TO_SRC_IAT_STDDEV             ,Minimum Inter-Packet Arrval Time  (dst > src)
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/manifest-sha1.txt (identical copies elsewhere omitted)
+24854ca3072ab7c2ade9ebfb202345a666a94cfe data/NF-ToN-IoT-v3.csv
+d028597391217f78df3db31c1dbd96805203196f data/NetFlow_v3_Features.csv
+
+--- datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt (identical copies elsewhere omitted)
+88e57d6a3322ac6865d0ef93c58f8200cefc3703 bag-info.txt
+a7b95616bf7307fc398baeb04ce60a88ed370f51 bagit.txt
+9fda6405393a2e1d9c68dc21b2343dd6b3f1a639 manifest-sha1.txt
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/FurtherInformation.txt (identical copies elsewhere omitted)
+For full metadata and information about this dataset, including licensing details, please see https://espace.library.uq.edu.au/view/UQ:6e0eda1.
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/bag-info.txt (identical copies elsewhere omitted)
+Organizational-Unit: School of Electrical Engineering and Computer Science
+Source-Organization: University of Queensland
+Organization-Address: Brisbane, Queensland, Australia 4072
+Contact-Name: Mr Majed Luay
+Contact-Email: s4517659@student.uq.edu.au
+External-Description: UQRDM dataset created from NFV3DATA-A11964-A11964
+Bagging-Date: 2025-02-28
+External-Identifier: f7546561558c07c5_NFV3DATA-A11964_A11964
+Bag-Group-Identifier: f7546561558c07c5_NFV3DATA-A11964_A11964
+Bag-Count: 1 of 1
+RAiD: https://hdl.handle.net/102.100.100/602564
+FOR Codes: [
+    "4604 - Cybersecurity and privacy"
+]
+Data Types: 
+Creator: {
+    "firstName": "Majed",
+    "surname": "Luay",
+    "displayName": "Mr Majed Luay",
+    "mail": "s4517659@student.uq.edu.au",
+    "eduPersonPrincipalName": "s4517659@uq.edu.au",
+    "eduPersonOrcid": "0009-0002-2103-3023"
+}
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/manifest-sha1.txt (identical copies elsewhere omitted)
+2cba4879ead17c51e3268a01c06af41186cd90e4 data/NF-UNSW-NB15-v3.csv
+d028597391217f78df3db31c1dbd96805203196f data/NetFlow_v3_Features.csv
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt (identical copies elsewhere omitted)
+dd53b08fd26cf6468f2860824a679938700ada1b bag-info.txt
+a7b95616bf7307fc398baeb04ce60a88ed370f51 bagit.txt
+a822434112a2441e776580d579384301c29d83a5 manifest-sha1.txt
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/FurtherInformation.txt (identical copies elsewhere omitted)
+For full metadata and information about this dataset, including licensing details, please see https://espace.library.uq.edu.au/view/UQ:ece9b83.
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/bag-info.txt (identical copies elsewhere omitted)
+Organizational-Unit: School of Electrical Engineering and Computer Science
+Source-Organization: University of Queensland
+Organization-Address: Brisbane, Queensland, Australia 4072
+Contact-Name: Mr Majed Luay
+Contact-Email: s4517659@student.uq.edu.au
+External-Description: UQRDM dataset created from NFV3DATA-A11964-A11964
+Bagging-Date: 2025-02-28
+External-Identifier: f78acbaa2afe1595_NFV3DATA-A11964_A11964
+Bag-Group-Identifier: f78acbaa2afe1595_NFV3DATA-A11964_A11964
+Bag-Count: 1 of 1
+RAiD: https://hdl.handle.net/102.100.100/602564
+FOR Codes: [
+    "4604 - Cybersecurity and privacy"
+]
+Data Types: 
+Creator: {
+    "firstName": "Majed",
+    "surname": "Luay",
+    "displayName": "Mr Majed Luay",
+    "mail": "s4517659@student.uq.edu.au",
+    "eduPersonPrincipalName": "s4517659@uq.edu.au",
+    "eduPersonOrcid": "0009-0002-2103-3023"
+}
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/manifest-sha1.txt (identical copies elsewhere omitted)
+ddcad6d826b73a128a447a0189137efd6c8f70c9 data/NF-CICIDS2018-v3.csv
+d028597391217f78df3db31c1dbd96805203196f data/NetFlow_v3_Features.csv
+
+--- datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/tagmanifest-sha1.txt (identical copies elsewhere omitted)
+6acc96e68f353e3eae661a399844c889423b9415 bag-info.txt
+a7b95616bf7307fc398baeb04ce60a88ed370f51 bagit.txt
+cf87303a7b21c5c1eb29174ab13c9e09650f9b6c manifest-sha1.txt

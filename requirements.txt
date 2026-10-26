@@ -1,0 +1,5 @@
+# Local tooling: Kaggle CLI and polars for the EDA smoke test. Kaggle kernels use the preinstalled image.
+kaggle>=2.0
+polars>=1.0
+numpy
+pyyaml

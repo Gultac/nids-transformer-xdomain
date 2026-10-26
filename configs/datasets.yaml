@@ -1,0 +1,17 @@
+# Kaggle datasets used by this project. kaggle/*/kernel-metadata.json attaches them as dataset_sources.
+# Column harmonisation (2017 <-> 2018, NetFlow v3) will be filled in from outputs/eda/eda_report.txt.
+kaggle_user: gltaczeynalzade
+
+datasets:
+  cicids2017:
+    kaggle: dhoogla/cicids2017
+    format: parquet
+    description: CIC-IDS2017, cleaned by dhoogla (metadata columns removed)
+  csecicids2018:
+    kaggle: dhoogla/csecicids2018
+    format: parquet
+    description: CSE-CIC-IDS2018, cleaned by dhoogla (10 day files)
+  nf_v3:
+    kaggle: gltaczeynalzade/nf-v3-nids
+    format: csv
+    description: UQ NetFlow v3 (NF-UNSW-NB15-v3, NF-ToN-IoT-v3, NF-CSE-CIC-IDS2018-v3), BagIt folders

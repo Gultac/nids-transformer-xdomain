@@ -1,0 +1,335 @@
+==============================================================================================================
+Cleaning + harmonisation report
+generated 2026-10-26T06:44:50Z | polars 1.35.2 | runtime 433.8 s
+rules: harmonization.yaml version 2, sha256 7f9db67d563f7c6690f21c2aa2f85eddda7fb8256e3efda8f56d80ad6fd44c1d
+==============================================================================================================
+
+1. ROW COUNTS AFTER EACH STEP
+(rows remaining after each step, in pipeline order; '-' = step not used for the dataset)
+dataset                  raw invalid classes    drop classes    drop columns   negative rows       fill zero         float32           dedup       conflicts   kept % features
+cic2017            2,313,810       2,313,810       2,311,807       2,311,807       2,308,969               -       2,308,969       2,194,168       2,193,762   94.81%       61
+cic2018            6,659,532       6,659,424       6,540,941       6,540,941       6,540,926               -       6,540,926       5,955,534       5,954,446   89.41%       61
+nf_unsw            2,365,424       2,365,424               -       2,365,424               -       2,365,424       2,365,424       1,063,057       1,060,547   44.84%       46
+nf_ton            27,520,260      27,520,260               -      27,520,260               -      27,520,260      27,520,260       4,138,289       4,045,767   14.70%       46
+nf_cic2018        20,115,529      19,622,779               -      19,622,779               -      19,622,779      19,622,779       8,826,391       8,785,080   43.67%       46
+
+2. DUPLICATES AND CONFLICTING LABELS (on Float32 features; label = original class name)
+conflict rows before dedup = rows in conflicting groups before duplicates are removed;
+conflict rows removed      = rows in those groups after duplicates are removed (what step drop_conflicts deletes).
+dataset            rows in    duplicates   dup %  conflict groups  conflict before      %  conflict removed      %      rows out
+cic2017          2,308,969       114,801   4.97%              203              448  0.02%               406  0.02%     2,193,762
+cic2018          6,540,926       585,392   8.95%              544            2,440  0.04%             1,088  0.02%     5,954,446
+nf_unsw          2,365,424     1,302,367  55.06%            1,050           31,469  1.33%             2,510  0.24%     1,060,547
+nf_ton          27,520,260    23,381,971  84.96%           41,422       16,712,972 60.73%            92,522  2.24%     4,045,767
+nf_cic2018      19,622,779    10,796,388  55.02%           20,612        4,867,355 24.80%            41,311  0.47%     8,785,080
+(conflict removed % is relative to the rows left after dedup)
+
+
+3. SCENARIO A: dhoogla CIC-IDS2017 / CSE-CIC-IDS2018
+
+Redundant-column check (both datasets together; dropped only if equal on every row after Float32 cast):
+    column                  equals                              rows  mismatch f32  mismatch raw    max |diff|  result
+    Subflow Fwd Packets     Total Fwd Packets              8,973,342             0             0             0  DROPPED
+    Subflow Bwd Packets     Total Backward Packets         8,973,342             0             0             0  DROPPED
+    Subflow Fwd Bytes       Fwd Packets Length Total       8,973,342             1             1         29662  DROPPED (documented exception)
+    Subflow Bwd Bytes       Bwd Packets Length Total       8,973,342           199           199        494519  DROPPED (documented exception)
+    Avg Fwd Segment Size    Fwd Packet Length Mean         8,973,342             0             0             0  DROPPED
+    Avg Bwd Segment Size    Bwd Packet Length Mean         8,973,342             0             0             0  DROPPED
+    exception Subflow Fwd Bytes: equal to Fwd Packets Length Total on all but 1 of 8,973,342 rows; config records 1 of 8,973,342 rows, observed 1 of 8,973,342
+    exception Subflow Bwd Bytes: equal to Bwd Packets Length Total on all but 199 of 8,973,342 rows; config records 199 of 8,973,342 rows, observed 199 of 8,973,342
+
+Columns dropped (16): Fwd Avg Bytes/Bulk, Bwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Bwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bulk Rate, Bwd PSH Flags, Bwd URG Flags, Fwd URG Flags, CWE Flag Count, Subflow Fwd Packets, Subflow Bwd Packets, Subflow Fwd Bytes, Subflow Bwd Bytes, Avg Fwd Segment Size, Avg Bwd Segment Size
+
+--- cic2017: 8 files, 2,313,810 -> 2,193,762 rows
+  class names fixed: 'Web Attack � Brute Force' -> 'Web Attack - Brute Force'; 'Web Attack � Sql Injection' -> 'Web Attack - Sql Injection'; 'Web Attack � XSS' -> 'Web Attack - XSS'
+  family mapping: Benign -> Benign; Bot -> Botnet; FTP-Patator -> BruteForce; SSH-Patator -> BruteForce; DDoS -> DDoS; DoS GoldenEye -> DoS; DoS Hulk -> DoS; DoS Slowhttptest -> DoS; DoS slowloris -> DoS; Web Attack - Brute Force -> Web; Web Attack - Sql Injection -> Web; Web Attack - XSS -> Web
+  dropped classes by file: Heartbleed 11 (DoS-Wednesday-no-metadata.parquet); Infiltration 36 (Infiltration-Thursday-no-metadata.parquet); PortScan 1,956 (Portscan-Friday-no-metadata.parquet)
+  negative-value rows per file (after class drop; a row can break several rules):
+    file                                                                rows   dropped  per rule (non-zero only)
+    Benign-Monday-no-metadata.parquet                                458,831       535  Flow Duration=15, Flow Bytes/s=9, Flow Packets/s=15, Flow IAT Mean=15, Flow IAT Max=15, Flow IAT Min=512, Fwd Header Length=23, Bwd Header Length=17, Fwd Seg Size Min=23
+    Botnet-Friday-no-metadata.parquet                                176,038       225  Flow Duration=9, Flow Bytes/s=8, Flow Packets/s=9, Flow IAT Mean=9, Flow IAT Max=9, Flow IAT Min=225
+    Bruteforce-Tuesday-no-metadata.parquet                           389,714       514  Flow Duration=16, Flow Packets/s=16, Flow IAT Mean=16, Flow IAT Max=16, Flow IAT Min=503, Fwd Header Length=11, Bwd Header Length=5, Fwd Seg Size Min=11
+    DDoS-Friday-no-metadata.parquet                                  221,264       108  Flow Duration=2, Flow Bytes/s=2, Flow Packets/s=2, Flow IAT Mean=2, Flow IAT Max=2, Flow IAT Min=108, Fwd IAT Min=6
+    DoS-Wednesday-no-metadata.parquet                                584,980       733  Flow Duration=21, Flow Bytes/s=16, Flow Packets/s=21, Flow IAT Mean=21, Flow IAT Max=21, Flow IAT Min=732, Fwd IAT Min=11, Fwd Header Length=1, Fwd Seg Size Min=1
+    Infiltration-Thursday-no-metadata.parquet                        207,594       310  Flow Duration=4, Flow Bytes/s=4, Flow Packets/s=4, Flow IAT Mean=4, Flow IAT Max=4, Flow IAT Min=310
+    Portscan-Friday-no-metadata.parquet                              117,566       150  Flow Duration=10, Flow Bytes/s=10, Flow Packets/s=10, Flow IAT Mean=10, Flow IAT Max=10, Flow IAT Min=150
+    WebAttacks-Thursday-no-metadata.parquet                          155,820       263  Flow Duration=11, Flow Bytes/s=10, Flow Packets/s=11, Flow IAT Mean=11, Flow IAT Max=11, Flow IAT Min=263
+    rules with no negative values in cic2017: Flow IAT Std, Fwd IAT Total, Fwd IAT Mean, Fwd IAT Std, Fwd IAT Max, Bwd IAT Total, Bwd IAT Mean, Bwd IAT Std, Bwd IAT Max, Bwd IAT Min
+  non-finite values after Float32 cast: 0
+  per class:
+    class                         family                 raw   dropped cls      negative    duplicates  confl before confl removed         final  final %
+    Benign                        Benign           1,977,318             0         2,650       114,786           245           203     1,859,679  84.771%
+    DoS Hulk                      DoS                172,846             0           158             0           158           158       172,530   7.865%
+    DDoS                          DDoS               128,014             0            19             0             3             3       127,992   5.834%
+    DoS GoldenEye                 DoS                 10,286             0             5             4             0             0        10,277   0.468%
+    FTP-Patator                   BruteForce           5,931             0             4             0             0             0         5,927   0.270%
+    DoS slowloris                 DoS                  5,385             0             0            11             2             2         5,372   0.245%
+    DoS Slowhttptest              DoS                  5,228             0             0             0             0             0         5,228   0.238%
+    SSH-Patator                   BruteForce           3,219             0             2             0             0             0         3,217   0.147%
+    Web Attack - Brute Force      Web                  1,470             0             0             0             0             0         1,470   0.067%
+    Bot                           Botnet               1,437             0             0             0            40            40         1,397   0.064%
+    Web Attack - XSS              Web                    652             0             0             0             0             0           652   0.030%
+    Web Attack - Sql Injection    Web                     21             0             0             0             0             0            21   0.001%
+    PortScan                      (dropped)            1,956         1,956             0             0             0             0             0   0.000%
+    Infiltration                  (dropped)               36            36             0             0             0             0             0   0.000%
+    Heartbleed                    (dropped)               11            11             0             0             0             0             0   0.000%
+    TOTAL                                          2,313,810         2,003         2,838       114,801           448           406     2,193,762
+  final families: Benign 1,859,679 (84.77%), DoS 193,407 (8.82%), DDoS 127,992 (5.83%), BruteForce 9,144 (0.42%), Web 2,143 (0.10%), Botnet 1,397 (0.06%)
+  final binary label: 0 1,859,679 (84.77%), 1 334,083 (15.23%)
+  final family composition: Benign: Benign 1,859,679 | Botnet: Bot 1,397 | BruteForce: FTP-Patator 5,927, SSH-Patator 3,217 | DDoS: DDoS 127,992 | DoS: DoS Hulk 172,530, DoS GoldenEye 10,277, DoS slowloris 5,372, DoS Slowhttptest 5,228 | Web: Web Attack - Brute Force 1,470, Web Attack - XSS 652, Web Attack - Sql Injection 21
+  verification: unique feature vectors True, non-finite values 0
+
+--- cic2018: 10 files, 6,659,532 -> 5,954,446 rows
+  known invalid classes (dropped right after loading): FTP-BruteForce 53; DoS attacks-SlowHTTPTest 55
+    by file: FTP-BruteForce 53 (Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.parquet); DoS attacks-SlowHTTPTest 55 (DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet)
+    reason: Failed / degenerate attack traffic: after cleaning, all rows of the class collapse to a single feature vector that is shared with other labels (cleaning run v1: every row of these classes was removed by the conflicting-label rule). Excluded explicitly rather than through the conflict rule.
+  family mapping: Benign -> Benign; Bot -> Botnet; SSH-Bruteforce -> BruteForce; DDOS attack-HOIC -> DDoS; DDOS attack-LOIC-UDP -> DDoS; DDoS attacks-LOIC-HTTP -> DDoS; DoS attacks-GoldenEye -> DoS; DoS attacks-Hulk -> DoS; DoS attacks-Slowloris -> DoS; Brute Force -Web -> Web; Brute Force -XSS -> Web; SQL Injection -> Web
+  dropped classes by file: Infilteration 56,449 (Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet); Infilteration 62,034 (Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet)
+  negative-value rows per file (after class drop; a row can break several rules):
+    file                                                                rows   dropped  per rule (non-zero only)
+    Botnet-Friday-02-03-2018_TrafficForML_CICFlowMeter.parquet       771,587         0  -
+    Bruteforce-Wednesday-14-02-2018_TrafficForML_CICFlowMeter.par    619,293         5  Flow Duration=5, Flow Packets/s=5, Flow IAT Mean=5, Flow IAT Max=2, Flow IAT Min=5, Fwd IAT Total=5, Fwd IAT Mean=5, Fwd IAT Max=2, Fwd IAT Min=5
+    DDoS1-Tuesday-20-02-2018_TrafficForML_CICFlowMeter.parquet       954,846         0  -
+    DDoS2-Wednesday-21-02-2018_TrafficForML_CICFlowMeter.parquet     561,396         0  -
+    DoS1-Thursday-15-02-2018_TrafficForML_CICFlowMeter.parquet       794,812         0  -
+    DoS2-Friday-16-02-2018_TrafficForML_CICFlowMeter.parquet         591,818         0  -
+    Infil1-Wednesday-28-02-2018_TrafficForML_CICFlowMeter.parquet    400,424         0  -
+    Infil2-Thursday-01-03-2018_TrafficForML_CICFlowMeter.parquet     187,136         0  -
+    Web1-Thursday-22-02-2018_TrafficForML_CICFlowMeter.parquet       830,224         9  Flow Duration=9, Flow Packets/s=9, Flow IAT Mean=9, Flow IAT Max=1, Flow IAT Min=9, Fwd IAT Total=9, Fwd IAT Mean=9, Fwd IAT Max=1, Fwd IAT Min=9
+    Web2-Friday-23-02-2018_TrafficForML_CICFlowMeter.parquet         829,405         1  Flow IAT Min=1, Fwd IAT Min=1
+    rules with no negative values in cic2018: Flow Bytes/s, Flow IAT Std, Fwd IAT Std, Bwd IAT Total, Bwd IAT Mean, Bwd IAT Std, Bwd IAT Max, Bwd IAT Min, Fwd Header Length, Bwd Header Length, Fwd Seg Size Min
+  non-finite values after Float32 cast: 0
+  per class:
+    class                         family                 raw   invalid cls   dropped cls      negative    duplicates  confl before confl removed         final  final %
+    Benign                        Benign           5,329,008             0             0            15       584,813         1,882           533     4,743,647  79.666%
+    DDoS attacks-LOIC-HTTP        DDoS               575,364             0             0             0           352             0             0       575,012   9.657%
+    DDOS attack-HOIC              DDoS               198,861             0             0             0             0             1             1       198,860   3.340%
+    DoS attacks-Hulk              DoS                145,199             0             0             0             0             0             0       145,199   2.438%
+    Bot                           Botnet             144,535             0             0             0             0           477           477       144,058   2.419%
+    SSH-Bruteforce                BruteForce          94,048             0             0             0             0             0             0        94,048   1.579%
+    DoS attacks-GoldenEye         DoS                 41,406             0             0             0            14             0             0        41,392   0.695%
+    DoS attacks-Slowloris         DoS                  9,908             0             0             0           196            52            52         9,660   0.162%
+    DDOS attack-LOIC-UDP          DDoS                 1,730             0             0             0             0             0             0         1,730   0.029%
+    Brute Force -Web              Web                    568             0             0             0            15            10             8           545   0.009%
+    Brute Force -XSS              Web                    229             0             0             0             1            10            10           218   0.004%
+    SQL Injection                 Web                     85             0             0             0             1             8             7            77   0.001%
+    Infilteration                 (dropped)          118,483             0       118,483             0             0             0             0             0   0.000%
+    DoS attacks-SlowHTTPTest      (invalid)               55            55             0             0             0             0             0             0   0.000%
+    FTP-BruteForce                (invalid)               53            53             0             0             0             0             0             0   0.000%
+    TOTAL                                          6,659,532           108       118,483            15       585,392         2,440         1,088     5,954,446
+  final families: Benign 4,743,647 (79.67%), DDoS 775,602 (13.03%), DoS 196,251 (3.30%), Botnet 144,058 (2.42%), BruteForce 94,048 (1.58%), Web 840 (0.01%)
+  final binary label: 0 4,743,647 (79.67%), 1 1,210,799 (20.33%)
+  final family composition: Benign: Benign 4,743,647 | Botnet: Bot 144,058 | BruteForce: SSH-Bruteforce 94,048 | DDoS: DDoS attacks-LOIC-HTTP 575,012, DDOS attack-HOIC 198,860, DDOS attack-LOIC-UDP 1,730 | DoS: DoS attacks-Hulk 145,199, DoS attacks-GoldenEye 41,392, DoS attacks-Slowloris 9,660 | Web: Brute Force -Web 545, Brute Force -XSS 218, SQL Injection 77
+  NOTE: BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class).
+  verification: unique feature vectors True, non-finite values 0
+
+
+4. SCENARIO B: UQ NetFlow v3
+
+Columns dropped (7): FLOW_START_MILLISECONDS, FLOW_END_MILLISECONDS, IPV4_SRC_ADDR, IPV4_DST_ADDR, L4_SRC_PORT, L4_DST_PORT, DNS_QUERY_ID
+
+--- nf_unsw: datasets/gltaczeynalzade/nf-v3-nids/f7546561558c07c5_NFV3DATA-A11964_A11964/f7546561558c07c5_NFV3DATA-A11964_A11964/data/NF-UNSW-NB15-v3.csv, 2,365,424 -> 1,060,547 rows
+  Label vs Attack inconsistent rows: 0
+  family map 'unsw': Benign -> Benign; Analysis -> Other; Backdoor -> Other; DoS -> Other; Exploits -> Other; Fuzzers -> Other; Generic -> Other; Reconnaissance -> Other; Shellcode -> Other; Worms -> Other
+  fill_zero (inf/NaN/null -> 0), 122,493 rows affected:
+    SRC_TO_DST_SECOND_BYTES    inf     59,068  NaN          0  null     63,425  replaced    122,493
+    DST_TO_SRC_SECOND_BYTES    inf    122,493  NaN          0  null          0  replaced    122,493
+  non-finite/null values in the other features: 0; after Float32 cast: 0
+  per class:
+    class                         family                 raw    duplicates  confl before confl removed         final  final %
+    Benign                        Benign           2,237,731     1,271,714             0             0       966,017  91.087%
+    Exploits                      Other               42,748         2,377         2,898           710        39,661   3.740%
+    Fuzzers                       Other               33,816         6,832         6,876           750        26,234   2.474%
+    Reconnaissance                Other               17,074         5,170         5,424           294        11,610   1.095%
+    Generic                       Other               19,651        13,928        14,056           399         5,324   0.502%
+    DoS                           Other                5,980           629           651           122         5,229   0.493%
+    Backdoor                      Other                4,659         1,005         1,188           184         3,470   0.327%
+    Shellcode                     Other                2,381           694           368            49         1,638   0.154%
+    Analysis                      Other                1,226             0             0             0         1,226   0.116%
+    Worms                         Other                  158            18             8             2           138   0.013%
+    TOTAL                                          2,365,424     1,302,367        31,469         2,510     1,060,547
+  final families: Benign 966,017 (91.09%), Other 94,530 (8.91%)
+  final binary label: 0 966,017 (91.09%), 1 94,530 (8.91%)
+  final family composition: Benign: Benign 966,017 | Other: Exploits 39,661, Fuzzers 26,234, Reconnaissance 11,610, Generic 5,324, DoS 5,229, Backdoor 3,470, Shellcode 1,638, Analysis 1,226, Worms 138
+  verification: unique feature vectors True, non-finite values 0
+
+--- nf_ton: datasets/gltaczeynalzade/nf-v3-nids/02934b58528a226b_NFV3DATA-A11964_A11964/02934b58528a226b_NFV3DATA-A11964_A11964/data/NF-ToN-IoT-v3.csv, 27,520,260 -> 4,045,767 rows
+  Label vs Attack inconsistent rows: 0
+  family map 'ton_cic2018': Benign -> Benign; password -> BruteForce; ddos -> DDoS; dos -> DoS; Backdoor -> Other; mitm -> Other; ransomware -> Other; scanning -> Other; injection -> Web; xss -> Web
+  fill_zero (inf/NaN/null -> 0), 0 rows affected:
+    SRC_TO_DST_SECOND_BYTES    inf          0  NaN          0  null          0  replaced          0
+    DST_TO_SRC_SECOND_BYTES    inf          0  NaN          0  null          0  replaced          0
+  non-finite/null values in the other features: 0; after Float32 cast: 0
+  per class:
+    class                         family                 raw    duplicates  confl before confl removed         final  final %
+    xss                           Web              2,834,435     1,272,832     1,163,938        23,726     1,537,877  38.012%
+    Benign                        Benign          16,792,214    15,822,919    10,346,094        30,453       938,842  23.206%
+    password                      BruteForce       1,594,777       897,653       533,078         7,565       689,559  17.044%
+    ddos                          DDoS             4,141,256     3,689,831     3,216,009         3,018       448,407  11.083%
+    injection                     Web                381,777        43,092        40,514         4,825       333,860   8.252%
+    scanning                      Other            1,358,977     1,314,608     1,319,908         8,472        35,897   0.887%
+    dos                           DoS                203,456       155,446        89,801        13,987        34,023   0.841%
+    Backdoor                      Other              203,384       183,385         2,696            44        19,955   0.493%
+    mitm                          Other                6,013         1,063           567           286         4,664   0.115%
+    ransomware                    Other                3,971         1,142           367           146         2,683   0.066%
+    TOTAL                                         27,520,260    23,381,971    16,712,972        92,522     4,045,767
+  final families: Web 1,871,737 (46.26%), Benign 938,842 (23.21%), BruteForce 689,559 (17.04%), DDoS 448,407 (11.08%), Other 63,199 (1.56%), DoS 34,023 (0.84%)
+  final binary label: 0 938,842 (23.21%), 1 3,106,925 (76.79%)
+  final family composition: Benign: Benign 938,842 | BruteForce: password 689,559 | DDoS: ddos 448,407 | DoS: dos 34,023 | Other: scanning 35,897, Backdoor 19,955, mitm 4,664, ransomware 2,683 | Web: xss 1,537,877, injection 333,860
+  verification: unique feature vectors True, non-finite values 0
+
+--- nf_cic2018: datasets/gltaczeynalzade/nf-v3-nids/f78acbaa2afe1595_NFV3DATA-A11964_A11964/f78acbaa2afe1595_NFV3DATA-A11964_A11964/data/NF-CICIDS2018-v3.csv, 20,115,529 -> 8,785,080 rows
+  Label vs Attack inconsistent rows: 0
+  known invalid classes (dropped right after loading): FTP-BruteForce 386,720; DoS_attacks-SlowHTTPTest 105,550; Brute_Force_-XSS 480
+    reason: Failed / degenerate attack traffic: after cleaning, all rows of the class collapse to a single feature vector that is shared with other labels (cleaning run v1: every row of these classes was removed by the conflicting-label rule). Excluded explicitly rather than through the conflict rule.
+  family map 'ton_cic2018': Benign -> Benign; SSH-Bruteforce -> BruteForce; DDOS_attack-HOIC -> DDoS; DDOS_attack-LOIC-UDP -> DDoS; DDoS_attacks-LOIC-HTTP -> DDoS; DoS_attacks-GoldenEye -> DoS; DoS_attacks-Hulk -> DoS; DoS_attacks-Slowloris -> DoS; Bot -> Other; Infilteration -> Other; Brute_Force_-Web -> Web; SQL_Injection -> Web
+  fill_zero (inf/NaN/null -> 0), 0 rows affected:
+    SRC_TO_DST_SECOND_BYTES    inf          0  NaN          0  null          0  replaced          0
+    DST_TO_SRC_SECOND_BYTES    inf          0  NaN          0  null          0  replaced          0
+  non-finite/null values in the other features: 0; after Float32 cast: 0
+  per class:
+    class                         family                 raw   invalid cls    duplicates  confl before confl removed         final  final %
+    Benign                        Benign          17,514,626             0     9,475,487     4,716,298        20,605     8,018,534  91.274%
+    DDoS_attacks-LOIC-HTTP        DDoS               288,589             0        22,762         8,325             1       265,826   3.026%
+    DDOS_attack-HOIC              DDoS             1,032,311             0       788,251             0             0       244,060   2.778%
+    DoS_attacks-Hulk              DoS                100,076             0             4             1             1       100,071   1.139%
+    SSH-Bruteforce                BruteForce         188,474             0        94,494             0             0        93,980   1.070%
+    DoS_attacks-GoldenEye         DoS                 61,300             0        33,890             0             0        27,410   0.312%
+    Infilteration                 Other              188,152             0       141,288       141,391        20,381        26,483   0.301%
+    DoS_attacks-Slowloris         DoS                 36,040             0        32,530             0             0         3,510   0.040%
+    Bot                           Other              207,703             0       204,899             0             0         2,804   0.032%
+    DDOS_attack-LOIC-UDP          DDoS                 3,450             0         1,727             0             0         1,723   0.020%
+    Brute_Force_-Web              Web                  1,618             0           732           992           298           588   0.007%
+    SQL_Injection                 Web                    440             0           324           348            25            91   0.001%
+    FTP-BruteForce                (invalid)          386,720       386,720             0             0             0             0   0.000%
+    DoS_attacks-SlowHTTPTest      (invalid)          105,550       105,550             0             0             0             0   0.000%
+    Brute_Force_-XSS              (invalid)              480           480             0             0             0             0   0.000%
+    TOTAL                                         20,115,529       492,750    10,796,388     4,867,355        41,311     8,785,080
+  final families: Benign 8,018,534 (91.27%), DDoS 511,609 (5.82%), DoS 130,991 (1.49%), BruteForce 93,980 (1.07%), Other 29,287 (0.33%), Web 679 (0.01%)
+  final binary label: 0 8,018,534 (91.27%), 1 766,546 (8.73%)
+  final family composition: Benign: Benign 8,018,534 | BruteForce: SSH-Bruteforce 93,980 | DDoS: DDoS_attacks-LOIC-HTTP 265,826, DDOS_attack-HOIC 244,060, DDOS_attack-LOIC-UDP 1,723 | DoS: DoS_attacks-Hulk 100,071, DoS_attacks-GoldenEye 27,410, DoS_attacks-Slowloris 3,510 | Other: Infilteration 26,483, Bot 2,804 | Web: Brute_Force_-Web 588, SQL_Injection 91
+  NOTE: BruteForce family is SSH-only on the CIC-IDS2018 side (FTP-BruteForce is a known invalid class).
+  verification: unique feature vectors True, non-finite values 0
+
+
+5. FINAL FEATURE LISTS
+
+Scenario A: 61 features (expected 61)
+      0  Protocol
+      1  Flow Duration
+      2  Total Fwd Packets
+      3  Total Backward Packets
+      4  Fwd Packets Length Total
+      5  Bwd Packets Length Total
+      6  Fwd Packet Length Max
+      7  Fwd Packet Length Min
+      8  Fwd Packet Length Mean
+      9  Fwd Packet Length Std
+     10  Bwd Packet Length Max
+     11  Bwd Packet Length Min
+     12  Bwd Packet Length Mean
+     13  Bwd Packet Length Std
+     14  Flow Bytes/s
+     15  Flow Packets/s
+     16  Flow IAT Mean
+     17  Flow IAT Std
+     18  Flow IAT Max
+     19  Flow IAT Min
+     20  Fwd IAT Total
+     21  Fwd IAT Mean
+     22  Fwd IAT Std
+     23  Fwd IAT Max
+     24  Fwd IAT Min
+     25  Bwd IAT Total
+     26  Bwd IAT Mean
+     27  Bwd IAT Std
+     28  Bwd IAT Max
+     29  Bwd IAT Min
+     30  Fwd PSH Flags
+     31  Fwd Header Length
+     32  Bwd Header Length
+     33  Fwd Packets/s
+     34  Bwd Packets/s
+     35  Packet Length Min
+     36  Packet Length Max
+     37  Packet Length Mean
+     38  Packet Length Std
+     39  Packet Length Variance
+     40  FIN Flag Count
+     41  SYN Flag Count
+     42  RST Flag Count
+     43  PSH Flag Count
+     44  ACK Flag Count
+     45  URG Flag Count
+     46  ECE Flag Count
+     47  Down/Up Ratio
+     48  Avg Packet Size
+     49  Init Fwd Win Bytes
+     50  Init Bwd Win Bytes
+     51  Fwd Act Data Packets
+     52  Fwd Seg Size Min
+     53  Active Mean
+     54  Active Std
+     55  Active Max
+     56  Active Min
+     57  Idle Mean
+     58  Idle Std
+     59  Idle Max
+     60  Idle Min
+
+Scenario B: 46 features (expected 46)
+      0  PROTOCOL
+      1  L7_PROTO
+      2  IN_BYTES
+      3  IN_PKTS
+      4  OUT_BYTES
+      5  OUT_PKTS
+      6  TCP_FLAGS
+      7  CLIENT_TCP_FLAGS
+      8  SERVER_TCP_FLAGS
+      9  FLOW_DURATION_MILLISECONDS
+     10  DURATION_IN
+     11  DURATION_OUT
+     12  MIN_TTL
+     13  MAX_TTL
+     14  LONGEST_FLOW_PKT
+     15  SHORTEST_FLOW_PKT
+     16  MIN_IP_PKT_LEN
+     17  MAX_IP_PKT_LEN
+     18  SRC_TO_DST_SECOND_BYTES
+     19  DST_TO_SRC_SECOND_BYTES
+     20  RETRANSMITTED_IN_BYTES
+     21  RETRANSMITTED_IN_PKTS
+     22  RETRANSMITTED_OUT_BYTES
+     23  RETRANSMITTED_OUT_PKTS
+     24  SRC_TO_DST_AVG_THROUGHPUT
+     25  DST_TO_SRC_AVG_THROUGHPUT
+     26  NUM_PKTS_UP_TO_128_BYTES
+     27  NUM_PKTS_128_TO_256_BYTES
+     28  NUM_PKTS_256_TO_512_BYTES
+     29  NUM_PKTS_512_TO_1024_BYTES
+     30  NUM_PKTS_1024_TO_1514_BYTES
+     31  TCP_WIN_MAX_IN
+     32  TCP_WIN_MAX_OUT
+     33  ICMP_TYPE
+     34  ICMP_IPV4_TYPE
+     35  DNS_QUERY_TYPE
+     36  DNS_TTL_ANSWER
+     37  FTP_COMMAND_RET_CODE
+     38  SRC_TO_DST_IAT_MIN
+     39  SRC_TO_DST_IAT_MAX
+     40  SRC_TO_DST_IAT_AVG
+     41  SRC_TO_DST_IAT_STDDEV
+     42  DST_TO_SRC_IAT_MIN
+     43  DST_TO_SRC_IAT_MAX
+     44  DST_TO_SRC_IAT_AVG
+     45  DST_TO_SRC_IAT_STDDEV
+
+
+6. OUTPUT FILES (/kaggle/working/clean; attach with kernel_sources: gltaczeynalzade/nids-xdomain-clean)
+Each file: features (Float32), label (Int8 0/1), attack (original class name, String), family (String).
+  cic2017.parquet        2,193,762 rows      163.1 MiB  sha256 afcc091f315f5bc20f82bd3bef0e6c5cbdf75bf6a55daaa73f4ba98f8b3dce11
+  cic2018.parquet        5,954,446 rows      429.3 MiB  sha256 e90e12edcf2437aa985b713e6a6b6e7112bab722e205723ec46e7f9f6c325513
+  nf_unsw.parquet        1,060,547 rows       47.4 MiB  sha256 269429ba915489eed41962089ea5731d1535b5364a97e28b9f0e7ed47aada624
+  nf_ton.parquet         4,045,767 rows      117.1 MiB  sha256 0ee6ff21d8d4e1489b0144abcc35cf266ff44c2c3473aa6eb9e5b422f35a65f3
+  nf_cic2018.parquet     8,785,080 rows      378.9 MiB  sha256 236079494c5bc0dc63e7830941a43c04144b16e33ab157193617d21e35f9b6c9

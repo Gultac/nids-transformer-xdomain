@@ -29,3 +29,5 @@ kaggle/*/build/
 !outputs/adapt/adapt_summary.json
 !outputs/stats/stats_report.txt
 !outputs/stats/stats_summary.json
+!outputs/stats/adapt_stats_report.txt
+!outputs/stats/adapt_stats_summary.json

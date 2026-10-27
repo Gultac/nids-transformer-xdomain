@@ -2,6 +2,7 @@
 
     python -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json \
         --out outputs/stats
+    python -m nidsx.stats --adapt outputs/adapt/adapt_summary.json --out outputs/stats     # section 10.5
 
 Per cell: paired t-test over seeds (seed i with seed i). Across cells: Wilcoxon signed-rank on per-cell seed
 means. Friedman omnibus tests. Holm-Bonferroni within each (metric, level) family.
@@ -138,14 +139,15 @@ def _p(p) -> str:
     return "n/a" if p is None else (f"{p:.2e}" if p < 1e-3 else f"{p:.4f}")
 
 
-def write_report(result: dict, out: Path):
-    L = ["=" * 120, "Paired tests on the grid results (docs/SPLIT_PLAN.md section 8.1)",
-         f"generated {result['generated_utc']} | inputs: {', '.join(result['inputs'])}", "=" * 120,
-         "diff = B - T1; * = Holm-adjusted p < 0.05 within the (metric, level) family"]
+def write_report(result: dict, out: Path, name: str = "stats_report.txt",
+                 title: str = "Paired tests on the grid results (docs/SPLIT_PLAN.md section 8.1)",
+                 legend: str = "diff = B - T1; * = Holm-adjusted p < 0.05 within the (metric, level) family",
+                 cols: tuple[str, str, str, str] = ("B vs T1", "T1", "B", "B better")):
+    L = ["=" * 120, title, f"generated {result['generated_utc']} | inputs: {', '.join(result['inputs'])}", "=" * 120, legend]
     for metric, m in result["metrics"].items():
         L.append(f"\n##### {metric}")
         L.append(f"\n  Across cells: Wilcoxon signed-rank on per-cell seed means (Holm over {len(m['wilcoxon'])} tests)")
-        L.append(f"    {'B vs T1':<9}{'setting':<14}{'cells':>6}{'mean diff':>11}{'median':>9}{'B better':>10}{'p':>10}{'p Holm':>10}")
+        L.append(f"    {cols[0]:<9}{'setting':<14}{'cells':>6}{'mean diff':>11}{'median':>9}{cols[3]:>10}{'p':>10}{'p Holm':>10}")
         for w in m["wilcoxon"]:
             L.append(f"    {w['comparison']:<9}{w['setting']:<14}{w['n_cells']:>6}{w['mean_diff']:>+11.4f}{w['median_diff']:>+9.4f}"
                      f"{str(w['cells_b_better']) + '/' + str(w['n_cells']):>10}{_p(w['p']):>10}{_p(w['p_holm']):>10}"
@@ -159,20 +161,73 @@ def write_report(result: dict, out: Path):
         n_t = sum(c["p"] is not None for c in m["cells"])
         L.append(f"\n  Per cell: paired t-test over 5 seeds (Holm over {n_t} tests; "
                  f"{len(m['cells']) - n_t} cells with zero-variance differences not tested)")
-        L.append(f"    {'B vs T1':<9}{'setting':<14}{'cell':<44}{'T1':>8}{'B':>8}{'diff':>9}{'seeds':>6}{'p':>10}{'p Holm':>10}")
+        L.append(f"    {cols[0]:<9}{'setting':<14}{'cell':<44}{cols[1]:>8}{cols[2]:>8}{'diff':>9}{'seeds':>6}{'p':>10}{'p Holm':>10}")
         for c in m["cells"]:
             L.append(f"    {c['comparison']:<9}{c['setting']:<14}{c['cell']:<44}{c['mean_t1']:>8.4f}{c['mean_b']:>8.4f}"
                      f"{c['mean_diff']:>+9.4f}{str(c['seeds_b_better']) + '/5':>6}{_p(c['p']):>10}{_p(c.get('p_holm')):>10}"
                      + (" *" if c.get("p_holm") is not None and c["p_holm"] < 0.05 else ""))
-    (out / "stats_report.txt").write_text("\n".join(L) + "\n")
+    (out / name).write_text("\n".join(L) + "\n")
+
+
+def run_adapt(summary: Path, out: Path):
+    """Section 10.5: target-std vs source-std of the same saved models. Per (model, direction): paired t-test over
+    seeds; per model: Wilcoxon over the directions' seed means; Holm within each (metric, level) family."""
+    recs = json.loads(summary.read_text())["records"]
+    groups: dict = {}
+    for r in recs:
+        groups.setdefault((r["block"], r["source"], r["task"], r["target"]), {})[r["seed"]] = r
+    result = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "input": str(summary), "metrics": {}}
+    for metric, f in METRICS.items():
+        cells, per_model = [], {}
+        for (b, s, task, t), by_seed in sorted(groups.items()):
+            if len(by_seed) != 5:
+                raise ValueError(f"{b} {s} {task} -> {t}: {len(by_seed)} seeds")
+            rs = [by_seed[k] for k in sorted(by_seed)]
+            if f(rs[0]["source_std"]) is None:
+                continue
+            a = np.array([f(r["source_std"]) for r in rs])
+            v = np.array([f(r["target_std"]) for r in rs])
+            d = v - a
+            tt = None if np.allclose(d, d[0], rtol=0, atol=0) else st.ttest_rel(v, a)
+            cells.append({"comparison": b, "setting": "cross-domain", "cell": f"{s}/{task} -> {t}",
+                          "mean_t1": float(a.mean()), "mean_b": float(v.mean()), "mean_diff": float(d.mean()),
+                          "seeds_b_better": int((d > 0).sum()), "t": float(tt.statistic) if tt else None,
+                          "p": float(tt.pvalue) if tt else None})
+            per_model.setdefault(b, []).append((float(a.mean()), float(v.mean())))
+        tested = [c for c in cells if c["p"] is not None]
+        for c, pa in zip(tested, holm([c["p"] for c in tested])):
+            c["p_holm"] = pa
+        wil = []
+        for b, pairs in per_model.items():
+            a, v = np.array(pairs).T
+            d = v - a
+            w = st.wilcoxon(v, a, method="exact") if np.any(d != 0) else None
+            wil.append({"comparison": b, "setting": "cross-domain", "n_cells": len(d), "mean_diff": float(d.mean()),
+                        "median_diff": float(np.median(d)), "cells_b_better": int((d > 0).sum()),
+                        "statistic": float(w.statistic) if w else None, "p": float(w.pvalue) if w else 1.0})
+        for wi, pa in zip(wil, holm([w["p"] for w in wil])):
+            wi["p_holm"] = pa
+        result["metrics"][metric] = {"cells": cells, "wilcoxon": wil, "friedman": []}
+    (out / "adapt_stats_summary.json").write_text(json.dumps(result, indent=1))
+    result["inputs"] = [result["input"]]
+    write_report(result, out, name="adapt_stats_report.txt",
+                 title="Target-std vs source-std, same saved models (docs/SPLIT_PLAN.md section 10.5)",
+                 legend="diff = target-std - source-std; seeds/cells = how many have target-std > source-std; "
+                        "* = Holm-adjusted p < 0.05 within the (metric, level) family",
+                 cols=("model", "src-std", "tgt-std", "T better"))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--summaries", nargs="+", required=True)
+    ap.add_argument("--summaries", nargs="+")
+    ap.add_argument("--adapt")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    run([Path(p) for p in a.summaries], Path(a.out))
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    if a.adapt:
+        run_adapt(Path(a.adapt), Path(a.out))
+    else:
+        run([Path(p) for p in a.summaries], Path(a.out))
 
 
 if __name__ == "__main__":

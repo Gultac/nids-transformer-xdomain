@@ -1,0 +1,179 @@
+"""Paired statistical tests on the grid results (docs/SPLIT_PLAN.md section 8.1). Local CPU work.
+
+    python -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json \
+        --out outputs/stats
+
+Per cell: paired t-test over seeds (seed i with seed i). Across cells: Wilcoxon signed-rank on per-cell seed
+means. Friedman omnibus tests. Holm-Bonferroni within each (metric, level) family.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy import stats as st
+
+METRICS = {"macro_f1": lambda t: t["argmax"]["macro_f1"], "balanced_acc": lambda t: t["argmax"]["balanced_acc"],
+           "pr_auc": lambda t: t.get("pr_auc")}
+CONFIGS = [("cic2017", "a_family", ["cic2018"]), ("cic2018", "a_family", ["cic2017"]),
+           ("nf_unsw", "b_binary", ["nf_ton", "nf_cic2018"]), ("nf_ton", "b_binary", ["nf_unsw", "nf_cic2018"]),
+           ("nf_cic2018", "b_binary", ["nf_unsw", "nf_ton"]), ("nf_ton", "b_family", ["nf_cic2018"]),
+           ("nf_cic2018", "b_family", ["nf_ton"])]
+DG_COMPARISONS = ["T2", "B1c", "B2c"]
+DA_COMPARISONS = ["T3", "T4"]
+
+
+def holm(p: list[float]) -> list[float]:
+    p = np.asarray(p, dtype=np.float64)
+    order = np.argsort(p)
+    adj = np.empty_like(p)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (len(p) - rank) * p[i])
+        adj[i] = min(1.0, running)
+    return adj.tolist()
+
+
+class Results:
+    def __init__(self, runs: list[dict]):
+        self.cells: dict = {}
+        for r in runs:
+            sp = r["spec"]
+            if sp["phase"] != "final":
+                continue
+            for ds, t in r["tests"].items():
+                self.cells.setdefault((sp["block"], sp["source"], sp["task"], sp.get("target"), ds), {})[sp["seed"]] = t
+
+    def values(self, block, source, task, target, ds, metric) -> np.ndarray | None:
+        c = self.cells[(block, source, task, target, ds)]
+        v = [METRICS[metric](c[s]) for s in sorted(c)]
+        if len(v) != 5:
+            raise ValueError(f"{block} {source} {task} {target} {ds}: {len(v)} seeds")
+        return None if v[0] is None else np.asarray(v, dtype=np.float64)
+
+
+def cell_pairs(res: Results, metric: str):
+    """(comparison, setting, cell name, T1 values, B values) for every cell of section 8.1."""
+    for b in DG_COMPARISONS:
+        for s, task, targets in CONFIGS:
+            for setting, tests in (("in-domain", [s]), ("cross-domain", targets)):
+                for ds in tests:
+                    a, v = res.values("T1", s, task, None, ds, metric), res.values(b, s, task, None, ds, metric)
+                    if a is not None:
+                        yield b, setting, f"{s}/{task} -> {ds}", a, v
+    for b in DA_COMPARISONS:
+        for s, task, targets in CONFIGS:
+            for t in targets:
+                for setting, ds in (("in-domain", s), ("cross-domain", t)):
+                    a, v = res.values("T1", s, task, None, ds, metric), res.values(b, s, task, t, ds, metric)
+                    if a is not None:
+                        yield b, setting, f"{s}/{task} -> {t}" + (" (source test)" if ds == s else ""), a, v
+
+
+def run(summaries: list[Path], out: Path):
+    runs = [r for p in summaries for r in json.loads(p.read_text())["runs"]]
+    res = Results(runs)
+    out.mkdir(parents=True, exist_ok=True)
+    result = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "inputs": [str(p) for p in summaries], "metrics": {}}
+    for metric in METRICS:
+        cells, agg = [], {}
+        for b, setting, name, a, v in cell_pairs(res, metric):
+            d = v - a
+            if np.allclose(d, d[0], rtol=0, atol=0):
+                p, tstat = None, None
+            else:
+                tt = st.ttest_rel(v, a)
+                p, tstat = float(tt.pvalue), float(tt.statistic)
+            cells.append({"comparison": b, "setting": setting, "cell": name, "mean_t1": float(a.mean()),
+                          "mean_b": float(v.mean()), "mean_diff": float(d.mean()), "seeds_b_better": int((d > 0).sum()),
+                          "t": tstat, "p": p})
+            agg.setdefault((b, setting), []).append((float(a.mean()), float(v.mean())))
+        tested = [c for c in cells if c["p"] is not None]
+        for c, pa in zip(tested, holm([c["p"] for c in tested])):
+            c["p_holm"] = pa
+        wil = []
+        for (b, setting), pairs in agg.items():
+            a, v = np.array(pairs).T
+            d = v - a
+            w = st.wilcoxon(v, a, method="exact") if np.any(d != 0) else None
+            wil.append({"comparison": b, "setting": setting, "n_cells": len(d), "mean_diff": float(d.mean()),
+                        "median_diff": float(np.median(d)), "cells_b_better": int((d > 0).sum()),
+                        "statistic": float(w.statistic) if w else None, "p": float(w.pvalue) if w else 1.0})
+        for wi, pa in zip(wil, holm([w["p"] for w in wil])):
+            wi["p_holm"] = pa
+        fried = []
+        groups = [("T1/T2/T3/T4", "cross-domain", ["T1", "T2", "T3", "T4"]),
+                  ("T1/B1c/B2c", "in-domain", ["T1", "B1c", "B2c"]), ("T1/B1c/B2c", "cross-domain", ["T1", "B1c", "B2c"])]
+        for label, setting, blocks in groups:
+            cols = {b: [] for b in blocks}
+            for s, task, targets in CONFIGS:
+                for ds in ([s] if setting == "in-domain" else targets):
+                    vals = {}
+                    for b in blocks:
+                        tgt = ds if b in DA_COMPARISONS else None
+                        x = res.values(b, s, task, tgt, ds, metric)
+                        vals[b] = None if x is None else float(x.mean())
+                    if all(x is not None for x in vals.values()):
+                        for b in blocks:
+                            cols[b].append(vals[b])
+            n = len(cols[blocks[0]])
+            if n < 3:
+                continue
+            f = st.friedmanchisquare(*[cols[b] for b in blocks])
+            ranks = np.mean([st.rankdata([-cols[b][i] for b in blocks]) for i in range(n)], axis=0)
+            fried.append({"blocks": label, "setting": setting, "n_cells": n, "chi2": float(f.statistic),
+                          "p": float(f.pvalue), "mean_rank": dict(zip(blocks, ranks.tolist()))})
+        for fi, pa in zip(fried, holm([f["p"] for f in fried])):
+            fi["p_holm"] = pa
+        result["metrics"][metric] = {"cells": cells, "wilcoxon": wil, "friedman": fried}
+    (out / "stats_summary.json").write_text(json.dumps(result, indent=1))
+    write_report(result, out)
+
+
+def _p(p) -> str:
+    return "n/a" if p is None else (f"{p:.2e}" if p < 1e-3 else f"{p:.4f}")
+
+
+def write_report(result: dict, out: Path):
+    L = ["=" * 120, "Paired tests on the grid results (docs/SPLIT_PLAN.md section 8.1)",
+         f"generated {result['generated_utc']} | inputs: {', '.join(result['inputs'])}", "=" * 120,
+         "diff = B - T1; * = Holm-adjusted p < 0.05 within the (metric, level) family"]
+    for metric, m in result["metrics"].items():
+        L.append(f"\n##### {metric}")
+        L.append(f"\n  Across cells: Wilcoxon signed-rank on per-cell seed means (Holm over {len(m['wilcoxon'])} tests)")
+        L.append(f"    {'B vs T1':<9}{'setting':<14}{'cells':>6}{'mean diff':>11}{'median':>9}{'B better':>10}{'p':>10}{'p Holm':>10}")
+        for w in m["wilcoxon"]:
+            L.append(f"    {w['comparison']:<9}{w['setting']:<14}{w['n_cells']:>6}{w['mean_diff']:>+11.4f}{w['median_diff']:>+9.4f}"
+                     f"{str(w['cells_b_better']) + '/' + str(w['n_cells']):>10}{_p(w['p']):>10}{_p(w['p_holm']):>10}"
+                     + (" *" if w["p_holm"] < 0.05 else ""))
+        if m["friedman"]:
+            L.append(f"\n  Friedman omnibus (Holm over {len(m['friedman'])} tests; mean rank, 1 = best)")
+            for f in m["friedman"]:
+                L.append(f"    {f['blocks']:<12}{f['setting']:<14} n={f['n_cells']:<3} chi2 {f['chi2']:7.3f}  p {_p(f['p']):>9}  "
+                         f"p Holm {_p(f['p_holm']):>9}{' *' if f['p_holm'] < 0.05 else '  '}  ranks "
+                         + ", ".join(f"{b} {r:.2f}" for b, r in f["mean_rank"].items()))
+        n_t = sum(c["p"] is not None for c in m["cells"])
+        L.append(f"\n  Per cell: paired t-test over 5 seeds (Holm over {n_t} tests; "
+                 f"{len(m['cells']) - n_t} cells with zero-variance differences not tested)")
+        L.append(f"    {'B vs T1':<9}{'setting':<14}{'cell':<44}{'T1':>8}{'B':>8}{'diff':>9}{'seeds':>6}{'p':>10}{'p Holm':>10}")
+        for c in m["cells"]:
+            L.append(f"    {c['comparison']:<9}{c['setting']:<14}{c['cell']:<44}{c['mean_t1']:>8.4f}{c['mean_b']:>8.4f}"
+                     f"{c['mean_diff']:>+9.4f}{str(c['seeds_b_better']) + '/5':>6}{_p(c['p']):>10}{_p(c.get('p_holm')):>10}"
+                     + (" *" if c.get("p_holm") is not None and c["p_holm"] < 0.05 else ""))
+    (out / "stats_report.txt").write_text("\n".join(L) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--summaries", nargs="+", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    run([Path(p) for p in a.summaries], Path(a.out))
+
+
+if __name__ == "__main__":
+    main()

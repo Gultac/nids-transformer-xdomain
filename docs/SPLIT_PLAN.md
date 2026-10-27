@@ -344,6 +344,34 @@ Sessions stop after 12 hours. Each kernel works through a queue of runs, skips c
 - **Caveat (stated in the paper):** under DA, early stopping uses source-val macro-F1, and alignment lowers source-val scores (pilot, epoch 2–3, LA base loss: MMD 0.853, CORAL 0.815, DG 0.950). Source-val selection therefore tends to prefer epochs with weaker alignment. This is accepted, because the alternative needs target labels.
 - **Decision threshold (binary):** the threshold that maximizes F1 on source val, plus the default 0.5. Both are reported; the target is never used.
 
+### 8.1 Test specification for the grid results (recorded 2026-10-27, before running the tests)
+
+Local CPU work from `outputs/grid_w1/grid_summary.json` and `outputs/grid_w2/grid_summary.json`, with `src/nidsx/stats.py`; output in `outputs/stats/`.
+
+- **Comparisons.** Each is "B vs T1", with the difference taken as B − T1.
+
+| Comparison | In-domain cells | Cross-domain cells |
+|---|---|---|
+| T2 vs T1 (loss) | 7 configs | 10 (source model on target) |
+| T3 vs T1 (MMD) | 10 directions (source test of the DA run vs T1's source test) | 10 directions (DA run vs T1's cross cell) |
+| T4 vs T1 (CORAL) | 10 | 10 |
+| B1c vs T1 (MLP, CE) | 7 configs | 10 |
+| B2c vs T1 (CNN-LSTM, CE) | 7 configs | 10 |
+
+- **Metrics.** **Macro-F1 (primary)**, balanced accuracy, and PR-AUC (binary cells only: 3 in-domain configs or 6 DA in-domain directions, and 6 cross-domain cells). All are argmax metrics, except PR-AUC, which needs no threshold.
+- **Per cell.** Two-sided **paired t-test** over the 5 seeds (scipy `ttest_rel`), pairing seed i with seed i.
+  - If all 5 differences are identical, the t statistic is undefined. The cell is then reported as "n/a (zero variance)" and left out of the correction; its mean difference is still shown.
+- **Across cells.** Two-sided **Wilcoxon signed-rank** on the per-cell seed means, one test per (comparison, setting), with exact p-values. The smallest p is 0.0156 with 7 cells, 0.0020 with 10, 0.031 with 6 and 0.25 with 3, so the 3-cell PR-AUC in-domain test cannot reach significance; it is reported for completeness.
+- **Friedman omnibus tests.**
+  - T1/T2/T3/T4 over the 10 cross-domain directions.
+  - T1/B1c/B2c over the 7 in-domain configs and over the 10 cross-domain cells.
+  - Each is run per metric. They are reported as omnibus tests. The pairwise Wilcoxon tests above, Holm-corrected, take the place of Nemenyi as the post-hoc test (a change from the wording above).
+- **Holm–Bonferroni families**, at α = 0.05, one family per metric and level:
+  - (a) all per-cell t-tests of that metric, across the 5 comparisons and both settings (91 tests for macro-F1);
+  - (b) all across-cell Wilcoxon tests of that metric (10 for macro-F1);
+  - (c) the Friedman tests of that metric.
+- **Reported for every test:** mean difference, sign count (cells or seeds where B > T1), raw p and Holm-adjusted p.
+
 ## 9. Efficiency metrics
 
 The title claims "lightweight", so every model is measured with the same protocol. NN models are measured once per **(model, input shape)**: scenario A (61 features, 6 classes), scenario B binary (46 features, 2 classes), scenario B families (46 features, 5 classes). Measurements are made on the T4 in the pilot / training kernels and on the Kaggle CPU; tree models are measured in their CPU kernels.

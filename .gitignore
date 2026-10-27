@@ -27,3 +27,5 @@ kaggle/*/build/
 !outputs/grid_w2/loss_rule.json
 !outputs/adapt/adapt_report.txt
 !outputs/adapt/adapt_summary.json
+!outputs/stats/stats_report.txt
+!outputs/stats/stats_summary.json

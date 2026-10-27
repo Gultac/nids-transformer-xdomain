@@ -536,6 +536,18 @@ Decided by the author on 2026-10-27. This refines §5 (B3/B4) and §10.1–10.3.
   - The reported rule for each tree model follows the pre-registered loss rule (§8): higher mean source-val macro-F1 over 7 configs × 5 seeds. Both rules go in the appendix.
 - **Metrics:** as for the neural networks (macro-F1, balanced accuracy, accuracy, per-class results, confusion matrix; PR-AUC with prevalence; chance level).
 - **Comparability with published RF/XGBoost on CIC-IDS2017 → CSE-CIC-IDS2018** (the author cites Kilic & Sengul, IEEE Access 2026): for the scenario A direction cic2017→cic2018, **accuracy and macro-F1** are reported for every model (T1, T2, T3, T4, B1/B1c, B2/B2c, B3, B4). Any comparison with published numbers must state the protocol differences: cleaning (deduplication, conflict removal, invalid classes), the 6-family label mapping, caps and splits.
+- **Reference values from Kilic & Sengul (IEEE Access 2026), as given by the author from the paper's abstract (2026-10-27).** They are used only as reference rows in the cic2017→cic2018 table, never as a target or for any choice.
+  - **Their protocol:** flow-based RF and XGBoost trained on CICIDS2017 and tested on CSE-CIC-IDS2018, in a unified 80-feature CICFlowMeter space after removing Flow ID, IPs and Timestamp.
+  - **In-domain:** near-perfect accuracy and weighted F1 (macro-F1 ≈ 0.90).
+  - **Cross-dataset macro-F1:** RF 0.127, XGBoost 0.119, with high overall accuracy.
+  - SHAP-guided feature reduction raised RF to 0.166, and an additional port-removal ablation to 0.207. XGBoost did not improve.
+  - **Protocol differences to state next to these values:**
+    - our cleaning (deduplication, conflict removal, rows with negative `Fwd Seg Size Min` dropped, documented redundant-column exceptions, giving 61 features vs their 80);
+    - our 6-family label mapping vs their label set;
+    - classes dropped as known-invalid;
+    - the caps (benign 500k, 100k per family) and our stratified splits and test sampling;
+    - our macro-F1 is over the 6 families present.
+  - Their numbers come from the abstract only (not checked against the full text), so the table cites them as reported values.
 - **Efficiency (§9):** for each (model, input shape), measured on seed 0 of the first config with that shape:
   - total nodes and leaves;
   - mean comparisons per flow, i.e. the decision-path length summed over trees, on 10k test rows;

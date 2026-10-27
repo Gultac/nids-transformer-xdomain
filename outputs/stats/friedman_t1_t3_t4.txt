@@ -1,0 +1,5 @@
+Friedman T1 / T3 / T4 (no adaptation / CE+MMD / CE+CORAL), cross-domain, per-direction seed means
+generated 2026-10-27T18:12:45Z; Holm over these 2 tests (separate family, section 8.1)
+
+pr_auc    n=6   chi2   9.333  p    0.0094  p Holm    0.0188 *  mean rank (1 = best) T1 1.00, T3 2.33, T4 2.67  | means T1 0.3888, T3 0.3127, T4 0.3199
+macro_f1  n=10  chi2   1.800  p    0.4066  p Holm    0.4066    mean rank (1 = best) T1 1.70, T3 2.00, T4 2.30  | means T1 0.3898, T3 0.3238, T4 0.3260

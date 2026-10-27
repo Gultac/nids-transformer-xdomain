@@ -1,0 +1,64 @@
+{
+ "generated_utc": "2026-10-27T18:12:45Z",
+ "inputs": [
+  "outputs/grid_w1/grid_summary.json",
+  "outputs/grid_w2/grid_summary.json"
+ ],
+ "family": "Friedman T1/T3/T4 cross-domain (section 8.1 supplementary); Holm over these 2 tests",
+ "tests": [
+  {
+   "metric": "pr_auc",
+   "n_cells": 6,
+   "cells": [
+    "nf_unsw/b_binary -> nf_ton",
+    "nf_unsw/b_binary -> nf_cic2018",
+    "nf_ton/b_binary -> nf_unsw",
+    "nf_ton/b_binary -> nf_cic2018",
+    "nf_cic2018/b_binary -> nf_unsw",
+    "nf_cic2018/b_binary -> nf_ton"
+   ],
+   "chi2": 9.333333333333329,
+   "p": 0.00940356255149523,
+   "mean_rank": {
+    "T1": 1.0,
+    "T3": 2.3333333333333335,
+    "T4": 2.6666666666666665
+   },
+   "means": {
+    "T1": 0.3888422912214851,
+    "T3": 0.3127397618558072,
+    "T4": 0.31990981305999405
+   },
+   "p_holm": 0.01880712510299046
+  },
+  {
+   "metric": "macro_f1",
+   "n_cells": 10,
+   "cells": [
+    "cic2017/a_family -> cic2018",
+    "cic2018/a_family -> cic2017",
+    "nf_unsw/b_binary -> nf_ton",
+    "nf_unsw/b_binary -> nf_cic2018",
+    "nf_ton/b_binary -> nf_unsw",
+    "nf_ton/b_binary -> nf_cic2018",
+    "nf_cic2018/b_binary -> nf_unsw",
+    "nf_cic2018/b_binary -> nf_ton",
+    "nf_ton/b_family -> nf_cic2018",
+    "nf_cic2018/b_family -> nf_ton"
+   ],
+   "chi2": 1.8000000000000114,
+   "p": 0.4065696597405968,
+   "mean_rank": {
+    "T1": 1.7,
+    "T3": 2.0,
+    "T4": 2.3
+   },
+   "means": {
+    "T1": 0.3897520750335738,
+    "T3": 0.3237813936363877,
+    "T4": 0.3259618134789684
+   },
+   "p_holm": 0.4065696597405968
+  }
+ ]
+}

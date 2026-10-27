@@ -31,3 +31,5 @@ kaggle/*/build/
 !outputs/stats/stats_summary.json
 !outputs/stats/adapt_stats_report.txt
 !outputs/stats/adapt_stats_summary.json
+!outputs/stats/friedman_t1_t3_t4.txt
+!outputs/stats/friedman_t1_t3_t4.json

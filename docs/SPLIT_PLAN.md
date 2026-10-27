@@ -372,6 +372,12 @@ Local CPU work from `outputs/grid_w1/grid_summary.json` and `outputs/grid_w2/gri
   - (c) the Friedman tests of that metric.
 - **Reported for every test:** mean difference, sign count (cells or seeds where B > T1), raw p and Holm-adjusted p.
 
+**Supplementary family for claim 3 (recorded 2026-10-27, before running).** The Friedman test above includes T2 (LA), which is not an adaptation method. So that claim 3 does not rest on T2, there is a separate test:
+- **Friedman** over **T1, T3, T4** (no adaptation vs MMD vs CORAL), cross-domain only.
+- On **PR-AUC** (6 binary directions) and on **macro-F1** (10 directions), using the per-direction seed means.
+- **Holm** across these 2 tests, as their own family. The families above are left unchanged, so no existing adjusted p-value moves.
+- Output: `outputs/stats/friedman_t1_t3_t4.txt` / `.json`.
+
 ## 9. Efficiency metrics
 
 The title claims "lightweight", so every model is measured with the same protocol. NN models are measured once per **(model, input shape)**: scenario A (61 features, 6 classes), scenario B binary (46 features, 2 classes), scenario B families (46 features, 5 classes). Measurements are made on the T4 in the pilot / training kernels and on the Kaggle CPU; tree models are measured in their CPU kernels.

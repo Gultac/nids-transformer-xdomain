@@ -169,6 +169,44 @@ def write_report(result: dict, out: Path, name: str = "stats_report.txt",
     (out / name).write_text("\n".join(L) + "\n")
 
 
+def run_friedman_t1_t3_t4(summaries: list[Path], out: Path):
+    """Section 8.1 supplementary family: Friedman over T1/T3/T4, cross-domain, on PR-AUC and macro-F1; Holm over
+    these 2 tests only."""
+    res = Results([r for p in summaries for r in json.loads(p.read_text())["runs"]])
+    tests = []
+    for metric in ("pr_auc", "macro_f1"):
+        cols = {b: [] for b in ("T1", "T3", "T4")}
+        cells = []
+        for s, task, targets in CONFIGS:
+            for t in targets:
+                a = res.values("T1", s, task, None, t, metric)
+                if a is None:
+                    continue
+                cols["T1"].append(float(a.mean()))
+                for b in ("T3", "T4"):
+                    cols[b].append(float(res.values(b, s, task, t, t, metric).mean()))
+                cells.append(f"{s}/{task} -> {t}")
+        n = len(cells)
+        f = st.friedmanchisquare(*cols.values())
+        ranks = np.mean([st.rankdata([-cols[b][i] for b in cols]) for i in range(n)], axis=0)
+        tests.append({"metric": metric, "n_cells": n, "cells": cells, "chi2": float(f.statistic), "p": float(f.pvalue),
+                      "mean_rank": dict(zip(cols, ranks.tolist())), "means": {b: float(np.mean(v)) for b, v in cols.items()}})
+    for t, pa in zip(tests, holm([t["p"] for t in tests])):
+        t["p_holm"] = pa
+    doc = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "inputs": [str(p) for p in summaries],
+           "family": "Friedman T1/T3/T4 cross-domain (section 8.1 supplementary); Holm over these 2 tests", "tests": tests}
+    (out / "friedman_t1_t3_t4.json").write_text(json.dumps(doc, indent=1))
+    L = ["Friedman T1 / T3 / T4 (no adaptation / CE+MMD / CE+CORAL), cross-domain, per-direction seed means",
+         f"generated {doc['generated_utc']}; Holm over these 2 tests (separate family, section 8.1)", ""]
+    for t in tests:
+        L.append(f"{t['metric']:<9} n={t['n_cells']:<3} chi2 {t['chi2']:7.3f}  p {_p(t['p']):>9}  p Holm {_p(t['p_holm']):>9}"
+                 f"{' *' if t['p_holm'] < 0.05 else '  '}  mean rank (1 = best) "
+                 + ", ".join(f"{b} {r:.2f}" for b, r in t["mean_rank"].items())
+                 + "  | means " + ", ".join(f"{b} {m:.4f}" for b, m in t["means"].items()))
+    (out / "friedman_t1_t3_t4.txt").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def run_adapt(summary: Path, out: Path):
     """Section 10.5: target-std vs source-std of the same saved models. Per (model, direction): paired t-test over
     seeds; per model: Wilcoxon over the directions' seed means; Holm within each (metric, level) family."""
@@ -221,10 +259,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--summaries", nargs="+")
     ap.add_argument("--adapt")
+    ap.add_argument("--friedman-t1-t3-t4", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    if a.adapt:
+    if a.friedman_t1_t3_t4:
+        run_friedman_t1_t3_t4([Path(p) for p in a.summaries], Path(a.out))
+    elif a.adapt:
         run_adapt(Path(a.adapt), Path(a.out))
     else:
         run([Path(p) for p in a.summaries], Path(a.out))

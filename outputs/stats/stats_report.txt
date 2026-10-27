@@ -1,0 +1,307 @@
+========================================================================================================================
+Paired tests on the grid results (docs/SPLIT_PLAN.md section 8.1)
+generated 2026-10-27T17:39:08Z | inputs: outputs/grid_w1/grid_summary.json, outputs/grid_w2/grid_summary.json
+========================================================================================================================
+diff = B - T1; * = Holm-adjusted p < 0.05 within the (metric, level) family
+
+##### macro_f1
+
+  Across cells: Wilcoxon signed-rank on per-cell seed means (Holm over 10 tests)
+    B vs T1  setting        cells  mean diff   median  B better         p    p Holm
+    T2       in-domain          7    -0.0462  -0.0126       1/7    0.1094    0.8438
+    T2       cross-domain      10    -0.0144  -0.0025      4/10    0.4922    1.0000
+    B1c      in-domain          7    -0.0063  -0.0003       2/7    0.2969    1.0000
+    B1c      cross-domain      10    -0.0637  -0.0494      2/10    0.1055    0.8438
+    B2c      in-domain          7    -0.0072  -0.0019       3/7    0.2969    1.0000
+    B2c      cross-domain      10    -0.0549  -0.0345      2/10    0.0840    0.8398
+    T3       in-domain         10    -0.0003  +0.0000      5/10    1.0000    1.0000
+    T3       cross-domain      10    -0.0660  -0.0689      3/10    0.0840    0.8398
+    T4       in-domain         10    -0.0018  +0.0000      5/10    0.9219    1.0000
+    T4       cross-domain      10    -0.0638  -0.0332      4/10    0.1602    0.9609
+
+  Friedman omnibus (Holm over 3 tests; mean rank, 1 = best)
+    T1/T2/T3/T4 cross-domain   n=10  chi2   4.320  p    0.2289  p Holm    0.4578    ranks T1 2.10, T2 2.10, T3 2.70, T4 3.10
+    T1/B1c/B2c  in-domain      n=7   chi2   1.143  p    0.5647  p Holm    0.5647    ranks T1 1.71, B1c 2.00, B2c 2.29
+    T1/B1c/B2c  cross-domain   n=10  chi2   5.400  p    0.0672  p Holm    0.2016    ranks T1 1.40, B1c 2.30, B2c 2.30
+
+  Per cell: paired t-test over 5 seeds (Holm over 91 tests; 0 cells with zero-variance differences not tested)
+    B vs T1  setting       cell                                              T1       B     diff seeds         p    p Holm
+    T2       in-domain     cic2017/a_family -> cic2017                   0.9404  0.7472  -0.1931   0/5  6.25e-06  5.63e-04 *
+    T2       cross-domain  cic2017/a_family -> cic2018                   0.2354  0.3012  +0.0658   3/5    0.2936    1.0000
+    T2       in-domain     cic2018/a_family -> cic2018                   0.9529  0.8472  -0.1057   0/5  1.73e-05    0.0015 *
+    T2       cross-domain  cic2018/a_family -> cic2017                   0.2432  0.2203  -0.0229   1/5    0.2785    1.0000
+    T2       in-domain     nf_unsw/b_binary -> nf_unsw                   0.9994  0.9993  -0.0001   0/5    0.1441    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5542  0.5500  -0.0042   2/5    0.9699    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1778  0.1098  -0.0681   0/5    0.2711    1.0000
+    T2       in-domain     nf_ton/b_binary -> nf_ton                     0.8467  0.8757  +0.0290   5/5    0.0100    0.7074
+    T2       cross-domain  nf_ton/b_binary -> nf_unsw                    0.4892  0.4001  -0.0891   0/5    0.0145    0.9844
+    T2       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5810  0.4938  -0.0871   0/5    0.0036    0.2761
+    T2       in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9865  0.9863  -0.0002   2/5    0.6007    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5895  0.6057  +0.0162   3/5    0.6885    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7067  0.7205  +0.0138   4/5    0.7940    1.0000
+    T2       in-domain     nf_ton/b_family -> nf_ton                     0.8908  0.8782  -0.0126   1/5    0.0896    1.0000
+    T2       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1913  0.1905  -0.0008   1/5    0.1717    1.0000
+    T2       in-domain     nf_cic2018/b_family -> nf_cic2018             0.8457  0.8050  -0.0407   0/5  4.66e-06  4.24e-04 *
+    T2       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1293  0.1613  +0.0320   5/5    0.0788    1.0000
+    B1c      in-domain     cic2017/a_family -> cic2017                   0.9404  0.9401  -0.0003   3/5    0.8323    1.0000
+    B1c      cross-domain  cic2017/a_family -> cic2018                   0.2354  0.1906  -0.0448   2/5    0.2701    1.0000
+    B1c      in-domain     cic2018/a_family -> cic2018                   0.9529  0.9223  -0.0306   0/5    0.0200    1.0000
+    B1c      cross-domain  cic2018/a_family -> cic2017                   0.2432  0.1621  -0.0811   0/5    0.0146    0.9844
+    B1c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9994  0.9993  -0.0001   3/5    0.5652    1.0000
+    B1c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.5542  0.2400  -0.3142   0/5    0.0161    1.0000
+    B1c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1778  0.4199  +0.2421   5/5    0.0094    0.6774
+    B1c      in-domain     nf_ton/b_binary -> nf_ton                     0.8467  0.8362  -0.0105   1/5    0.1182    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.4892  0.4352  -0.0540   0/5    0.0171    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5810  0.5966  +0.0156   3/5    0.4758    1.0000
+    B1c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9865  0.9878  +0.0013   5/5    0.0029    0.2264
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5895  0.4603  -0.1292   0/5    0.0014    0.1162
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7067  0.4646  -0.2420   0/5    0.0040    0.3002
+    B1c      in-domain     nf_ton/b_family -> nf_ton                     0.8908  0.8801  -0.0108   1/5    0.1876    1.0000
+    B1c      cross-domain  nf_ton/b_family -> nf_cic2018                 0.1913  0.1907  -0.0006   2/5    0.3157    1.0000
+    B1c      in-domain     nf_cic2018/b_family -> nf_cic2018             0.8457  0.8524  +0.0067   5/5    0.0023    0.1864
+    B1c      cross-domain  nf_cic2018/b_family -> nf_ton                 0.1293  0.1005  -0.0288   0/5    0.0043    0.3198
+    B2c      in-domain     cic2017/a_family -> cic2017                   0.9404  0.9385  -0.0019   2/5    0.3303    1.0000
+    B2c      cross-domain  cic2017/a_family -> cic2018                   0.2354  0.1923  -0.0431   3/5    0.2949    1.0000
+    B2c      in-domain     cic2018/a_family -> cic2018                   0.9529  0.9326  -0.0204   0/5    0.0178    1.0000
+    B2c      cross-domain  cic2018/a_family -> cic2017                   0.2432  0.1738  -0.0694   0/5    0.0163    1.0000
+    B2c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9994  0.9994  +0.0000   4/5    0.6104    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.5542  0.4010  -0.1532   1/5    0.0752    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1778  0.2133  +0.0355   4/5    0.5471    1.0000
+    B2c      in-domain     nf_ton/b_binary -> nf_ton                     0.8467  0.8280  -0.0187   0/5    0.0287    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.4892  0.5280  +0.0388   3/5    0.3403    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5810  0.5440  -0.0369   1/5    0.1609    1.0000
+    B2c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9865  0.9873  +0.0008   5/5    0.0497    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5895  0.5725  -0.0170   2/5    0.1226    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7067  0.4385  -0.2682   0/5  7.40e-04    0.0621
+    B2c      in-domain     nf_ton/b_family -> nf_ton                     0.8908  0.8753  -0.0156   0/5    0.0614    1.0000
+    B2c      cross-domain  nf_ton/b_family -> nf_cic2018                 0.1913  0.1880  -0.0033   0/5    0.0319    1.0000
+    B2c      in-domain     nf_cic2018/b_family -> nf_cic2018             0.8457  0.8507  +0.0050   4/5    0.1274    1.0000
+    B2c      cross-domain  nf_cic2018/b_family -> nf_ton                 0.1293  0.0973  -0.0320   0/5    0.0180    1.0000
+    T3       in-domain     cic2017/a_family -> cic2018 (source test)     0.9404  0.9412  +0.0008   3/5    0.7128    1.0000
+    T3       cross-domain  cic2017/a_family -> cic2018                   0.2354  0.3033  +0.0679   4/5    0.1224    1.0000
+    T3       in-domain     cic2018/a_family -> cic2017 (source test)     0.9529  0.9354  -0.0175   1/5    0.1514    1.0000
+    T3       cross-domain  cic2018/a_family -> cic2017                   0.2432  0.2734  +0.0302   4/5    0.1751    1.0000
+    T3       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9994  0.9992  -0.0001   0/5    0.0923    1.0000
+    T3       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5542  0.4341  -0.1201   2/5    0.2685    1.0000
+    T3       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9994  0.9992  -0.0002   0/5    0.0815    1.0000
+    T3       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1778  0.2652  +0.0874   4/5    0.2591    1.0000
+    T3       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.8467  0.8404  -0.0064   2/5    0.3246    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_unsw                    0.4892  0.3919  -0.0973   0/5    0.0120    0.8376
+    T3       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.8467  0.8426  -0.0041   2/5    0.6998    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5810  0.4251  -0.1559   0/5    0.0039    0.2999
+    T3       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9865  0.9867  +0.0002   2/5    0.4797    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5895  0.4490  -0.1405   0/5  5.15e-04    0.0443 *
+    T3       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9865  0.9869  +0.0004   4/5    0.1030    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7067  0.4534  -0.2533   0/5  4.95e-04    0.0430 *
+    T3       in-domain     nf_ton/b_family -> nf_cic2018 (source test)   0.8908  0.9112  +0.0204   4/5    0.1137    1.0000
+    T3       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1913  0.1509  -0.0404   0/5  9.27e-04    0.0770
+    T3       in-domain     nf_cic2018/b_family -> nf_ton (source test)   0.8457  0.8488  +0.0031   2/5    0.5430    1.0000
+    T3       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1293  0.0916  -0.0376   0/5    0.0123    0.8469
+    T4       in-domain     cic2017/a_family -> cic2018 (source test)     0.9404  0.9422  +0.0018   4/5    0.2187    1.0000
+    T4       cross-domain  cic2017/a_family -> cic2018                   0.2354  0.2741  +0.0387   3/5    0.4939    1.0000
+    T4       in-domain     cic2018/a_family -> cic2017 (source test)     0.9529  0.9332  -0.0197   1/5    0.1041    1.0000
+    T4       cross-domain  cic2018/a_family -> cic2017                   0.2432  0.2660  +0.0228   3/5    0.5735    1.0000
+    T4       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9994  0.9993  -0.0000   3/5    0.8219    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5542  0.5306  -0.0236   3/5    0.7793    1.0000
+    T4       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9994  0.9993  -0.0001   0/5    0.2076    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1778  0.2474  +0.0696   3/5    0.3770    1.0000
+    T4       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.8467  0.8393  -0.0074   1/5    0.4912    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_unsw                    0.4892  0.3380  -0.1512   0/5    0.0024    0.1935
+    T4       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.8467  0.8349  -0.0118   0/5    0.0333    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5810  0.3804  -0.2006   0/5  6.63e-04    0.0564
+    T4       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9865  0.9868  +0.0003   3/5    0.1583    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5895  0.3321  -0.2574   0/5    0.0022    0.1745
+    T4       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9865  0.9870  +0.0005   5/5    0.0384    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7067  0.6095  -0.0971   0/5    0.0068    0.4953
+    T4       in-domain     nf_ton/b_family -> nf_cic2018 (source test)   0.8908  0.9094  +0.0186   5/5    0.0498    1.0000
+    T4       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1913  0.1486  -0.0427   0/5  8.29e-05    0.0073 *
+    T4       in-domain     nf_cic2018/b_family -> nf_ton (source test)   0.8457  0.8458  +0.0000   1/5    0.9857    1.0000
+    T4       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1293  0.1330  +0.0037   3/5    0.5380    1.0000
+
+##### balanced_acc
+
+  Across cells: Wilcoxon signed-rank on per-cell seed means (Holm over 10 tests)
+    B vs T1  setting        cells  mean diff   median  B better         p    p Holm
+    T2       in-domain          7    +0.0118  +0.0000       5/7    0.2969    0.6543
+    T2       cross-domain      10    -0.0118  -0.0102      2/10    0.1934    0.6543
+    B1c      in-domain          7    -0.0086  -0.0044       0/7    0.0156    0.1406
+    B1c      cross-domain      10    -0.0588  -0.0460      1/10    0.0059    0.0586
+    B2c      in-domain          7    -0.0071  -0.0080       1/7    0.0312    0.2188
+    B2c      cross-domain      10    -0.0445  -0.0294      1/10    0.0195    0.1562
+    T3       in-domain         10    -0.0032  -0.0009      1/10    0.0488    0.2930
+    T3       cross-domain      10    -0.0470  -0.0749      3/10    0.1309    0.6543
+    T4       in-domain         10    -0.0011  -0.0000      3/10    0.2754    0.6543
+    T4       cross-domain      10    -0.0653  -0.0350      3/10    0.1602    0.6543
+
+  Friedman omnibus (Holm over 3 tests; mean rank, 1 = best)
+    T1/T2/T3/T4 cross-domain   n=10  chi2   5.640  p    0.1305  p Holm    0.1305    ranks T1 1.80, T2 2.30, T3 2.90, T4 3.00
+    T1/B1c/B2c  in-domain      n=7   chi2  10.286  p    0.0058  p Holm    0.0175 *  ranks T1 1.14, B1c 2.86, B2c 2.00
+    T1/B1c/B2c  cross-domain   n=10  chi2   9.600  p    0.0082  p Holm    0.0175 *  ranks T1 1.20, B1c 2.40, B2c 2.40
+
+  Per cell: paired t-test over 5 seeds (Holm over 91 tests; 0 cells with zero-variance differences not tested)
+    B vs T1  setting       cell                                              T1       B     diff seeds         p    p Holm
+    T2       in-domain     cic2017/a_family -> cic2017                   0.9667  0.9653  -0.0014   3/5    0.8608    1.0000
+    T2       cross-domain  cic2017/a_family -> cic2018                   0.2331  0.3524  +0.1193   4/5    0.0457    1.0000
+    T2       in-domain     cic2018/a_family -> cic2018                   0.9500  0.9908  +0.0408   5/5  1.03e-05  9.33e-04 *
+    T2       cross-domain  cic2018/a_family -> cic2017                   0.2686  0.2612  -0.0074   2/5    0.8402    1.0000
+    T2       in-domain     nf_unsw/b_binary -> nf_unsw                   0.9998  0.9999  +0.0000   4/5    0.0547    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5852  0.5601  -0.0251   2/5    0.7316    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.4658  0.4431  -0.0227   1/5    0.1810    1.0000
+    T2       in-domain     nf_ton/b_binary -> nf_ton                     0.8925  0.9037  +0.0111   5/5    0.0219    1.0000
+    T2       cross-domain  nf_ton/b_binary -> nf_unsw                    0.5096  0.3996  -0.1099   0/5    0.0092    0.7109
+    T2       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5670  0.5021  -0.0649   0/5    0.0326    1.0000
+    T2       in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9837  0.9838  +0.0000   3/5    0.5962    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5854  0.5936  +0.0082   3/5    0.7850    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7042  0.7041  -0.0001   4/5    0.9984    1.0000
+    T2       in-domain     nf_ton/b_family -> nf_ton                     0.9138  0.9545  +0.0407   5/5  5.40e-05    0.0049 *
+    T2       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1995  0.1973  -0.0022   0/5    0.0847    1.0000
+    T2       in-domain     nf_cic2018/b_family -> nf_cic2018             0.9583  0.9496  -0.0087   4/5    0.8242    1.0000
+    T2       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1957  0.1827  -0.0131   1/5    0.6857    1.0000
+    B1c      in-domain     cic2017/a_family -> cic2017                   0.9667  0.9583  -0.0084   0/5    0.0357    1.0000
+    B1c      cross-domain  cic2017/a_family -> cic2018                   0.2331  0.1912  -0.0419   2/5    0.2799    1.0000
+    B1c      in-domain     cic2018/a_family -> cic2018                   0.9500  0.9399  -0.0101   0/5    0.0911    1.0000
+    B1c      cross-domain  cic2018/a_family -> cic2017                   0.2686  0.2252  -0.0435   1/5    0.1169    1.0000
+    B1c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9998  0.9996  -0.0002   0/5    0.0054    0.4393
+    B1c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.5852  0.4787  -0.1065   1/5    0.0647    1.0000
+    B1c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.4658  0.4173  -0.0485   1/5    0.0466    1.0000
+    B1c      in-domain     nf_ton/b_binary -> nf_ton                     0.8925  0.8881  -0.0044   1/5    0.1973    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.5096  0.4217  -0.0879   0/5    0.0614    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5670  0.5739  +0.0069   3/5    0.6647    1.0000
+    B1c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9837  0.9836  -0.0001   0/5    0.0017    0.1458
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5854  0.4563  -0.1291   0/5  3.60e-04    0.0317 *
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7042  0.5837  -0.1205   0/5    0.0159    1.0000
+    B1c      in-domain     nf_ton/b_family -> nf_ton                     0.9138  0.9126  -0.0012   3/5    0.6302    1.0000
+    B1c      cross-domain  nf_ton/b_family -> nf_cic2018                 0.1995  0.1987  -0.0008   2/5    0.1855    1.0000
+    B1c      in-domain     nf_cic2018/b_family -> nf_cic2018             0.9583  0.9223  -0.0360   0/5    0.0302    1.0000
+    B1c      cross-domain  nf_cic2018/b_family -> nf_ton                 0.1957  0.1794  -0.0164   2/5    0.3341    1.0000
+    B2c      in-domain     cic2017/a_family -> cic2017                   0.9667  0.9586  -0.0080   1/5    0.0537    1.0000
+    B2c      cross-domain  cic2017/a_family -> cic2018                   0.2331  0.1933  -0.0399   3/5    0.3095    1.0000
+    B2c      in-domain     cic2018/a_family -> cic2018                   0.9500  0.9421  -0.0080   0/5    0.0465    1.0000
+    B2c      cross-domain  cic2018/a_family -> cic2017                   0.2686  0.1775  -0.0911   0/5    0.0102    0.7750
+    B2c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9998  0.9998  -0.0000   1/5    0.2769    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.5852  0.4965  -0.0887   1/5    0.0529    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.4658  0.3912  -0.0746   1/5    0.1309    1.0000
+    B2c      in-domain     nf_ton/b_binary -> nf_ton                     0.8925  0.8839  -0.0086   0/5    0.0356    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.5096  0.5287  +0.0191   3/5    0.7050    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5670  0.5480  -0.0190   3/5    0.3680    1.0000
+    B2c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9837  0.9838  +0.0000   2/5    0.7574    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5854  0.5707  -0.0147   1/5    0.3222    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7042  0.5830  -0.1212   0/5    0.0036    0.2940
+    B2c      in-domain     nf_ton/b_family -> nf_ton                     0.9138  0.9131  -0.0007   3/5    0.7155    1.0000
+    B2c      cross-domain  nf_ton/b_family -> nf_cic2018                 0.1995  0.1935  -0.0059   0/5    0.0090    0.7100
+    B2c      in-domain     nf_cic2018/b_family -> nf_cic2018             0.9583  0.9337  -0.0245   0/5    0.0195    1.0000
+    B2c      cross-domain  nf_cic2018/b_family -> nf_ton                 0.1957  0.1866  -0.0091   2/5    0.5458    1.0000
+    T3       in-domain     cic2017/a_family -> cic2018 (source test)     0.9667  0.9649  -0.0018   1/5    0.4030    1.0000
+    T3       cross-domain  cic2017/a_family -> cic2018                   0.2331  0.3172  +0.0841   5/5    0.0463    1.0000
+    T3       in-domain     cic2018/a_family -> cic2017 (source test)     0.9500  0.9421  -0.0080   0/5    0.1167    1.0000
+    T3       cross-domain  cic2018/a_family -> cic2017                   0.2686  0.3627  +0.0941   4/5    0.0672    1.0000
+    T3       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9998  0.9998  -0.0000   0/5    0.0660    1.0000
+    T3       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5852  0.5008  -0.0844   1/5    0.1978    1.0000
+    T3       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9998  0.9998  -0.0001   1/5    0.0791    1.0000
+    T3       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.4658  0.4865  +0.0207   4/5    0.0649    1.0000
+    T3       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.8925  0.8898  -0.0028   2/5    0.4048    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_unsw                    0.5096  0.3709  -0.1387   0/5    0.0344    1.0000
+    T3       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.8925  0.8906  -0.0020   2/5    0.7104    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5670  0.4421  -0.1250   0/5    0.0185    1.0000
+    T3       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9837  0.9837  -0.0000   1/5    0.5265    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5854  0.4702  -0.1152   0/5    0.0056    0.4475
+    T3       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9837  0.9837  -0.0000   1/5    0.8389    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7042  0.5815  -0.1227   0/5    0.0091    0.7100
+    T3       in-domain     nf_ton/b_family -> nf_cic2018 (source test)   0.9138  0.9172  +0.0034   4/5    0.1133    1.0000
+    T3       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1995  0.1342  -0.0653   0/5  8.78e-05    0.0078 *
+    T3       in-domain     nf_cic2018/b_family -> nf_ton (source test)   0.9583  0.9377  -0.0206   3/5    0.4286    1.0000
+    T3       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1957  0.1778  -0.0179   2/5    0.2386    1.0000
+    T4       in-domain     cic2017/a_family -> cic2018 (source test)     0.9667  0.9675  +0.0008   4/5    0.7332    1.0000
+    T4       cross-domain  cic2017/a_family -> cic2018                   0.2331  0.2731  +0.0399   4/5    0.4454    1.0000
+    T4       in-domain     cic2018/a_family -> cic2017 (source test)     0.9500  0.9450  -0.0050   1/5    0.1413    1.0000
+    T4       cross-domain  cic2018/a_family -> cic2017                   0.2686  0.3123  +0.0437   4/5    0.4522    1.0000
+    T4       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9998  0.9998  -0.0000   2/5    0.9327    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_ton                    0.5852  0.5646  -0.0206   3/5    0.6733    1.0000
+    T4       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9998  0.9998  -0.0000   0/5    0.1531    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.4658  0.5004  +0.0346   4/5    0.3345    1.0000
+    T4       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.8925  0.8889  -0.0037   1/5    0.4858    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_unsw                    0.5096  0.3278  -0.1818   0/5    0.0028    0.2324
+    T4       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.8925  0.8868  -0.0057   0/5    0.0285    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.5670  0.3821  -0.1849   0/5  3.68e-04    0.0321 *
+    T4       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9837  0.9837  -0.0000   2/5    0.6776    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.5854  0.3329  -0.2525   0/5    0.0035    0.2897
+    T4       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9837  0.9838  +0.0000   3/5    0.4344    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.7042  0.6611  -0.0432   0/5    0.0524    1.0000
+    T4       in-domain     nf_ton/b_family -> nf_cic2018 (source test)   0.9138  0.9168  +0.0030   4/5    0.3333    1.0000
+    T4       cross-domain  nf_ton/b_family -> nf_cic2018                 0.1995  0.1383  -0.0611   0/5  3.69e-04    0.0321 *
+    T4       in-domain     nf_cic2018/b_family -> nf_ton (source test)   0.9583  0.9575  -0.0008   2/5    0.9191    1.0000
+    T4       cross-domain  nf_cic2018/b_family -> nf_ton                 0.1957  0.1690  -0.0268   1/5    0.0911    1.0000
+
+##### pr_auc
+
+  Across cells: Wilcoxon signed-rank on per-cell seed means (Holm over 10 tests)
+    B vs T1  setting        cells  mean diff   median  B better         p    p Holm
+    T2       in-domain          3    +0.0001  +0.0001       2/3    0.5000    1.0000
+    T2       cross-domain       6    -0.0114  -0.0078       2/6    0.4375    1.0000
+    B1c      in-domain          3    +0.0001  +0.0002       2/3    0.7500    1.0000
+    B1c      cross-domain       6    -0.0829  -0.0648       1/6    0.0625    0.5000
+    B2c      in-domain          3    +0.0002  +0.0001       3/3    0.2500    1.0000
+    B2c      cross-domain       6    -0.0388  -0.0441       1/6    0.0625    0.5000
+    T3       in-domain          6    -0.0002  -0.0002       2/6    0.3125    1.0000
+    T3       cross-domain       6    -0.0761  -0.0683       0/6    0.0312    0.3125
+    T4       in-domain          6    -0.0001  -0.0000       2/6    0.5625    1.0000
+    T4       cross-domain       6    -0.0689  -0.0484       0/6    0.0312    0.3125
+
+  Friedman omnibus (Holm over 3 tests; mean rank, 1 = best)
+    T1/T2/T3/T4 cross-domain   n=6   chi2  14.800  p    0.0020  p Holm    0.0060 *  ranks T1 1.33, T2 1.67, T3 3.33, T4 3.67
+    T1/B1c/B2c  in-domain      n=3   chi2   2.000  p    0.3679  p Holm    0.3679    ranks T1 2.67, B1c 1.67, B2c 1.67
+    T1/B1c/B2c  cross-domain   n=6   chi2   4.333  p    0.1146  p Holm    0.2291    ranks T1 1.33, B1c 2.50, B2c 2.17
+
+  Per cell: paired t-test over 5 seeds (Holm over 51 tests; 0 cells with zero-variance differences not tested)
+    B vs T1  setting       cell                                              T1       B     diff seeds         p    p Holm
+    T2       in-domain     nf_unsw/b_binary -> nf_unsw                   0.9997  0.9996  -0.0000   2/5    0.7720    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_ton                    0.8190  0.8069  -0.0121   2/5    0.8345    1.0000
+    T2       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1256  0.1220  -0.0036   3/5    0.8729    1.0000
+    T2       in-domain     nf_ton/b_binary -> nf_ton                     0.9883  0.9885  +0.0001   3/5    0.4482    1.0000
+    T2       cross-domain  nf_ton/b_binary -> nf_unsw                    0.1150  0.0668  -0.0482   1/5    0.1491    1.0000
+    T2       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.1422  0.1125  -0.0297   1/5    0.3573    1.0000
+    T2       in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9842  0.9843  +0.0001   3/5    0.5653    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.2409  0.2601  +0.0192   3/5    0.7017    1.0000
+    T2       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.8904  0.8967  +0.0062   3/5    0.7774    1.0000
+    B1c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9997  0.9999  +0.0002   4/5    0.1227    1.0000
+    B1c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.8190  0.6774  -0.1416   1/5    0.0360    1.0000
+    B1c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1256  0.0573  -0.0682   0/5    0.1840    1.0000
+    B1c      in-domain     nf_ton/b_binary -> nf_ton                     0.9883  0.9887  +0.0004   4/5    0.0769    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.1150  0.0536  -0.0614   1/5    0.1009    1.0000
+    B1c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.1422  0.1581  +0.0159   4/5    0.1779    1.0000
+    B1c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9842  0.9839  -0.0003   0/5    0.0807    1.0000
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.2409  0.0506  -0.1903   0/5    0.0069    0.3152
+    B1c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.8904  0.8386  -0.0518   0/5    0.0026    0.1273
+    B2c      in-domain     nf_unsw/b_binary -> nf_unsw                   0.9997  0.9998  +0.0001   3/5    0.4632    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_ton                    0.8190  0.7550  -0.0640   1/5    0.1179    1.0000
+    B2c      cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1256  0.0736  -0.0520   1/5    0.2987    1.0000
+    B2c      in-domain     nf_ton/b_binary -> nf_ton                     0.9883  0.9887  +0.0004   5/5    0.0645    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_unsw                    0.1150  0.1245  +0.0095   2/5    0.8403    1.0000
+    B2c      cross-domain  nf_ton/b_binary -> nf_cic2018                 0.1422  0.1209  -0.0213   2/5    0.2672    1.0000
+    B2c      in-domain     nf_cic2018/b_binary -> nf_cic2018             0.9842  0.9842  +0.0000   3/5    0.9071    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_unsw                0.2409  0.2047  -0.0362   1/5    0.4300    1.0000
+    B2c      cross-domain  nf_cic2018/b_binary -> nf_ton                 0.8904  0.8214  -0.0690   0/5  4.62e-04    0.0235 *
+    T3       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9997  0.9992  -0.0005   0/5    0.0217    0.9350
+    T3       cross-domain  nf_unsw/b_binary -> nf_ton                    0.8190  0.7617  -0.0574   1/5    0.2954    1.0000
+    T3       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9997  0.9988  -0.0008   0/5    0.0482    1.0000
+    T3       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1256  0.1105  -0.0150   2/5    0.8287    1.0000
+    T3       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.9883  0.9885  +0.0002   4/5    0.2116    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_unsw                    0.1150  0.0667  -0.0483   1/5    0.1738    1.0000
+    T3       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.9883  0.9884  +0.0000   3/5    0.7308    1.0000
+    T3       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.1422  0.0630  -0.0792   0/5    0.0062    0.2955
+    T3       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9842  0.9840  -0.0002   1/5    0.0784    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.2409  0.0649  -0.1760   0/5    0.0062    0.2955
+    T3       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9842  0.9840  -0.0002   1/5    0.1111    1.0000
+    T3       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.8904  0.8096  -0.0808   0/5    0.0018    0.0892
+    T4       in-domain     nf_unsw/b_binary -> nf_ton (source test)      0.9997  0.9993  -0.0004   3/5    0.4164    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_ton                    0.8190  0.7747  -0.0443   2/5    0.3330    1.0000
+    T4       in-domain     nf_unsw/b_binary -> nf_cic2018 (source test)  0.9997  0.9996  -0.0001   1/5    0.3353    1.0000
+    T4       cross-domain  nf_unsw/b_binary -> nf_cic2018                0.1256  0.0872  -0.0384   2/5    0.4146    1.0000
+    T4       in-domain     nf_ton/b_binary -> nf_unsw (source test)      0.9883  0.9884  +0.0001   5/5    0.0388    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_unsw                    0.1150  0.0624  -0.0526   1/5    0.0984    1.0000
+    T4       in-domain     nf_ton/b_binary -> nf_cic2018 (source test)   0.9883  0.9883  -0.0000   2/5    0.9810    1.0000
+    T4       cross-domain  nf_ton/b_binary -> nf_cic2018                 0.1422  0.0594  -0.0828   0/5    0.0072    0.3208
+    T4       in-domain     nf_cic2018/b_binary -> nf_unsw (source test)  0.9842  0.9842  -0.0000   2/5    0.8413    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_unsw                0.2409  0.0560  -0.1849   0/5    0.0071    0.3208
+    T4       in-domain     nf_cic2018/b_binary -> nf_ton (source test)   0.9842  0.9843  +0.0001   3/5    0.5671    1.0000
+    T4       cross-domain  nf_cic2018/b_binary -> nf_ton                 0.8904  0.8797  -0.0107   0/5    0.0378    1.0000

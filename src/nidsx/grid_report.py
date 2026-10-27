@@ -19,8 +19,26 @@ def _ms(v: list[float]) -> str:
     return f"{np.mean(v):.4f}±{np.std(v, ddof=1):.4f}" if len(v) > 1 else f"{v[0]:.4f}"
 
 
-def write_report(cfg: dict, out: Path, status: dict, runtime: float):
-    runs = _load(out)
+def reference_levels(test: dict) -> dict:
+    """Score of an uninformed predictor on this test set, from its class counts (docs/SPLIT_PLAN.md section 4).
+
+    prevalence: share of the attack class = PR-AUC of a random classifier (binary tasks).
+    chance_macro_f1: stratified random predictor drawing labels from this test set's class distribution; with
+    expected counts F1_j = p_j, so macro-F1 = 1/K over the K classes present.
+    """
+    support = np.asarray(test["argmax"]["per_class"]["support"], dtype=np.float64)
+    out = {"chance_macro_f1": 1.0 / int((support > 0).sum())}
+    if len(support) == 2:
+        out["prevalence"] = float(support[1] / support.sum())
+    return out
+
+
+def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[dict] | None = None,
+                 dest: Path | None = None):
+    """Writes grid_summary.json and grid_report.txt to `dest` (default `out`). `runs` defaults to out/runs/*;
+    passing them (e.g. from a downloaded grid_summary.json) re-renders a report without the run folders."""
+    runs = _load(out) if runs is None else runs
+    dest = out if dest is None else dest
     sel = json.loads((out / "selection.json").read_text()) if (out / "selection.json").exists() else {}
     eff = json.loads((out / "efficiency.json").read_text()) if (out / "efficiency.json").exists() else []
     gpu_s = sum(r["wall_seconds"] for r in runs)
@@ -28,7 +46,7 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float):
                "status": status, "selection": sel, "efficiency": eff, "gpu_run_seconds": gpu_s,
                "runs": [{k: v for k, v in r.items() if k != "fit"} | {"fit": {k: v for k, v in r["fit"].items()}}
                         for r in runs]}
-    (out / "grid_summary.json").write_text(json.dumps(summary, indent=1, default=float))
+    (dest / "grid_summary.json").write_text(json.dumps(summary, indent=1, default=float))
 
     L = ["=" * 120, "Week-1 grid report (H1, H2, T1, T2, B1, B2)",
          f"generated {summary['generated_utc']} | session {runtime / 3600:.2f} h | sum of run wall time {gpu_s / 3600:.2f} GPU-h",
@@ -77,16 +95,21 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float):
         add(f"    {b:<6}{m:<12}{key:<24}{len(rs):>6}{_ms([r['fit']['best_val'] for r in rs]):>18}"
             f"{_ms([r['fit'].get('best_val_balanced_acc', float('nan')) for r in rs]):>18}"
             f"{np.mean([r['fit']['epochs_run'] for r in rs]):>7.1f}{np.mean([r['wall_seconds'] for r in rs]) / 60:>8.1f}")
-    add("\n4. TEST RESULTS (macro-F1 / balanced accuracy, mean±std over seeds; ID = in-domain test, others cross-domain)")
+    add("\n4. TEST RESULTS (macro-F1 / balanced accuracy, mean±std over seeds; ID = in-domain test, others cross-domain;")
+    add("   binary: PR-AUC [attack prevalence = random-classifier PR-AUC]; family tasks: [chance = macro-F1 of a stratified")
+    add("   random predictor using the test set's class distribution = 1/K])")
     for (b, m, key), rs in sorted(groups.items()):
         tests = rs[0].get("tests", {})
         parts = []
         for ds in tests:
             mf = _ms([r["tests"][ds]["argmax"]["macro_f1"] for r in rs if ds in r.get("tests", {})])
             ba = _ms([r["tests"][ds]["argmax"]["balanced_acc"] for r in rs if ds in r.get("tests", {})])
+            ref = reference_levels(tests[ds])
             extra = ""
             if "pr_auc" in tests[ds]:
-                extra = f", PR-AUC {_ms([r['tests'][ds]['pr_auc'] for r in rs])}"
+                extra = f", PR-AUC {_ms([r['tests'][ds]['pr_auc'] for r in rs])} [prev {ref['prevalence']:.4f}]"
+            elif cfg["targets"][key.split("__")[1]]["column"] == "family":
+                extra = f" [chance {ref['chance_macro_f1']:.4f}]"
             parts.append(f"{ds}{' (ID)' if tests[ds]['in_domain'] else ''}: {mf} / {ba}{extra}")
         add(f"    {b} {m:<11} {key:<24} " + " | ".join(parts))
 
@@ -101,5 +124,26 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float):
                 f"{e['flops']:>13,}{e['size_bytes'] / 1024:>6.0f}" + g("gpu_fp32_batch_ms") + g("gpu_amp_batch_ms").rjust(9)
                 + g("gpu_fp32_single_ms") + g("cpu1_batch_ms") + g("cpu1_single_ms")
                 + (f"{e['gpu_infer_mem_mb_b16384']:>9.0f}" if "gpu_infer_mem_mb_b16384" in e else f"{'-':>9}"))
-    (out / "grid_report.txt").write_text("\n".join(L) + "\n")
+    (dest / "grid_report.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L), flush=True)
+
+
+def main():
+    """Re-render a report from a downloaded grid_summary.json (no run folders needed)."""
+    import argparse
+
+    import yaml
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--summary", required=True)
+    ap.add_argument("--config", default="configs/train.yaml")
+    ap.add_argument("--dest", required=True)
+    a = ap.parse_args()
+    summ = json.loads(Path(a.summary).read_text())
+    src, dest = Path(a.summary).parent, Path(a.dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    write_report(yaml.safe_load(Path(a.config).read_text()), src, summ["status"], summ["session_seconds"],
+                 runs=summ["runs"], dest=dest)
+
+
+if __name__ == "__main__":
+    main()

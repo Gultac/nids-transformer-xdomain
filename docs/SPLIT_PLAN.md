@@ -158,6 +158,7 @@ No family is strictly under 100; the Web family on the CIC-IDS2018 side is the w
 3. Classes with n < 30 (Sql Injection 3, SQL Injection 11 / 13, Worms 20) are reported as raw counts only, never as percentages.
 4. Binary scenario B: per-class detection rates are listed for every class. Classes with n < 100 are left out of "mean detection rate across classes".
 5. The paper states that the CIC-IDS2018 Web family is small (train used 592 / 477) and that its cross-domain numbers carry wide intervals.
+6. **Reference levels (decided 2026-10-27).** Every PR-AUC is printed next to the **attack prevalence of that test set**, which is the PR-AUC of a random classifier. Every family-task macro-F1 is printed next to a **chance-level macro-F1**: a stratified random predictor that draws labels from the class distribution of that same test set. With expected counts, that predictor gets F1 = p_j for each class j, so the chance level is exactly 1/K, where K is the number of classes present in that test set. Both references are computed from the test-set class counts, so they need no runs.
 
 ## 5. Methods, losses and baselines
 
@@ -172,7 +173,26 @@ Training loss: ℓ(x, y) = CE(f(x) + τ·log π, y), with π the class priors of
 - **It combines cleanly with alignment.** It acts only on the logits, so it composes with MMD/CORAL, which act on the representation.
 - **It's new relative to the earlier paper.** The CNN-LSTM project already used focal loss with class weights.
 
-**Post-hoc logit adjustment** (argmax of log p(y|x) − τ·log π) applies the same correction to the tree baselines, which have no logit loss, so all models get comparable imbalance handling.
+**Post-hoc logit adjustment** (argmax of log p(y|x) − τ·log π) applies the same correction to the tree baselines, which have no logit loss. Trees are scored both ways (plain argmax and post-hoc LA) from the same fitted model, so this costs no extra runs.
+
+**Week-1 outcome and decision (2026-10-27, source val only).** Mean source-val macro-F1 over the 5 seeds of the week-1 final runs (kernel `nids-xdomain-grid-w1` v1):
+
+| Config | T1 Transformer CE | T2 Transformer LA | B1 MLP LA | B2 CNN-LSTM LA |
+|---|---:|---:|---:|---:|
+| cic2017 a_family | **0.966** | 0.808 | 0.766 | 0.800 |
+| cic2018 a_family | **0.976** | 0.900 | 0.870 | 0.878 |
+| nf_unsw b_binary | 0.9995 | 0.9995 | 0.9995 | 0.9996 |
+| nf_ton b_binary | **0.900** | 0.896 | 0.896 | 0.899 |
+| nf_cic2018 b_binary | 0.979 | 0.979 | 0.979 | 0.979 |
+| nf_ton b_family | **0.925** | 0.878 | 0.876 | 0.873 |
+| nf_cic2018 b_family | **0.949** | 0.842 | 0.881 | 0.862 |
+| **Mean over 7 configs** | **0.956** | 0.900 | 0.895 | 0.899 |
+| Mean source-val balanced accuracy | 0.958 | 0.964 | 0.972 | 0.969 |
+
+- **What LA did:** LA (τ = 1) lowers source-val macro-F1 sharply on the multiclass tasks: cic2017 −0.159, cic2018 −0.077, nf_cic2018 family −0.107, nf_ton family −0.047. On the binary tasks it changes macro-F1 by ≤ 0.004. Balanced accuracy goes **up**.
+- **Why:** this is the expected trade-off. LA optimises balanced error, so it gives up precision on rare classes to gain their recall. On the cic2017 test set, T1 → T2 moves Botnet precision from 0.59 to 0.06 and Web precision from 0.97 to 0.36, and Benign recall from 0.999 to 0.970. Macro-F1, the selection metric (§8), penalises that loss of precision.
+- **Decision:** by the source-val rule, **CE is the base loss for T3/T4**. LA stays in the paper only as the loss ablation (T1 vs T2).
+- **Pre-registered loss rule (recorded before the CE baseline runs):** for **every** model (transformer, MLP, CNN-LSTM, RF, XGBoost), the loss reported in the main tables is the one with the **higher mean source-val macro-F1 over the 7 DG configs and 5 seeds**. Both losses are reported in the appendix. For the transformer this already gives **CE** (0.956 vs 0.900). For the MLP and CNN-LSTM it is decided by the B1c/B2c runs (§7). For RF and XGBoost it is plain argmax vs post-hoc LA. Test or target results never enter this choice.
 
 ### Domain alignment (DA)
 
@@ -186,21 +206,21 @@ MMD (multi-kernel, Gaussian) and CORAL on the penultimate representation, betwee
 |---|---|---|---|---|
 | 1 | CE | none | none | DG |
 | 2 | Logit-adjusted CE | none | none | DG |
-| 3 | Logit-adjusted CE | MMD | unlabeled DA pool | DA |
-| 4 | Logit-adjusted CE | CORAL | unlabeled DA pool | DA |
+| 3 | CE | MMD | unlabeled DA pool | DA |
+| 4 | CE | CORAL | unlabeled DA pool | DA |
 
-Steps 1→2 isolate the loss; steps 2→3/4 isolate alignment. **Both alignment variants are reported** as "ours" (LA + MMD, LA + CORAL); no choice between them is made, so no selection by source val or target results is needed.
+Steps 1→2 isolate the loss (the loss ablation); steps 1→3/4 isolate alignment. The base loss of steps 3/4 was changed from LA to CE on 2026-10-27, by the source-val rule (see "Week-1 outcome" above). **Both alignment variants are reported** as "ours" (CE + MMD, CE + CORAL); no choice between them is made, so no selection by source val or target results is needed.
 
 ### Baselines (DG, 5 seeds, same splits, same preprocessing)
 
 | Model | Hardware | Imbalance handling | Hyperparameters |
 |---|---|---|---|
-| MLP | GPU | Logit-adjusted CE | Small grid (4 settings) on source val |
-| CNN-LSTM (from `~/Projects/nids-cnn-lstm`: Conv1d 64→128, LSTM 128, dense 64, dropout 0.3) | GPU | Logit-adjusted CE | As in the earlier paper; no new tuning |
-| Random Forest (200 trees) | CPU | Post-hoc logit adjustment | As in the earlier paper |
-| XGBoost (hist, 300 rounds, depth 8, early stopping on source val) | CPU | Post-hoc logit adjustment | `subsample = colsample_bytree = 0.8`, so the 5 seeds actually differ (with 1.0, XGBoost is deterministic) |
+| MLP | GPU | CE (B1c) and logit-adjusted CE (B1); reported loss by the pre-registered rule | Small grid (4 settings) on source val, tuned with LA (H2); the CE runs reuse the H2 setting per config |
+| CNN-LSTM (from `~/Projects/nids-cnn-lstm`: Conv1d 64→128, LSTM 128, dense 64, dropout 0.3) | GPU | CE (B2c) and logit-adjusted CE (B2); reported loss by the pre-registered rule | As in the earlier paper; no new tuning |
+| Random Forest (200 trees) | CPU | Plain argmax and post-hoc logit adjustment (same fit); reported variant by the pre-registered rule | As in the earlier paper |
+| XGBoost (hist, 300 rounds, depth 8, early stopping on source val) | CPU | Plain argmax and post-hoc logit adjustment (same fit); reported variant by the pre-registered rule | `subsample = colsample_bytree = 0.8`, so the 5 seeds actually differ (with 1.0, XGBoost is deterministic) |
 
-Baselines use the same imbalance-aware objective as our model, so the comparison isolates the **architecture**. The loss effect is measured separately by the ablation.
+Every neural model is trained with both CE and LA, and the trees are scored both ways. Each model then reports its loss by the same pre-registered source-val rule. The architecture comparison is therefore never confounded by giving one model a different loss than the others. Week 1 had exactly that confound: T1 used CE while B1/B2 used LA. The loss effect itself is measured by the ablation (T1 vs T2) and, for the baselines, by B1 vs B1c and B2 vs B2c.
 
 ## 6. Leakage from random within-dataset splits
 
@@ -225,17 +245,19 @@ A DG model is trained **once per source** and evaluated on its in-domain test an
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|
 | T1 | Transformer | CE | – | DG | 2 sources | 3 sources | 2 sources | 7 | 5 | 35 | GPU |
 | T2 | Transformer | LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | GPU |
-| T3 | Transformer | LA | MMD | DA | 2 dirs | 6 dirs | 2 dirs | 10 | 5 | 50 | GPU |
-| T4 | Transformer | LA | CORAL | DA | 2 | 6 | 2 | 10 | 5 | 50 | GPU |
+| T3 | Transformer | CE | MMD | DA | 2 dirs | 6 dirs | 2 dirs | 10 | 5 | 50 | GPU |
+| T4 | Transformer | CE | CORAL | DA | 2 | 6 | 2 | 10 | 5 | 50 | GPU |
 | B1 | MLP | LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | GPU |
 | B2 | CNN-LSTM | LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | GPU |
-| B3 | Random Forest | post-hoc LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | CPU |
-| B4 | XGBoost | post-hoc LA | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | CPU |
+| B1c | MLP | CE | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | GPU |
+| B2c | CNN-LSTM | CE | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | GPU |
+| B3 | Random Forest | plain / post-hoc LA (same fit) | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | CPU |
+| B4 | XGBoost | plain / post-hoc LA (same fit) | – | DG | 2 | 3 | 2 | 7 | 5 | 35 | CPU |
 | H1 | Transformer tuning | CE | – | DG | 2 | 3 | 2 | 7 × 8 settings | 1 | 56 | GPU |
 | H2 | MLP tuning | LA | – | DG | 2 | 3 | 2 | 7 × 4 settings | 1 | 28 | GPU |
-| | **Total** | | | | | | | | | **240 final GPU runs (170 transformer + 70 baseline) + 84 tuning runs = 324 GPU runs; 70 CPU runs** | |
+| | **Total** | | | | | | | | | **310 final GPU runs (170 transformer + 140 baseline) + 84 tuning runs = 394 GPU runs; 70 CPU runs** | |
 
-The transformer is tuned with CE (H1) and the same hyperparameters are reused for T2–T4, so the steps of the ablation differ only in loss and alignment.
+The transformer is tuned with CE (H1) and the same hyperparameters (size and per-config learning rate) are reused for T2–T4, so the steps of the ablation differ only in loss and alignment. B1c/B2c reuse the B1/B2 architectures and learning rates (H2 selection per config; CNN-LSTM defaults) and change only the loss. The MLP was tuned with LA. Re-tuning it with CE would itself be a choice made after seeing week-1 results, so it is not done; this asymmetry is stated in the paper.
 
 **H1 grid (transformer, CE, 1 seed, at most 10 epochs, run for each of the 7 DG configs):** width d ∈ {32, 64} × layers ∈ {2, 3} × learning rate ∈ {1e-3, 5e-4}; d_ff = 2d, 4 heads, dropout 0.1. These are 4 sizes; the pilot model (d = 64, 3 layers) is one of them.
 **Selection rule: one transformer size for the whole paper.** For each DG config and size, take the best source-val macro-F1 over the two learning rates; score each size by the **mean of these values over all 7 DG configs**. Among the sizes whose mean is **within 1 percentage point** of the best mean, pick the **smallest** (fewest FLOPs per flow, then fewest parameters; FLOPs differ slightly between the 61- and 46-feature inputs, so the mean over configs is used). That size is used in every config and in T1–T4. The **learning rate is then chosen per DG config** for that size (higher source-val macro-F1; exact ties go to grid order, i.e. 1e-3 first). Params, FLOPs and latency are reported for **every size tried** (§9), not only the selected one, and the per-config val table of all sizes is reported so the effect of using one size is visible.
@@ -273,10 +295,14 @@ Estimate: 15 epochs per run (as measured for DG; DA is assumed to be the same), 
 | H2 MLP tuning | 28 | 0.6 |
 | B1 MLP DG | 35 | 0.8 |
 | B2 CNN-LSTM DG | 35 | 1.8 |
+| B1c MLP DG, CE (added 2026-10-27) | 35 | 0.5 |
+| B2c CNN-LSTM DG, CE (added 2026-10-27) | 35 | 1.5 |
 | Post-hoc near-duplicate analysis (10.3) | – | 0.3 |
-| **Total** | **324** | **≈ 34.5 h** (was assumed 45.6 h) |
+| **Total** | **394** | **≈ 36.5 h** (was assumed 45.6 h) |
 | Worst case: DA needs all 30 epochs | | +20 h, about 54.5 h |
 | B3 + B4 Random Forest / XGBoost | 70 | 0 (CPU) |
+
+**Week 1, measured (kernel `nids-xdomain-grid-w1` v1, 2026-10-26/27):** 224 runs, 0 failures. Single-GPU hours by block: H1 2.25, H2 0.16, T1 2.39, T2 1.74, B1 0.49, B2 1.45; 8.48 in total vs 13.6 estimated, because the selected d32/l2 model is cheaper than the pilot size. The session took **4.67 h**, which is what Kaggle charges. Quota used this week: 5.17 h of 30 (with the probe and the pilot). B1c/B2c are estimated from the measured B1/B2 times.
 
 ### Quota
 
@@ -287,7 +313,8 @@ Plan: run on **GPU T4 ×2** (`kaggle kernels push --accelerator NvidiaTeslaT4`),
 - **T4 ×2 accounting, measured on 2026-10-26:** kernel `nids-xdomain-quota-probe` ran on T4 ×2 (the log lists `GPU 0: Tesla T4` and `GPU 1: Tesla T4`) and held the session for 600 s. Quota used went from 0.00 h to **0.17 h**. **Kaggle charges session time, not GPU time: a T4 ×2 session-hour costs one quota hour.**
 - With two runs at a time (measured: no slowdown), ≈ 34.5 h of single-GPU work needs **≈ 19 quota hours** including about 10% for uneven queues. That fits in **one** weekly quota (29.5 h left after the probe and the pilot). The worst case (DA needs all 30 epochs) is ≈ 30 quota hours, so the plan keeps **two weeks**:
   - **Week 1** (until the 2026-10-31 reset): H1, H2, T1, T2, B1, B2, about 8 quota hours.
-  - **Week 2:** T3, T4 and the post-hoc analysis, about 11 quota hours (up to about 21 in the worst case).
+  - **Week 1 actual:** 4.67 quota hours.
+  - **Week 2:** B1c, B2c, T3, T4 and the post-hoc analysis. T3/T4 should cost less than the earlier estimate (11.2 + 8.8 single-GPU hours), because the selected size has about 5× fewer FLOPs than the pilot model.
 - **5 seeds everywhere; seeds are not cut.**
 
 Sessions stop after 12 hours. Each kernel works through a queue of runs, skips completed runs, and saves every finished run to its output, so the next version resumes from the previous output (as in the CNN-LSTM project).
@@ -299,7 +326,8 @@ Sessions stop after 12 hours. Each kernel works through a queue of runs, skips c
   - Across directions: compare methods over all directions with **Wilcoxon or Friedman + Nemenyi** (Demšar 2006), using the per-direction seed means.
   - Correct for multiple comparisons with Holm–Bonferroni.
 - **MMD and CORAL:** both are reported; neither is selected.
-- **Caveat (stated in the paper):** under DA, early stopping uses source-val macro-F1, and alignment lowers source-val scores (pilot, epoch 2–3: MMD 0.853, CORAL 0.815, DG 0.950). Source-val selection therefore tends to prefer epochs with weaker alignment. This is accepted, because the alternative needs target labels.
+- **Loss per model (pre-registered 2026-10-27, before the CE baseline runs):** the reported loss is the one with the higher mean source-val macro-F1 over 7 configs × 5 seeds; both are in the appendix (§5, "Week-1 outcome").
+- **Caveat (stated in the paper):** under DA, early stopping uses source-val macro-F1, and alignment lowers source-val scores (pilot, epoch 2–3, LA base loss: MMD 0.853, CORAL 0.815, DG 0.950). Source-val selection therefore tends to prefer epochs with weaker alignment. This is accepted, because the alternative needs target labels.
 - **Decision threshold (binary):** the threshold that maximizes F1 on source val, plus the default 0.5. Both are reported; the target is never used.
 
 ## 9. Efficiency metrics
@@ -330,6 +358,22 @@ Efficiency table, as it will appear in the paper (one row per model and input sh
 DA variants (T3/T4) have the same inference cost as T2 (alignment is a training-time loss only); their training time and training memory are reported separately.
 
 All four transformer sizes of the H1 grid (d ∈ {32, 64} × layers ∈ {2, 3}) and both MLP sizes of H2 are measured, so the paper can show the accuracy/efficiency trade-off and not only the selected model. Note from the pilot: at d = 64 / 3 layers, the transformer (15.1 M FLOPs per flow) is **heavier than the CNN-LSTM baseline** (10.9 M); the smaller sizes decide whether the "lightweight" claim holds in FLOPs and latency.
+
+**Measured in week 1 (`outputs/grid_w1/efficiency.json`); selected size d = 32, 2 layers.** Latency is in ms per 1,000 flows.
+
+| Model | Input | Params | FLOPs / flow | Size | GPU batch FP32 / AMP | CPU 1 thread, batch | GPU mem infer, batch 16k |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Transformer d32/l2 | 61 / 6 | 21,286 | 3.02 M | 92 KiB | 11.4 / 6.8 | 337 | 881 MB |
+| Transformer d32/l2 | 46 / 2 | 20,194 | 2.11 M | 88 KiB | 11.4 / 6.6 | 266 | 670 MB |
+| CNN-LSTM | 61 / 6 | 166,086 | 10.90 M | 657 KiB | 16.7 / 3.7 | 257 | 6,118 MB |
+| CNN-LSTM | 46 / 2 | 165,826 | 8.32 M | 656 KiB | 8.7 / 3.1 | 169 | 4,718 MB |
+| MLP 256-128-64 | 61 / 6 | 58,310 | 0.11 M | 238 KiB | 0.5 / 0.7 | 2.2 | 45 MB |
+
+**Wording for the paper and docs (decided 2026-10-27):**
+- The transformer is lighter than the CNN-LSTM in **parameters (~8×), FLOPs per flow (~4×), saved model size (~7×) and GPU inference memory (~7×)**.
+- It is **not** faster than the CNN-LSTM in latency: the CNN-LSTM is faster with AMP on the GPU (3.7 vs 6.8) and on one CPU thread (257 vs 337 for 61 features; 169 vs 266 for 46).
+- It is not lighter than the MLP on any metric.
+- "Lightweight" therefore refers to parameters, FLOPs, size and memory relative to the CNN-LSTM, never to latency or to the MLP.
 
 **Preliminary values (pilot, untrained weights; size and speed do not depend on training).** T4, torch 2.11; Kaggle CPU with 2 threads.
 
@@ -376,4 +420,12 @@ Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Add
 - [x] Cleaning v3 (meta columns): all 5 outputs, with `meta_*` dropped, are byte-identical to v2; per-class counts, step counts and feature lists are unchanged (2026-10-26).
 - [x] Split kernel `gltaczeynalzade/nids-xdomain-splits` v1 (2026-10-26, `configs/splits.yaml` v1): input SHA-256 values verified; all per-class counts identical to §3 (0 differences); output SHA-256 values in `outputs/splits/split_summary.json`.
 - [x] Pilot run `nids-xdomain-pilot` v1 (2026-10-26): speeds, convergence and efficiency measured; §7 estimate replaced by measurements; preliminary NN efficiency values in §9.
+- [x] Week-1 grid `nids-xdomain-grid-w1` v1 (2026-10-27): 224 runs, 0 failures; H1 selected d32/l2 (one size, mean val 0.9515 vs best 0.9541); results in `outputs/grid_w1/`.
+- [x] Week-1 review decisions (2026-10-27): CE baselines B1c/B2c added; loss rule pre-registered; T3/T4 base loss = CE; reference levels for PR-AUC and family macro-F1; efficiency wording (§5, §7, §8, §9, §4).
+- [ ] Week-2 kernel: B1c, B2c, T3 (CE + MMD), T4 (CE + CORAL).
+- Week-1 cross-domain results against the reference levels (§4 rule 6; observation, not a selection input):
+  - **Scenario B family tasks:** all 8 cross-domain cells (4 models × 2 directions) are **at or below chance** (macro-F1 0.13–0.19 vs 0.20).
+  - **Scenario A:** the cross-domain cells are 0.15–0.30 vs a chance level of 0.167. Only the transformer is clearly above it.
+  - **Binary, PR-AUC below the attack prevalence (worse than random ranking):** 7 of 24 cross-domain cells, all with UNSW or CIC2018 as the target (prevalence ≈ 0.089).
+  - **Binary, nf_ton as the target:** the prevalence is 0.768, so PR-AUC values of 0.68–0.90 are only modestly above random.
 - [ ] Time-based splits: decision deferred (§6.3).

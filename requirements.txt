@@ -4,3 +4,6 @@ polars>=1.0
 numpy
 pyyaml
 scipy
+scikit-learn
+xgboost
+shap

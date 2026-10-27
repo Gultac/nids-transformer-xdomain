@@ -141,3 +141,51 @@ adapt-smoke: adapt-build
 
 adapt: adapt-build
 	OUT_SUBDIR=adapt FILE_PATTERN='$(ADAPT_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/adapt/build outputs/adapt
+
+# ---- tree baselines B3/B4 + TreeSHAP (SPLIT_PLAN 10.6): 4 CPU kernels, one shard each
+.PHONY: trees-build trees-smoke trees trees-report
+TREES_FILES ?= (trees_report\.txt|trees_summary\.json)$$
+
+trees-build:
+	for i in 1 2 3 4; do $(PY) scripts/build_kernel.py kaggle/trees_$$i configs/train.yaml src/nidsx; done
+
+# CPU run of all 4 shards on the full pilot smoke inputs (20 trees), a resume check, then the merged report.
+trees-smoke: trees-build
+	rm -rf .smoke/trees
+	for i in 1 2 3 4; do NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 TREES_OUT=$(CURDIR)/.smoke/trees/s$$i $(PY) kaggle/trees_$$i/build/trees.py > .smoke/trees_s$$i.log 2>&1 || exit 1; done
+	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 TREES_OUT=$(CURDIR)/.smoke/trees/s1 $(PY) kaggle/trees_1/build/trees.py 2>&1 | grep "already complete"
+	NIDSX_SMOKE=1 NIDSX_CONFIG=configs/train.yaml PYTHONPATH=src $(PY) -m nidsx.trees report --summaries .smoke/trees/s*/trees_summary.json --out .smoke/trees/merged > /dev/null
+
+# Push all 4 shards (they run in parallel on Kaggle), then wait for each and download into outputs/trees/s<i>.
+trees: trees-build
+	for i in 1 2 3 4; do $(KAGGLE) kernels push -p kaggle/trees_$$i/build || exit 1; done
+	for i in 1 2 3 4; do SKIP_PUSH=1 OUT_SUBDIR=trees FILE_PATTERN='$(TREES_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/trees_$$i/build outputs/trees/s$$i; done
+
+trees-report:
+	NIDSX_CONFIG=configs/train.yaml PYTHONPATH=src $(PY) -m nidsx.trees report --summaries outputs/trees/s*/trees_summary.json --out outputs/trees
+
+# ---- P1 feature shift (CPU) and P2/P3 attribution + near-duplicates (GPU), SPLIT_PLAN 10.6
+.PHONY: shift-build shift-smoke shift posthoc-build posthoc-smoke posthoc
+SHIFT_FILES ?= (shift_report\.txt|shift_summary\.json)$$
+POSTHOC_FILES ?= (posthoc_report\.txt|attrib_summary\.json|attrib_comparison\.json|neardup_summary\.json)$$
+
+shift-build:
+	$(PY) scripts/build_kernel.py kaggle/shift configs/train.yaml src/nidsx
+
+shift-smoke: shift-build
+	rm -rf .smoke/shift
+	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 SHIFT_OUT=$(CURDIR)/.smoke/shift $(PY) kaggle/shift/build/shift.py
+
+shift: shift-build
+	OUT_SUBDIR=shift FILE_PATTERN='$(SHIFT_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/shift/build outputs/shift
+
+posthoc-build:
+	$(PY) scripts/build_kernel.py kaggle/posthoc configs/train.yaml src/nidsx
+
+# CPU run on the pilot smoke inputs plus the week-1/week-2 smoke outputs (same input layout as adapt-smoke).
+posthoc-smoke: posthoc-build
+	rm -rf .smoke/posthoc
+	NIDSX_INPUT=$(CURDIR)/.smoke/adapt_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 POSTHOC_OUT=$(CURDIR)/.smoke/posthoc $(PY) kaggle/posthoc/build/posthoc.py
+
+posthoc: posthoc-build
+	OUT_SUBDIR=posthoc FILE_PATTERN='$(POSTHOC_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/posthoc/build outputs/posthoc

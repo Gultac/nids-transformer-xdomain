@@ -32,23 +32,7 @@ import yaml
 
 from . import data, efficiency, evaluate, models, train
 
-T0 = time.time()
-INPUT = Path(os.environ.get("NIDSX_INPUT", "/kaggle/input"))
-
-
-def log(msg):
-    print(f"[{time.time() - T0:8.1f}s] {msg}", flush=True)
-
-
-def load_cfg() -> dict:
-    cfg = yaml.safe_load(Path(os.environ["NIDSX_CONFIG"]).read_text())
-    if os.environ.get("NIDSX_SMOKE") == "1":
-        g = cfg["grid"]
-        g["seeds"] = g["seeds"][:2]
-        g["tuning_max_epochs"] = 2
-        cfg["training"]["max_epochs"] = 2
-        cfg["efficiency"].update(repeats=2, single_repeats=1, warmup=1, latency_flows=20)
-    return cfg
+from .common import INPUT, T0, ckey, load_cfg, log  # noqa: F401  (re-exported for adapt/posthoc)
 
 
 # --------------------------------------------------------------------------------------------- run specs
@@ -69,10 +53,6 @@ def settings(tcfg: dict) -> list[dict]:
             tag = "h" + "-".join(map(str, ov["hidden"])) + f"_lr{lr:g}"
         out.append({"tag": tag, "overrides": ov, "lr": lr})
     return out
-
-
-def ckey(c: dict) -> str:
-    return f"{c['source']}__{c['task']}"
 
 
 def tuning_specs(cfg: dict) -> list[dict]:

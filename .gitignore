@@ -33,3 +33,13 @@ kaggle/*/build/
 !outputs/stats/adapt_stats_summary.json
 !outputs/stats/friedman_t1_t3_t4.txt
 !outputs/stats/friedman_t1_t3_t4.json
+!outputs/shift/shift_report.txt
+!outputs/shift/shift_summary.json
+!outputs/posthoc/posthoc_report.txt
+!outputs/posthoc/attrib_summary.json
+!outputs/posthoc/attrib_comparison.json
+!outputs/posthoc/neardup_summary.json
+!outputs/trees/*/trees_report.txt
+!outputs/trees/*/trees_summary.json
+!outputs/trees/trees_report.txt
+!outputs/trees/trees_loss_rule.json

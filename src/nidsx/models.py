@@ -36,6 +36,7 @@ class SelfAttention(nn.Module):
     FLOP counter can see; training uses the fused kernel."""
 
     use_sdpa = True
+    record = False          # post-hoc attention rollout: keep the attention weights of the last forward pass
 
     def __init__(self, d: int, n_heads: int, dropout: float):
         super().__init__()
@@ -48,10 +49,12 @@ class SelfAttention(nn.Module):
         b, t, d = x.shape
         q, k, v = self.qkv(x).view(b, t, 3, self.h, d // self.h).permute(2, 0, 3, 1, 4)
         p = self.dropout if self.training else 0.0
-        if self.use_sdpa:
+        if self.use_sdpa and not self.record:
             a = F.scaled_dot_product_attention(q, k, v, dropout_p=p)
         else:
             w = torch.softmax(q @ k.transpose(-2, -1) / math.sqrt(d // self.h), dim=-1)
+            if self.record:
+                self.last = w.detach()
             a = F.dropout(w, p) @ v
         return self.out(a.transpose(1, 2).reshape(b, t, d))
 

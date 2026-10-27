@@ -150,3 +150,24 @@ grid:
 # models of these blocks on every cross-domain test set, with standardization statistics from the target DA pool.
 adapt:
   blocks: [T1, B1c, B2c]
+
+# Tree baselines B3 / B4 (docs/SPLIT_PLAN.md section 10.6): settings of the earlier paper
+# (~/Projects/nids-cnn-lstm/configs/default.yaml); XGBoost subsample/colsample 0.8 so that seeds differ.
+trees:
+  models:
+    rf: {n_estimators: 200, max_depth: null, n_jobs: -1}
+    xgb: {n_estimators: 300, max_depth: 8, learning_rate: 0.1, subsample: 0.8, colsample_bytree: 0.8,
+          tree_method: hist, early_stopping_rounds: 20, n_jobs: -1}
+  shap: {rows: 2000, rf_rows: 500, rf_trees: 10}
+  shards: 4
+  session_budget_hours: 11.0
+
+# Post-hoc analyses (docs/SPLIT_PLAN.md section 10.6): P1 KS shift, P2 attribution, P3 near-duplicates.
+posthoc:
+  seed: 20261029
+  ks_rows: 100000         # per side, stratified-proportional
+  rows: 2000              # attribution rows per (task, test set), shared with the tree TreeSHAP (nidsx.rows)
+  background: 500         # source-train rows for expected gradients
+  samples: 200            # expected-gradient samples per row
+  eps_rows: 100000        # train rows whose within-train NN distance defines eps
+  eps_percentile: 1

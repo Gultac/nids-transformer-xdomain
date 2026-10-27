@@ -591,7 +591,14 @@ Decided by the author on 2026-10-27. This refines §5 (B3/B4) and §10.1–10.3.
 |---|---|---|---|
 | `nids-xdomain-trees-1…4` | CPU | RF ≈ 15–30 min per fit, XGBoost ≈ 3–8 min, so ≈ 12–20 CPU hours in total, ≈ 3–5 h per kernel. Uncertain: full-depth RF cost depends on the data; resumable if a kernel hits its budget. | 0 |
 | `nids-xdomain-shift` | CPU | ≈ 15 min | 0 |
-| `nids-xdomain-posthoc` | GPU | P2 ≈ 0.5 h, P3 ≈ 0.25 h, plus loading | ≈ 0.75–1.0 h of the 15.1 h left this week |
+| `nids-xdomain-posthoc` | GPU T4×2: P2 on GPU 0 and P3 on GPU 1 in parallel | P2: 255 (model, seed, test set) units × 400k forward/backward passes ≈ 40–55 min, plus loading; P3 ≈ 15 min | **≈ 1.0 h** of the 15.1 h left this week |
+
+**Implementation notes (2026-10-27, from building and smoke-testing; no change to the protocol):**
+- **Tree kernels avoid torch.** They import shared helpers from `nidsx.common`, because on macOS torch and XGBoost bundle conflicting OpenMP runtimes.
+- **XGBoost class encoding.** XGBoost is trained on the classes present in the source train sample, encoded 0..k′−1. Every real source sample has all k classes, so this is the identity; the smoke data lacks classes.
+- **CNN-LSTM gradients.** For the expected gradients, only the LSTM module of the CNN-LSTM is put in train mode, because cuDNN's LSTM backward pass requires it. It is a single layer with no dropout, so the forward output is unchanged (verified: maximum difference 0). BatchNorm and Dropout stay in eval mode.
+- **Completeness check.** Expected-gradient completeness is a Monte-Carlo quantity. On the smoke models, the median relative error per row is 0.03–0.18 at 200 samples and 0.03–0.06 at 2,000.
+- **Nearest-neighbour search.** The chunked search matches brute force to within 2.4·10⁻⁷, including the self-exclusion across chunk boundaries.
 
 ## 11. Open items
 

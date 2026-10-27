@@ -1,12 +1,41 @@
 # Project status
 
-**Paper:** *Beyond In-Distribution Accuracy: A Lightweight Transformer Framework for Generalizable Network Intrusion Detection Under Class Imbalance* (target: Q1 journal).
+**Paper (final framing, 2026-10-27):** *Beyond In-Distribution Accuracy: A Leakage-Controlled Cross-Dataset Evaluation of Lightweight Transformers and Unsupervised Domain Adaptation for Network Intrusion Detection* (target: Q1 journal). The working title until 2026-10-27 was *Beyond In-Distribution Accuracy: A Lightweight Transformer Framework for Generalizable Network Intrusion Detection Under Class Imbalance*. Claims and evidence are in §0.
 
 **Goal:** a lightweight transformer for flow-based intrusion detection, evaluated on more than in-distribution accuracy. The questions are how well it generalizes across datasets (cross-domain) and how it handles severe class imbalance. Rows that are duplicated or carry conflicting labels inflate in-distribution scores, so they are removed before any experiment.
 
-**Stage (2026-10-26):** EDA and cleaning/harmonization are done (cleaning baseline). The subsampling, split and experiment plan is agreed: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). There is no model or training code yet.
+**Stage (2026-10-27):** EDA, cleaning, splits, pilot, the week-1 and week-2 grids (310 final GPU runs + 84 tuning runs), target-statistics standardization (150 evaluations) and the paired tests are done. Next: the post-hoc analyses (SPLIT_PLAN §10). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md).
 
 Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
+
+---
+
+## 0. Paper framing and claims (recorded 2026-10-27)
+
+The claims are the author's wording. Each is followed by the committed evidence and, where the numbers call for it, a precision note. Sources: `outputs/grid_w1/`, `outputs/grid_w2/`, `outputs/adapt/`, `outputs/stats/` (tests per SPLIT_PLAN §8.1 and §10.5, Holm-corrected).
+
+1. **In-domain scores are high and uninformative across architectures.**
+   - With CE, in-domain macro-F1 for T1 / B1c / B2c ranges from 0.828 to 0.999. The three models are within 0.01 of each other in 3 of 7 configs, and nf_unsw is 0.999 for every model.
+   - Friedman on macro-F1, T1/B1c/B2c in-domain: Holm p = 0.56. No per-config T1-vs-B1c/B2c t-test survives Holm.
+   - *Precision note:* on cic2018 the transformer is ahead by 0.020–0.031 (0.953 vs 0.922 / 0.933), but that difference is not significant after Holm.
+2. **Cross-dataset transfer collapses** (family tasks at or below chance; several binary PR-AUC values below prevalence).
+   - Scenario B family tasks: all 8 cross-domain cells (T1, T2, B1, B2) and all 6 cells of T1/B1c/B2c are at or below chance (≤ 0.19 vs 0.20).
+   - Binary PR-AUC is below the attack prevalence in 4/6 directions for B1c, 2/6 for B2c, and 4/6 for each of T3 and T4. For T1 it is 0/6.
+   - *Precision note:* Scenario A cross-domain family macro-F1 is mostly **above** chance: 0.15–0.30 vs 0.167. T1 is 0.235 / 0.243, and B1c / B2c are 0.162–0.192. So "at or below chance" is exact for Scenario B families only; for Scenario A, "near chance" is accurate.
+3. **Three label-free adaptation methods (MMD, CORAL, target-statistics standardization) give no reliable gain and often cause negative transfer** (Friedman p = 0.006 for T1–T4 on cross-domain PR-AUC).
+   - T3 and T4 beat T1 on PR-AUC in 0/6 binary directions. Wilcoxon raw p = 0.031, Holm p = 0.31.
+   - On macro-F1, T3 is better in 3/10 and T4 in 4/10 directions; neither Wilcoxon is significant.
+   - Per-direction t-tests that survive Holm all favour T1: T3 on nf_cic2018→unsw and →ton, and T4 on ton→nf_cic2018 family.
+   - Target-statistics standardization: no Wilcoxon is significant. Of the 15 per-direction results that survive Holm, 13 favour the source standardization. Under target standardization, T1's PR-AUC falls below prevalence in 5/6 directions.
+   - *Precision note:* p = 0.006 is the **Holm-adjusted** Friedman p (raw 0.002), with mean ranks T1 1.33, T2 1.67, T3 3.33, T4 3.67. The test includes T2 (LA, a loss variant), not only adaptation methods.
+4. **The transformer matches baselines with ~8x fewer parameters than CNN-LSTM, with the best mean rank on balanced accuracy only.**
+   - Parameters: 21.3k vs 166.1k (7.8×). FLOPs per flow 3.0M vs 10.9M (3.6×). Size 92 vs 657 KiB. GPU inference memory 881 vs 6,118 MB.
+   - Not faster in latency: the CNN-LSTM is faster with AMP and on one CPU thread. Not lighter than the MLP (SPLIT_PLAN §9).
+   - Friedman T1/B1c/B2c on balanced accuracy is significant in-domain (Holm p = 0.018; ranks 1.14 / 2.86 / 2.00) and cross-domain (Holm p = 0.018; ranks 1.20 / 2.40 / 2.40).
+   - *Precision note:* T1 also has the best mean rank on macro-F1 (in-domain 1.71, cross-domain 1.40) and on cross-domain PR-AUC (1.33), but those Friedman tests are **not significant** (Holm p = 0.56 / 0.20 / 0.23). Exact wording: "significant only on balanced accuracy".
+5. **Dataset quality findings from cleaning:** §3 (cleaning decisions, duplicates and label conflicts), §5 (known invalid classes) and the cleaning report (`outputs/clean/cleaning_report.txt`).
+
+**Not yet in the evidence:** the tree baselines B3 (Random Forest) and B4 (XGBoost) from SPLIT_PLAN §5/§7 have not been run.
 
 ---
 
@@ -190,12 +219,17 @@ Result: 53 features − 7 dropped = **46 features**.
 
 ## 6. Kaggle kernels and workflow
 
-Code is written locally. Each kernel is pushed with the Kaggle API, runs as a committed version (CPU only, internet off), and its outputs are downloaded back.
+Code is written locally. Each kernel is pushed with the Kaggle API, runs as a committed version (internet off; CPU, or GPU T4×2 for training and inference), and its outputs are downloaded back. Paired tests run locally (`python -m nidsx.stats`, output in `outputs/stats/`).
 
 | Kernel | Purpose | Latest version | Local output |
 |---|---|---|---|
 | `gltaczeynalzade/nids-xdomain-eda` | EDA of every input file | v2 | `outputs/eda/` (v1 in `outputs/eda_v1/`, not committed) |
 | `gltaczeynalzade/nids-xdomain-clean` | cleaning + harmonization, writes the 5 parquet files (+ `meta_*` columns) | v3 | `outputs/clean/` (report + summary only; v1 in `outputs/clean_v1/`, not committed) |
+| `gltaczeynalzade/nids-xdomain-splits` | row-aligned split assignments (CPU) | v1 | `outputs/splits/` |
+| `gltaczeynalzade/nids-xdomain-pilot` | speed / convergence / efficiency pilot (GPU T4×2) | v1 | `outputs/pilot/` |
+| `gltaczeynalzade/nids-xdomain-grid-w1` | H1, H2, T1, T2, B1, B2 (GPU T4×2; models and predictions stay on Kaggle) | v1 | `outputs/grid_w1/` |
+| `gltaczeynalzade/nids-xdomain-grid-w2` | B1c, B2c, T3, T4, loss rule (GPU T4×2) | v1 | `outputs/grid_w2/` |
+| `gltaczeynalzade/nids-xdomain-adapt` | target-statistics standardization, inference only (GPU) | v1 | `outputs/adapt/` |
 
 - `make eda` / `make clean`: push, check the status every 60–90 s until the run completes or errors, then `kaggle kernels output` into `outputs/<kernel>/`. The cleaning kernel downloads only `cleaning_report.txt` and `cleaning_summary.json` (`--file-pattern`); the parquet files stay on Kaggle.
 - `make clean-build`: `scripts/build_kernel.py` embeds `configs/harmonization.yaml` into `kaggle/clean/build/clean.py`, which is the copy that gets pushed.
@@ -206,10 +240,6 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 
 ## 7. Next steps
 
-1. **Subsampling and train/test split protocol.** Decisions still to make:
-   - subsample sizes per dataset, given the gap between nf_cic2018 (8.8M rows) and nf_unsw (1.1M);
-   - how to keep the rare classes (Web on the CIC-IDS2018 side: 840 / 679 rows; Sql Injection 21; Worms 138);
-   - split method: stratified random, or by capture day/file where the source allows it;
-   - which cross-dataset pairs to evaluate: CIC2017 ↔ CIC2018 (scenario A); UNSW / ToN / CIC2018 against each other for binary detection; ToN ↔ CIC2018 families, with Other excluded;
-   - fixed seeds, saved split indices (with checksums), and scalers fitted on training data only.
-2. **Models.** The lightweight transformer, plus baselines, trained in Kaggle GPU kernels that read the cleaned data through `kernel_sources`. Reported metrics go beyond in-distribution accuracy: per-class and macro scores, and cross-domain results.
+1. **Post-hoc analyses (SPLIT_PLAN §10):** the plan is to be agreed before anything runs.
+2. **Tree baselines B3/B4:** still planned in SPLIT_PLAN; not run.
+3. **Paper write-up** along §0.

@@ -458,6 +458,31 @@ Source: `outputs/grid_w2/` (kernel `nids-xdomain-grid-w2` v1: 170 runs, 0 left, 
   - It is lower on nf_cic2018 family (−0.006 / −0.005).
 - **Baselines with CE vs LA:** every model's reported loss is CE (`outputs/grid_w2/loss_rule.json`). Source val: T1 0.9563 vs T2 0.9002; B1c 0.9531 vs B1 0.8951; B2c 0.9542 vs B2 0.8986.
 
+## 10.5 Pre-registered: target-statistics standardization (recorded 2026-10-27, before any code or run)
+
+One extra, **training-free** method, an AdaBN-style input renormalization. Nothing is retrained, and no existing result or selection changes.
+
+- **Models.** Every saved DG model of **T1, B1c and B2c**: 3 models × 7 configs × 5 seeds = **105 models**, as saved by `nids-xdomain-grid-w1` and `-w2` (`model.pt`, `preprocessor.npz`, `result.json`).
+- **Directions.** All **cross-domain** test sets of each model: the same 10 directions as the DA runs, 150 (model, seed, direction) evaluations.
+- **Method.** The source-fitted transform is z = (s(x) − μ_src) / σ_src, with s(x) = sign(x)·log1p(|x|). For the target test set it is replaced by z = (s(x) − μ_tgt) / σ_tgt.
+  - μ_tgt and σ_tgt are the per-feature mean and std of s(x) over the **unlabeled target DA pool**. This is the same label-agnostic 500k-row pool as for DA (`in_da_pool`), unfiltered by task, so the family task's `Other` rows stay in.
+  - The std floor is the same as at training (σ < 1e-6 → 1).
+  - No target labels are used. No model weights, batch-norm statistics or thresholds change.
+- **Binary threshold.** Unchanged: the source-val threshold stored in each run's `result.json`.
+- **Metrics.** Macro-F1, balanced accuracy and per-class results (argmax) for both standardizations, plus metrics at the source-val threshold. Binary tasks add PR-AUC with the target attack prevalence; family tasks add chance-level macro-F1 (§4 rule 6).
+- **Reproduction check.** The source-standardized predictions are recomputed in the same kernel and compared with the saved `result.json` metrics and `pred_<ds>.npz` logits (argmax agreement; macro-F1 and PR-AUC difference). A mismatch above 1e-3 in macro-F1 or PR-AUC is reported and the run is flagged.
+- **Statistics.**
+  - Per (model, direction): target-std vs source-std, paired t-test over the 5 seeds.
+  - Across directions: Wilcoxon signed-rank on the per-direction seed means, for each model.
+  - Holm–Bonferroni within each metric family, as in §8.1.
+  - **Primary metric:** macro-F1. Secondary: PR-AUC (binary only) and balanced accuracy.
+- **Reporting.**
+  - Target-std results are always shown **next to** the source-std results of the same models.
+  - The method is reported whatever the outcome. It is a post-hoc addition, labelled as such in the paper, decided after the week-2 results were seen.
+  - It is not combined with DA, and nothing in it is selected using the target.
+- **Kernel.** `nids-xdomain-adapt`, GPU, inference only. It attaches clean, splits and the week-1 and week-2 grid outputs.
+- **Cost estimate.** About 95M target rows per pass, two passes (source-std reproduction and target-std), about 190M rows in total; two thirds of them go through the transformer and CNN-LSTM. At ≈ 150k rows/s on a T4, plus data loading and pool statistics, this is ≈ 25–35 min, i.e. **≈ 0.5 quota hours** of the 15.4 h left this week. On a CPU kernel it would cost no GPU quota but take ≈ 5 h.
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

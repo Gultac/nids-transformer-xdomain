@@ -123,3 +123,21 @@ grid-w2-smoke: grid-w2-build
 
 grid-w2: grid-w2-build
 	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_W2_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w2/build outputs/grid_w2
+
+# ---- target-statistics standardization (SPLIT_PLAN section 10.5): inference only, both grid outputs attached
+.PHONY: adapt-build adapt-smoke adapt
+ADAPT_FILES ?= (adapt_report\.txt|adapt_summary\.json)$$
+
+adapt-build:
+	$(PY) scripts/build_kernel.py kaggle/adapt configs/train.yaml src/nidsx
+
+# CPU run on the pilot smoke inputs plus the week-1 and week-2 smoke outputs. Needs grid-smoke and grid-w2-smoke.
+adapt-smoke: adapt-build
+	rm -rf .smoke/adapt_input .smoke/adapt && mkdir -p .smoke/adapt_input/nids-xdomain-grid-w1 .smoke/adapt_input/nids-xdomain-grid-w2
+	cp -R .smoke/pilot/input/. .smoke/adapt_input/
+	cp -R .smoke/grid .smoke/adapt_input/nids-xdomain-grid-w1/grid
+	cp -R .smoke/grid_w2 .smoke/adapt_input/nids-xdomain-grid-w2/grid
+	NIDSX_INPUT=$(CURDIR)/.smoke/adapt_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 ADAPT_OUT=$(CURDIR)/.smoke/adapt $(PY) kaggle/adapt/build/adapt.py
+
+adapt: adapt-build
+	OUT_SUBDIR=adapt FILE_PATTERN='$(ADAPT_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/adapt/build outputs/adapt

@@ -145,3 +145,8 @@ grid:
   # Stop starting new runs once this much session time has passed; the next kernel version resumes from the
   # previous version's output (attached as an input), skipping completed runs.
   session_budget_hours: 11.0
+
+# Target-statistics standardization (docs/SPLIT_PLAN.md section 10.5): training-free re-scoring of the saved DG
+# models of these blocks on every cross-domain test set, with standardization statistics from the target DA pool.
+adapt:
+  blocks: [T1, B1c, B2c]

@@ -46,3 +46,5 @@ kaggle/*/build/
 !outputs/posthoc/v1/
 !outputs/posthoc/v1/neardup_summary.json
 !outputs/posthoc/v1/neardup.log
+!outputs/posthoc/attrib_1.log
+!outputs/posthoc/attrib_2.log

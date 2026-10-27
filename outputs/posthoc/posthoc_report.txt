@@ -1,0 +1,76 @@
+========================================================================================================================
+Post-hoc analyses P2 (attribution) and P3 (near-duplicate leakage) (docs/SPLIT_PLAN.md section 10.6)
+generated 2026-10-27T20:03:04Z
+========================================================================================================================
+
+P2 ATTRIBUTION (expected gradients, true-class logit; 12.8 min on cuda; importance = mean |attribution|, normalized per model, averaged over seeds)
+    completeness: median relative error per (model, seed, test set), max over records 1.018
+    modeldirection                            Spearman  Kendall top-10 overlap  top-5 in-domain | top-5 cross-domain
+    T1   cic2017/a_family -> cic2018             0.912    0.770           8/10  Init Fwd Win Bytes, Init Bwd Win Bytes, Fwd Packet Length Max, Fwd Seg Size Min, Bwd Packet Length Mean | Init Fwd Win Bytes, Init Bwd Win Bytes, Fwd Seg Size Min, Fwd Packet Length Max, Bwd Packet Length Max
+    B1c  cic2017/a_family -> cic2018             0.657    0.554           6/10  Init Fwd Win Bytes, Total Backward Packets, Fwd Seg Size Min, Fwd Header Length, Fwd Act Data Packets | RST Flag Count, ECE Flag Count, Init Fwd Win Bytes, Bwd Header Length, Total Backward Packets
+    B2c  cic2017/a_family -> cic2018             0.556    0.427           6/10  Avg Packet Size, Fwd Seg Size Min, Init Fwd Win Bytes, Init Bwd Win Bytes, Packet Length Std | Fwd Seg Size Min, RST Flag Count, ECE Flag Count, Avg Packet Size, Init Fwd Win Bytes
+    T1   cic2018/a_family -> cic2017             0.932    0.798           7/10  Fwd Seg Size Min, Init Fwd Win Bytes, Total Backward Packets, Bwd Packet Length Std, Bwd Packet Length Mean | Fwd Seg Size Min, Init Fwd Win Bytes, Total Backward Packets, Flow IAT Min, Bwd Packet Length Std
+    B1c  cic2018/a_family -> cic2017             0.720    0.553           6/10  Fwd Seg Size Min, Init Fwd Win Bytes, Fwd Act Data Packets, Fwd Packet Length Std, Fwd Header Length | Fwd Seg Size Min, Init Fwd Win Bytes, Bwd Packet Length Std, Bwd Packet Length Max, FIN Flag Count
+    B2c  cic2018/a_family -> cic2017             0.825    0.651           8/10  Fwd Seg Size Min, Fwd Act Data Packets, ACK Flag Count, Avg Packet Size, Total Fwd Packets | Fwd Seg Size Min, Bwd Packets Length Total, Init Fwd Win Bytes, RST Flag Count, Avg Packet Size
+    T1   nf_unsw/b_binary -> nf_ton              0.774    0.617           7/10  MIN_TTL, MAX_TTL, SHORTEST_FLOW_PKT, SERVER_TCP_FLAGS, MIN_IP_PKT_LEN | MIN_TTL, MAX_TTL, SHORTEST_FLOW_PKT, SERVER_TCP_FLAGS, L7_PROTO
+    T1   nf_unsw/b_binary -> nf_cic2018          0.771    0.615           8/10  MIN_TTL, MAX_TTL, SHORTEST_FLOW_PKT, SERVER_TCP_FLAGS, MIN_IP_PKT_LEN | MIN_TTL, MAX_TTL, SHORTEST_FLOW_PKT, SERVER_TCP_FLAGS, MIN_IP_PKT_LEN
+    B1c  nf_unsw/b_binary -> nf_ton              0.563    0.447           6/10  SHORTEST_FLOW_PKT, MAX_TTL, MIN_TTL, SERVER_TCP_FLAGS, RETRANSMITTED_OUT_BYTES | SHORTEST_FLOW_PKT, ICMP_TYPE, RETRANSMITTED_IN_BYTES, MAX_TTL, DST_TO_SRC_IAT_MIN
+    B1c  nf_unsw/b_binary -> nf_cic2018          0.560    0.425           5/10  SHORTEST_FLOW_PKT, MAX_TTL, MIN_TTL, SERVER_TCP_FLAGS, RETRANSMITTED_OUT_BYTES | SHORTEST_FLOW_PKT, ICMP_TYPE, MAX_TTL, RETRANSMITTED_IN_BYTES, DST_TO_SRC_IAT_MIN
+    B2c  nf_unsw/b_binary -> nf_ton              0.689    0.557           7/10  MIN_TTL, SHORTEST_FLOW_PKT, MAX_TTL, DST_TO_SRC_IAT_AVG, LONGEST_FLOW_PKT | MAX_TTL, MIN_TTL, SHORTEST_FLOW_PKT, DST_TO_SRC_IAT_AVG, DST_TO_SRC_IAT_MIN
+    B2c  nf_unsw/b_binary -> nf_cic2018          0.647    0.536           5/10  MIN_TTL, SHORTEST_FLOW_PKT, MAX_TTL, DST_TO_SRC_IAT_AVG, LONGEST_FLOW_PKT | MIN_TTL, SHORTEST_FLOW_PKT, MAX_TTL, DST_TO_SRC_IAT_AVG, DURATION_IN
+    T1   nf_ton/b_binary -> nf_unsw              0.702    0.556           8/10  TCP_WIN_MAX_IN, CLIENT_TCP_FLAGS, TCP_WIN_MAX_OUT, MIN_TTL, L7_PROTO | MIN_TTL, TCP_WIN_MAX_IN, CLIENT_TCP_FLAGS, L7_PROTO, TCP_WIN_MAX_OUT
+    T1   nf_ton/b_binary -> nf_cic2018           0.934    0.780           7/10  TCP_WIN_MAX_IN, CLIENT_TCP_FLAGS, TCP_WIN_MAX_OUT, MIN_TTL, L7_PROTO | MIN_TTL, MAX_TTL, TCP_WIN_MAX_IN, CLIENT_TCP_FLAGS, TCP_FLAGS
+    B1c  nf_ton/b_binary -> nf_unsw              0.490    0.428           5/10  SERVER_TCP_FLAGS, MIN_TTL, PROTOCOL, MAX_TTL, CLIENT_TCP_FLAGS | MIN_TTL, MAX_TTL, RETRANSMITTED_OUT_PKTS, RETRANSMITTED_IN_PKTS, SERVER_TCP_FLAGS
+    B1c  nf_ton/b_binary -> nf_cic2018           0.809    0.631           8/10  SERVER_TCP_FLAGS, MIN_TTL, PROTOCOL, MAX_TTL, CLIENT_TCP_FLAGS | SERVER_TCP_FLAGS, CLIENT_TCP_FLAGS, MIN_TTL, MAX_TTL, OUT_PKTS
+    B2c  nf_ton/b_binary -> nf_unsw              0.425    0.345           4/10  L7_PROTO, IN_BYTES, MAX_TTL, DST_TO_SRC_IAT_STDDEV, TCP_WIN_MAX_IN | OUT_PKTS, MIN_TTL, RETRANSMITTED_IN_PKTS, MAX_TTL, ICMP_IPV4_TYPE
+    B2c  nf_ton/b_binary -> nf_cic2018           0.816    0.635           5/10  L7_PROTO, IN_BYTES, MAX_TTL, DST_TO_SRC_IAT_STDDEV, TCP_WIN_MAX_IN | MAX_TTL, DST_TO_SRC_IAT_STDDEV, L7_PROTO, DURATION_IN, CLIENT_TCP_FLAGS
+    T1   nf_cic2018/b_binary -> nf_unsw          0.771    0.586           8/10  MAX_TTL, TCP_WIN_MAX_OUT, L7_PROTO, NUM_PKTS_1024_TO_1514_BYTES, MIN_TTL | MAX_TTL, NUM_PKTS_1024_TO_1514_BYTES, SHORTEST_FLOW_PKT, CLIENT_TCP_FLAGS, MIN_TTL
+    T1   nf_cic2018/b_binary -> nf_ton           0.934    0.803           8/10  MAX_TTL, TCP_WIN_MAX_OUT, L7_PROTO, NUM_PKTS_1024_TO_1514_BYTES, MIN_TTL | MAX_TTL, NUM_PKTS_1024_TO_1514_BYTES, MIN_TTL, TCP_WIN_MAX_OUT, CLIENT_TCP_FLAGS
+    B1c  nf_cic2018/b_binary -> nf_unsw          0.380    0.275           3/10  SRC_TO_DST_IAT_STDDEV, NUM_PKTS_1024_TO_1514_BYTES, SHORTEST_FLOW_PKT, TCP_WIN_MAX_IN, IN_BYTES | NUM_PKTS_1024_TO_1514_BYTES, RETRANSMITTED_OUT_PKTS, SHORTEST_FLOW_PKT, MIN_TTL, RETRANSMITTED_IN_BYTES
+    B1c  nf_cic2018/b_binary -> nf_ton           0.763    0.585           6/10  SRC_TO_DST_IAT_STDDEV, NUM_PKTS_1024_TO_1514_BYTES, SHORTEST_FLOW_PKT, TCP_WIN_MAX_IN, IN_BYTES | SHORTEST_FLOW_PKT, NUM_PKTS_1024_TO_1514_BYTES, TCP_WIN_MAX_IN, SRC_TO_DST_IAT_STDDEV, TCP_WIN_MAX_OUT
+    B2c  nf_cic2018/b_binary -> nf_unsw          0.310    0.219           2/10  L7_PROTO, NUM_PKTS_128_TO_256_BYTES, TCP_WIN_MAX_IN, IN_BYTES, OUT_PKTS | ICMP_IPV4_TYPE, ICMP_TYPE, RETRANSMITTED_OUT_PKTS, L7_PROTO, NUM_PKTS_1024_TO_1514_BYTES
+    B2c  nf_cic2018/b_binary -> nf_ton           0.779    0.600           6/10  L7_PROTO, NUM_PKTS_128_TO_256_BYTES, TCP_WIN_MAX_IN, IN_BYTES, OUT_PKTS | TCP_WIN_MAX_IN, L7_PROTO, SHORTEST_FLOW_PKT, CLIENT_TCP_FLAGS, SRC_TO_DST_SECOND_BYTES
+    T1   nf_ton/b_family -> nf_cic2018           0.838    0.639           6/10  L7_PROTO, TCP_WIN_MAX_IN, IN_BYTES, SHORTEST_FLOW_PKT, TCP_WIN_MAX_OUT | L7_PROTO, TCP_FLAGS, IN_BYTES, TCP_WIN_MAX_IN, MIN_TTL
+    B1c  nf_ton/b_family -> nf_cic2018           0.559    0.384           6/10  L7_PROTO, IN_BYTES, TCP_WIN_MAX_IN, CLIENT_TCP_FLAGS, SHORTEST_FLOW_PKT | TCP_FLAGS, CLIENT_TCP_FLAGS, MAX_TTL, MIN_TTL, TCP_WIN_MAX_OUT
+    B2c  nf_ton/b_family -> nf_cic2018           0.654    0.472           3/10  L7_PROTO, IN_BYTES, IN_PKTS, PROTOCOL, LONGEST_FLOW_PKT | DST_TO_SRC_IAT_AVG, L7_PROTO, DST_TO_SRC_IAT_STDDEV, IN_BYTES, IN_PKTS
+    T1   nf_cic2018/b_family -> nf_ton           0.874    0.706           6/10  MAX_TTL, L7_PROTO, IN_BYTES, NUM_PKTS_128_TO_256_BYTES, MIN_TTL | MAX_TTL, MIN_TTL, NUM_PKTS_128_TO_256_BYTES, NUM_PKTS_1024_TO_1514_BYTES, L7_PROTO
+    B1c  nf_cic2018/b_family -> nf_ton           0.830    0.668           6/10  TCP_WIN_MAX_IN, L7_PROTO, SHORTEST_FLOW_PKT, IN_PKTS, NUM_PKTS_128_TO_256_BYTES | TCP_WIN_MAX_IN, L7_PROTO, SRC_TO_DST_IAT_STDDEV, SHORTEST_FLOW_PKT, IN_PKTS
+    B2c  nf_cic2018/b_family -> nf_ton           0.720    0.548           6/10  L7_PROTO, DST_TO_SRC_IAT_MAX, TCP_FLAGS, SHORTEST_FLOW_PKT, OUT_PKTS | L7_PROTO, IN_BYTES, PROTOCOL, DST_TO_SRC_IAT_MAX, SRC_TO_DST_SECOND_BYTES
+    T1 attention rollout vs expected gradients (Spearman over features, per config and test set): median 0.819, range 0.475 to 0.921 (n = 17)
+
+P3 NEAR-DUPLICATES (test rows vs train sample, source-standardized L2; eps = 1st percentile of within-train NN distance; 20.3 min on cuda)
+    cic2017__a_family        eps 5.932e-05  near-dup 3,012/329,058 (0.92%)  exact 0
+        per class: Benign 2363/278951 (0.8%), DoS 466/29009 (1.6%), DDoS 182/19198 (0.9%), BruteForce 0/1371 (0.0%), Web 0/320 (0.0%), Botnet 1/209 (0.5%)
+        T1   macro-F1 all 0.9404±0.0031 -> without near-dup 0.9405±0.0032 | bal-acc 0.9667±0.0060 -> 0.9672±0.0057
+        B1c  macro-F1 all 0.9401±0.0003 -> without near-dup 0.9403±0.0003 | bal-acc 0.9583±0.0005 -> 0.9590±0.0005
+        B2c  macro-F1 all 0.9385±0.0011 -> without near-dup 0.9387±0.0011 | bal-acc 0.9586±0.0007 -> 0.9593±0.0007
+    cic2018__a_family        eps 9.869e-06  near-dup 9,460/893,161 (1.06%)  exact 0
+        per class: Benign 6259/711547 (0.9%), DoS 491/29436 (1.7%), DDoS 2699/116339 (2.3%), BruteForce 0/14107 (0.0%), Web 11/124 (8.9%), Botnet 0/21608 (0.0%)
+        T1   macro-F1 all 0.9529±0.0023 -> without near-dup 0.9588±0.0025 | bal-acc 0.9500±0.0018 -> 0.9614±0.0020
+        B1c  macro-F1 all 0.9223±0.0189 -> without near-dup 0.9260±0.0204 | bal-acc 0.9399±0.0103 -> 0.9503±0.0113
+        B2c  macro-F1 all 0.9326±0.0135 -> without near-dup 0.9371±0.0147 | bal-acc 0.9421±0.0060 -> 0.9527±0.0065
+    nf_unsw__b_binary        eps 0.0004863  near-dup 1,430/159,077 (0.90%)  exact 0
+        per class: 0 1326/144902 (0.9%), 1 104/14175 (0.7%)
+        T1   macro-F1 all 0.9994±0.0001 -> without near-dup 0.9994±0.0001 | bal-acc 0.9998±0.0000 -> 0.9998±0.0000 | PR-AUC 0.9997±0.0002 -> 0.9997±0.0002
+        B1c  macro-F1 all 0.9993±0.0001 -> without near-dup 0.9993±0.0001 | bal-acc 0.9996±0.0001 -> 0.9996±0.0001 | PR-AUC 0.9999±0.0001 -> 0.9999±0.0001
+        B2c  macro-F1 all 0.9994±0.0001 -> without near-dup 0.9994±0.0001 | bal-acc 0.9998±0.0000 -> 0.9998±0.0000 | PR-AUC 0.9998±0.0001 -> 0.9998±0.0001
+    nf_ton__b_binary         eps 0.0001439  near-dup 2,247/606,861 (0.37%)  exact 0
+        per class: 0 2153/140826 (1.5%), 1 94/466035 (0.0%)
+        T1   macro-F1 all 0.8467±0.0117 -> without near-dup 0.8453±0.0118 | bal-acc 0.8925±0.0061 -> 0.8920±0.0061 | PR-AUC 0.9883±0.0003 -> 0.9883±0.0003
+        B1c  macro-F1 all 0.8362±0.0103 -> without near-dup 0.8348±0.0103 | bal-acc 0.8881±0.0051 -> 0.8876±0.0051 | PR-AUC 0.9887±0.0001 -> 0.9888±0.0001
+        B2c  macro-F1 all 0.8280±0.0044 -> without near-dup 0.8266±0.0044 | bal-acc 0.8839±0.0023 -> 0.8834±0.0023 | PR-AUC 0.9887±0.0002 -> 0.9887±0.0002
+    nf_cic2018__b_binary     eps 0.000104  near-dup 9,941/1,000,000 (0.99%)  exact 0
+        per class: 0 9179/910667 (1.0%), 1 762/89333 (0.9%)
+        T1   macro-F1 all 0.9865±0.0004 -> without near-dup 0.9865±0.0004 | bal-acc 0.9837±0.0001 -> 0.9837±0.0001 | PR-AUC 0.9842±0.0002 -> 0.9842±0.0002
+        B1c  macro-F1 all 0.9878±0.0002 -> without near-dup 0.9878±0.0002 | bal-acc 0.9836±0.0001 -> 0.9836±0.0001 | PR-AUC 0.9839±0.0003 -> 0.9840±0.0003
+        B2c  macro-F1 all 0.9873±0.0002 -> without near-dup 0.9873±0.0002 | bal-acc 0.9838±0.0000 -> 0.9838±0.0000 | PR-AUC 0.9842±0.0001 -> 0.9842±0.0001
+    nf_ton__b_family         eps 0.0001364  near-dup 2,189/597,383 (0.37%)  exact 0
+        per class: Benign 2118/140826 (1.5%), DoS 18/5103 (0.4%), DDoS 0/67261 (0.0%), BruteForce 32/103433 (0.0%), Web 21/280760 (0.0%)
+        T1   macro-F1 all 0.8908±0.0111 -> without near-dup 0.8903±0.0111 | bal-acc 0.9138±0.0037 -> 0.9136±0.0037
+        B1c  macro-F1 all 0.8801±0.0058 -> without near-dup 0.8795±0.0058 | bal-acc 0.9126±0.0023 -> 0.9124±0.0023
+        B2c  macro-F1 all 0.8753±0.0049 -> without near-dup 0.8747±0.0049 | bal-acc 0.9131±0.0014 -> 0.9130±0.0014
+    nf_cic2018__b_family     eps 0.0001159  near-dup 10,418/995,608 (1.05%)  exact 0
+        per class: Benign 9750/910667 (1.1%), DoS 106/16002 (0.7%), DDoS 562/58165 (1.0%), BruteForce 0/10673 (0.0%), Web 0/101 (0.0%)
+        T1   macro-F1 all 0.8457±0.0020 -> without near-dup 0.8460±0.0020 | bal-acc 0.9583±0.0120 -> 0.9583±0.0120
+        B1c  macro-F1 all 0.8524±0.0021 -> without near-dup 0.8530±0.0022 | bal-acc 0.9223±0.0141 -> 0.9223±0.0141
+        B2c  macro-F1 all 0.8507±0.0045 -> without near-dup 0.8511±0.0045 | bal-acc 0.9337±0.0076 -> 0.9337±0.0076

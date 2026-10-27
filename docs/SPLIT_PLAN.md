@@ -314,7 +314,21 @@ Plan: run on **GPU T4 ×2** (`kaggle kernels push --accelerator NvidiaTeslaT4`),
 - With two runs at a time (measured: no slowdown), ≈ 34.5 h of single-GPU work needs **≈ 19 quota hours** including about 10% for uneven queues. That fits in **one** weekly quota (29.5 h left after the probe and the pilot). The worst case (DA needs all 30 epochs) is ≈ 30 quota hours, so the plan keeps **two weeks**:
   - **Week 1** (until the 2026-10-31 reset): H1, H2, T1, T2, B1, B2, about 8 quota hours.
   - **Week 1 actual:** 4.67 quota hours.
-  - **Week 2:** B1c, B2c, T3, T4 and the post-hoc analysis. T3/T4 should cost less than the earlier estimate (11.2 + 8.8 single-GPU hours), because the selected size has about 5× fewer FLOPs than the pilot model.
+  - **Week 2:** B1c, B2c, T3, T4 (kernel `nids-xdomain-grid-w2`), then the post-hoc analysis.
+  - **Week-2 estimate (2026-10-27), calibrated on the measured week-1 runs.** Inputs: T1 seconds per epoch, epochs and per-run overhead for each source; B1/B2 times scaled by the measured CE/LA ratio of T1/T2; the pilot's DA cost per epoch (MMD ×2.6, CORAL ×2.0, measured at d64/l3).
+    - **Smaller model, smaller speed-up:** the selected d32/l2 model trains only about 2× faster per epoch than the pilot size, not 5×, because a small model leaves the GPU underused.
+    - **More epochs:** CE runs used about 25 epochs, not the 15 assumed.
+
+| Week-2 block | Runs | Single-GPU hours |
+|---|---:|---:|
+| B1c MLP CE | 35 | 0.7 |
+| B2c CNN-LSTM CE | 35 | 1.9 |
+| T3 + T4, central (DA ×2.6 / ×2.0, T1 epochs) | 100 | 14.2 |
+| T3 + T4, pessimistic (DA ×3.5 / ×2.5; the MMD kernel cost does not shrink with the model) | 100 | 18.1 |
+| T3 + T4, worst case (pessimistic and all 30 epochs) | 100 | 22.2 |
+| **Total** | **170** | **16.8 central · 20.7 pessimistic · 24.9 worst** |
+
+With two runs at a time plus 10% for uneven queues, that is **≈ 9.3 / 11.4 / 13.7 session hours**. Quota left this week: 24.83 h, resetting 2026-10-31. The central case fits in one session under the 11 h budget. The other two need a second, resumed session. All three cases fit in this week's quota.
 - **5 seeds everywhere; seeds are not cut.**
 
 Sessions stop after 12 hours. Each kernel works through a queue of runs, skips completed runs, and saves every finished run to its output, so the next version resumes from the previous output (as in the CNN-LSTM project).
@@ -422,7 +436,7 @@ Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Add
 - [x] Pilot run `nids-xdomain-pilot` v1 (2026-10-26): speeds, convergence and efficiency measured; §7 estimate replaced by measurements; preliminary NN efficiency values in §9.
 - [x] Week-1 grid `nids-xdomain-grid-w1` v1 (2026-10-27): 224 runs, 0 failures; H1 selected d32/l2 (one size, mean val 0.9515 vs best 0.9541); results in `outputs/grid_w1/`.
 - [x] Week-1 review decisions (2026-10-27): CE baselines B1c/B2c added; loss rule pre-registered; T3/T4 base loss = CE; reference levels for PR-AUC and family macro-F1; efficiency wording (§5, §7, §8, §9, §4).
-- [ ] Week-2 kernel: B1c, B2c, T3 (CE + MMD), T4 (CE + CORAL).
+- [ ] Week-2 kernel `nids-xdomain-grid-w2`: B1c, B2c, T3 (CE + MMD), T4 (CE + CORAL); written and smoke-tested (2026-10-27), not yet run.
 - Week-1 cross-domain results against the reference levels (§4 rule 6; observation, not a selection input):
   - **Scenario B family tasks:** all 8 cross-domain cells (4 models × 2 directions) are **at or below chance** (macro-F1 0.13–0.19 vs 0.20).
   - **Scenario A:** the cross-domain cells are 0.15–0.30 vs a chance level of 0.167. Only the transformer is clearly above it.

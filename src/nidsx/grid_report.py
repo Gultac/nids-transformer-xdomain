@@ -1,4 +1,4 @@
-"""grid_report.txt / grid_summary.json for the week-1 grid."""
+"""grid_report.txt / grid_summary.json for the week-1 and week-2 grids."""
 from __future__ import annotations
 
 import json
@@ -33,8 +33,14 @@ def reference_levels(test: dict) -> dict:
     return out
 
 
+def _key(spec: dict) -> str:
+    """Config key of a run: source__task, plus __to_<target> for DA runs."""
+    return f"{spec['source']}__{spec['task']}" + (f"__to_{spec['target']}" if spec.get("target") else "")
+
+
 def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[dict] | None = None,
-                 dest: Path | None = None):
+                 dest: Path | None = None, title: str = "Week-1 grid report (H1, H2, T1, T2, B1, B2)",
+                 loss_rule: dict | None = None):
     """Writes grid_summary.json and grid_report.txt to `dest` (default `out`). `runs` defaults to out/runs/*;
     passing them (e.g. from a downloaded grid_summary.json) re-renders a report without the run folders."""
     runs = _load(out) if runs is None else runs
@@ -43,12 +49,12 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[
     eff = json.loads((out / "efficiency.json").read_text()) if (out / "efficiency.json").exists() else []
     gpu_s = sum(r["wall_seconds"] for r in runs)
     summary = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "session_seconds": runtime,
-               "status": status, "selection": sel, "efficiency": eff, "gpu_run_seconds": gpu_s,
+               "status": status, "selection": sel, "loss_rule": loss_rule, "efficiency": eff, "gpu_run_seconds": gpu_s,
                "runs": [{k: v for k, v in r.items() if k != "fit"} | {"fit": {k: v for k, v in r["fit"].items()}}
                         for r in runs]}
     (dest / "grid_summary.json").write_text(json.dumps(summary, indent=1, default=float))
 
-    L = ["=" * 120, "Week-1 grid report (H1, H2, T1, T2, B1, B2)",
+    L = ["=" * 120, title,
          f"generated {summary['generated_utc']} | session {runtime / 3600:.2f} h | sum of run wall time {gpu_s / 3600:.2f} GPU-h",
          f"status: tuning {status['tuning']}, final {status['final']}, efficiency {status['efficiency']}; "
          f"runs not done in this session: {len(status['left'])}", "=" * 120]
@@ -57,7 +63,7 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[
         add("not done: " + ", ".join(status["left"][:20]) + (" ..." if len(status["left"]) > 20 else ""))
 
     tune = [r for r in runs if r["spec"]["phase"] == "tune"]
-    for block in cfg["grid"]["tuning"]:
+    for block in (cfg["grid"]["tuning"] if tune else []):
         add(f"\n{'1' if block == 'H1' else '2'}. {block} TUNING (source val only; * = selected)")
         add(f"    {'config':<24}{'setting':<26}{'params':>9}{'FLOPs/flow':>13}{'val macro-F1':>13}{'val bal-acc':>12}"
             f"{'best ep':>8}{'epochs':>7}{'s/epoch':>8}")
@@ -86,15 +92,27 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[
         add(f"    -> {ss['selected']} (best mean {ss['best_mean_val']:.4f})")
 
     final = [r for r in runs if r["spec"]["phase"] == "final"]
-    add("\n3. FINAL RUNS (mean±std over seeds; selection/early stopping on source val; test sets never used for choices)")
-    add(f"    {'block':<6}{'model':<12}{'config':<24}{'seeds':>6}{'val macro-F1':>18}{'val bal-acc':>18}{'epochs':>7}{'min/run':>8}")
+    add("\n3. FINAL RUNS (mean±std over seeds; selection/early stopping on source val; test sets never used for choices;")
+    add("   DA runs: config = source__task__to_target, alignment on the unlabeled target pool; mem = peak GPU memory in training)")
+    add(f"    {'block':<6}{'model':<12}{'config':<38}{'seeds':>6}{'val macro-F1':>18}{'val bal-acc':>18}{'epochs':>7}"
+        f"{'min/run':>8}{'mem MB':>8}")
     groups = {}
     for r in final:
-        groups.setdefault((r["spec"]["block"], r["spec"]["model"], f"{r['spec']['source']}__{r['spec']['task']}"), []).append(r)
+        groups.setdefault((r["spec"]["block"], r["spec"]["model"], _key(r["spec"])), []).append(r)
     for (b, m, key), rs in sorted(groups.items()):
-        add(f"    {b:<6}{m:<12}{key:<24}{len(rs):>6}{_ms([r['fit']['best_val'] for r in rs]):>18}"
+        add(f"    {b:<6}{m:<12}{key:<38}{len(rs):>6}{_ms([r['fit']['best_val'] for r in rs]):>18}"
             f"{_ms([r['fit'].get('best_val_balanced_acc', float('nan')) for r in rs]):>18}"
-            f"{np.mean([r['fit']['epochs_run'] for r in rs]):>7.1f}{np.mean([r['wall_seconds'] for r in rs]) / 60:>8.1f}")
+            f"{np.mean([r['fit']['epochs_run'] for r in rs]):>7.1f}{np.mean([r['wall_seconds'] for r in rs]) / 60:>8.1f}"
+            f"{np.mean([r['fit'].get('peak_train_mem_mb', float('nan')) for r in rs]):>8.0f}")
+    if loss_rule:
+        add("\n   LOSS RULE (pre-registered: per model, the loss with the higher mean source-val macro-F1 over all DG")
+        add("   configs x seeds is reported in the main tables; both are reported in the appendix)")
+        for model, lr in loss_rule.items():
+            if not lr["complete"]:
+                add(f"    {model:<12} incomplete: runs {lr['n_runs']} (expected {lr['expected']} each)")
+                continue
+            vals = ", ".join(f"{b} {v:.4f}" for b, v in lr["mean_val_macro_f1"].items())
+            add(f"    {model:<12} {vals} -> reported loss {lr['reported_loss'].upper()} ({lr['reported_block']})")
     add("\n4. TEST RESULTS (macro-F1 / balanced accuracy, mean±std over seeds; ID = in-domain test, others cross-domain;")
     add("   binary: PR-AUC [attack prevalence = random-classifier PR-AUC]; family tasks: [chance = macro-F1 of a stratified")
     add("   random predictor using the test set's class distribution = 1/K])")
@@ -111,7 +129,7 @@ def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[
             elif cfg["targets"][key.split("__")[1]]["column"] == "family":
                 extra = f" [chance {ref['chance_macro_f1']:.4f}]"
             parts.append(f"{ds}{' (ID)' if tests[ds]['in_domain'] else ''}: {mf} / {ba}{extra}")
-        add(f"    {b} {m:<11} {key:<24} " + " | ".join(parts))
+        add(f"    {b:<3} {m:<11} {key:<38} " + " | ".join(parts))
 
     if eff:
         add("\n5. EFFICIENCY (every size tried; latency = ms per 1,000 flows, median)")

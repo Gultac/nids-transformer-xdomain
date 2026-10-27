@@ -101,4 +101,25 @@ grid-smoke: grid-build
 	NIDSX_INPUT=$(CURDIR)/.smoke/pilot/input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/grid $(PY) kaggle/grid_w1/build/grid.py 2>&1 | grep -E "runs to do|already complete"
 
 grid: grid-build
-	FILE_PATTERN='$(GRID_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w1/build outputs/grid_w1
+	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w1/build outputs/grid_w1
+
+# ---- week-2 grid (GPU T4 x2): B1c, B2c, T3, T4 (configs/train.yaml `grid.week2`); week-1 output attached
+.PHONY: grid-w2-build grid-w2-smoke grid-w2
+GRID_W2_FILES ?= (grid_report\.txt|grid_summary\.json|selection_w1\.json|loss_rule\.json)$$
+W2_SMOKE_ENV = NIDSX_INPUT=$(CURDIR)/.smoke/w2_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/grid_w2
+
+grid-w2-build:
+	$(PY) scripts/build_kernel.py kaggle/grid_w2 configs/train.yaml src/nidsx
+
+# CPU run on the pilot smoke inputs plus the week-1 smoke output (as the attached week-1 kernel), then a resume
+# check. Needs grid-smoke first. Week-1 runs must not be copied into the week-2 output.
+grid-w2-smoke: grid-w2-build
+	rm -rf .smoke/w2_input .smoke/grid_w2 && mkdir -p .smoke/w2_input/nids-xdomain-grid-w1
+	cp -R .smoke/pilot/input/. .smoke/w2_input/
+	cp -R .smoke/grid .smoke/w2_input/nids-xdomain-grid-w1/grid
+	$(W2_SMOKE_ENV) $(PY) kaggle/grid_w2/build/grid.py
+	$(W2_SMOKE_ENV) $(PY) kaggle/grid_w2/build/grid.py 2>&1 | grep -E "runs to do|already complete"
+	@echo "week-2 run folders: $$(ls .smoke/grid_w2/runs | wc -l) (blocks: $$(ls .smoke/grid_w2/runs | cut -d_ -f1 | sort | uniq -c | tr -s ' ' | tr '\n' ' '))"
+
+grid-w2: grid-w2-build
+	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_W2_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w2/build outputs/grid_w2

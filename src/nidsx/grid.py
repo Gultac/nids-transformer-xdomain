@@ -1,6 +1,11 @@
-"""Week-1 grid (docs/SPLIT_PLAN.md section 7): H1/H2 tuning, selection, then T1, T2, B1, B2 with 5 seeds.
+"""Experiment grid (docs/SPLIT_PLAN.md section 7).
 
-    python -m nidsx.grid all --out DIR            # orchestrate everything (one worker per GPU), resumable
+Week 1: H1/H2 tuning, selection, then T1, T2, B1, B2 with 5 seeds.
+Week 2: B1c, B2c (CE baselines, DG) and T3, T4 (transformer, CE + MMD / CORAL, DA per direction), using the
+week-1 selection (attached kernel output, SHA-256 checked); then the pre-registered loss rule.
+
+    python -m nidsx.grid all --out DIR            # week 1: orchestrate everything (one worker per GPU), resumable
+    python -m nidsx.grid week2 --out DIR          # week 2, same mechanics
     python -m nidsx.grid run --spec FILE --out DIR   # one run (spawned by `all`)
 
 Each run writes DIR/runs/<run id>/result.json last (atomically), so a run directory with result.json is
@@ -84,6 +89,37 @@ def tuning_specs(cfg: dict) -> list[dict]:
     return specs
 
 
+def _chosen(cfg: dict, f: dict, selection: dict, key: str) -> dict:
+    if f.get("settings_from"):
+        return selection[f["settings_from"]][key]
+    return {"setting": "default", "overrides": {}, "lr": cfg["training"]["lr"]}
+
+
+def week2_specs(cfg: dict, selection: dict) -> list[dict]:
+    """B1c/B2c: DG like the week-1 final runs (7 configs x seeds). T3/T4: DA, one model per direction, tested on
+    the source test and the target test; settings of the direction's source config."""
+    g, w = cfg["grid"], cfg["grid"]["week2"]
+    specs = []
+    for f in w["dg"]:
+        for c in g["configs"]:
+            sel = _chosen(cfg, f, selection, ckey(c))
+            for seed in g["seeds"]:
+                specs.append({"id": f"{f['block']}__{f['model']}__{ckey(c)}__s{seed}", "phase": "final",
+                              "block": f["block"], "model": f["model"], "loss": f["loss"], "setting": sel["setting"],
+                              "overrides": sel["overrides"], "lr": sel["lr"], "source": c["source"],
+                              "task": c["task"], "tests": c["tests"], "seed": seed, "max_epochs": None})
+    for f in w["da"]:
+        for d in w["directions"]:
+            sel = _chosen(cfg, f, selection, ckey(d))
+            for seed in g["seeds"]:
+                specs.append({"id": f"{f['block']}__{f['model']}__{ckey(d)}__to_{d['target']}__s{seed}",
+                              "phase": "final", "block": f["block"], "model": f["model"], "loss": f["loss"],
+                              "align": f["align"], "target": d["target"], "setting": sel["setting"],
+                              "overrides": sel["overrides"], "lr": sel["lr"], "source": d["source"],
+                              "task": d["task"], "tests": [d["source"], d["target"]], "seed": seed, "max_epochs": None})
+    return specs
+
+
 def final_specs(cfg: dict, selection: dict) -> list[dict]:
     g = cfg["grid"]
     specs = []
@@ -119,16 +155,19 @@ def run_one(spec: dict, out: Path):
             tests[ds] = data.load_parts(cfg, ds, spec["task"], ("test",))[0]["test"]
     pre = data.Preprocessor(cfg).fit(src["train"].x)
     to = lambda a: torch.as_tensor(pre.transform(a), device=dev)  # noqa: E731
+    xt = None
+    if spec.get("align"):                  # unlabeled target pool, preprocessed with the source statistics
+        xt = to(data.load_parts(cfg, spec["target"], spec["task"], ("da_pool",))[0]["da_pool"].x)
     xs, xv = to(src["train"].x), to(src["val"].x)
     ys, yv = (torch.as_tensor(p.y, device=dev) for p in (src["train"], src["val"]))
     k = len(cfg["targets"][spec["task"]]["classes"])
     prior = data.class_prior(src["train"].y, k)
     model = models.build(spec["model"], len(feats), k, cfg, spec["overrides"]).to(dev)
     fl = efficiency.flops_per_flow(model, len(feats))
-    res = train.fit(model, xs, ys, xv, yv, k, prior, cfg, loss=spec["loss"], max_epochs=spec["max_epochs"],
-                    seed=spec["seed"], lr=spec["lr"], log=log)
+    res = train.fit(model, xs, ys, xv, yv, k, prior, cfg, loss=spec["loss"], align=spec.get("align"), xt_pool=xt,
+                    max_epochs=spec["max_epochs"], seed=spec["seed"], lr=spec["lr"], log=log)
     rec = {"spec": spec, "n_features": len(feats), "n_classes": k, "n_train": int(xs.shape[0]),
-           "n_val": int(xv.shape[0]), "params": efficiency.n_params(model), "flops": fl["flops"],
+           "n_val": int(xv.shape[0]), "n_da_pool": int(xt.shape[0]) if xt is not None else 0, "params": efficiency.n_params(model), "flops": fl["flops"],
            "fit": res.__dict__, "prior": prior.tolist(), "device": str(dev)}
     if spec["phase"] == "final":
         amp, eb = cfg["training"]["amp"], cfg["training"]["eval_batch_size"]
@@ -157,12 +196,13 @@ def done(out: Path, rid: str) -> bool:
     return (out / "runs" / rid / "result.json").exists()
 
 
-def import_previous(out: Path):
-    """Copy completed runs from a previous version's output attached under /kaggle/input."""
+def import_previous(out: Path, ids: set[str]):
+    """Copy completed runs of this grid (`ids`) from a previous version's output attached under /kaggle/input.
+    Other attached outputs (e.g. week 1 attached to week 2) are not copied."""
     n = 0
     for res in INPUT.rglob("runs/*/result.json"):
         rid = res.parent.name
-        if not done(out, rid):
+        if rid in ids and not done(out, rid):
             shutil.copytree(res.parent, out / "runs" / rid, dirs_exist_ok=True)
             n += 1
     if n:
@@ -176,6 +216,7 @@ def est_seconds(spec: dict, cfg: dict) -> float:
     if spec["model"] == "transformer":
         ov = spec["overrides"]
         rate *= (64 / ov.get("d_model", 64)) ** 0.5 * (3 / ov.get("n_layers", 3))
+    rate /= {None: 1.0, "mmd": 2.6, "coral": 2.0}[spec.get("align")]   # pilot: DA time per epoch vs DG
     epochs = spec["max_epochs"] or 15
     return 60 + epochs * (rows[spec["source"]] / rate + 1.5)
 
@@ -302,7 +343,9 @@ def run_all(out: Path):
     out.mkdir(parents=True, exist_ok=True)
     budget = cfg["grid"]["session_budget_hours"] * 3600
     log(f"grid: {torch.cuda.device_count()} GPU(s); budget {budget / 3600:.1f} h")
-    import_previous(out)
+    import_previous(out, {s["id"] for s in tuning_specs(cfg)} | {
+        f"{f['block']}__{f['model']}__{ckey(c)}__s{seed}" for f in cfg["grid"]["final"]
+        for c in cfg["grid"]["configs"] for seed in cfg["grid"]["seeds"]})
     status = {"tuning": "incomplete", "final": "not started", "efficiency": "not started", "left": []}
     left = execute(tuning_specs(cfg), out, cfg, budget)
     if not left:
@@ -325,9 +368,72 @@ def run_all(out: Path):
             f"output attached to resume")
 
 
+def load_week1_selection(cfg: dict) -> tuple[dict, Path]:
+    hits = sorted(INPUT.rglob("selection.json"))
+    if len(hits) != 1:
+        raise FileNotFoundError(f"expected one week-1 selection.json under {INPUT}, found {[str(h) for h in hits]}")
+    got = data.sha256_file(hits[0])
+    if os.environ.get("NIDSX_SKIP_SHA") != "1" and got != cfg["grid"]["week2"]["selection_sha256"]:
+        raise ValueError(f"{hits[0]}: sha256 {got} != expected {cfg['grid']['week2']['selection_sha256']}")
+    return json.loads(hits[0].read_text()), hits[0]
+
+
+def loss_rule(cfg: dict, out: Path) -> dict:
+    """Pre-registered (docs/SPLIT_PLAN.md section 8): per model, the loss with the higher mean source-val
+    macro-F1 over the 7 DG configs x seeds. Week-1 blocks come from the attached week-1 output."""
+    g = cfg["grid"]
+    vals: dict[str, list[float]] = {}
+    paths = list(INPUT.rglob("runs/*/result.json")) + list((out / "runs").glob("*/result.json"))
+    want = {b for pair in g["week2"]["loss_rule"].values() for b in pair}
+    seen = set()
+    for pth in paths:
+        rid = pth.parent.name
+        block = rid.split("__")[0]
+        if block not in want or rid in seen or "__to_" in rid:
+            continue
+        r = json.loads(pth.read_text())
+        if r["spec"]["phase"] != "final":
+            continue
+        seen.add(rid)
+        vals.setdefault(block, []).append(r["fit"]["best_val"])
+    n_exp = len(g["configs"]) * len(g["seeds"])
+    res = {}
+    for model, (ce, la) in g["week2"]["loss_rule"].items():
+        n = {b: len(vals.get(b, [])) for b in (ce, la)}
+        if any(v != n_exp for v in n.values()):
+            res[model] = {"complete": False, "n_runs": n, "expected": n_exp}
+            continue
+        m = {b: float(np.mean(vals[b])) for b in (ce, la)}
+        res[model] = {"complete": True, "mean_val_macro_f1": m, "n_runs": n,
+                      "reported_loss": "ce" if m[ce] >= m[la] else "la", "reported_block": ce if m[ce] >= m[la] else la}
+    return res
+
+
+def run_week2(out: Path):
+    cfg = load_cfg()
+    out.mkdir(parents=True, exist_ok=True)
+    budget = cfg["grid"]["session_budget_hours"] * 3600
+    log(f"grid week 2: {torch.cuda.device_count()} GPU(s); budget {budget / 3600:.1f} h")
+    selection, path = load_week1_selection(cfg)
+    log(f"week-1 selection: {path} (sha256 checked)")
+    (out / "selection_w1.json").write_text(json.dumps(selection, indent=1))
+    specs = week2_specs(cfg, selection)
+    import_previous(out, {s["id"] for s in specs})
+    left = execute(specs, out, cfg, budget)
+    rule = loss_rule(cfg, out)
+    (out / "loss_rule.json").write_text(json.dumps(rule, indent=1))
+    status = {"tuning": "n/a (week 1)", "final": "complete" if not left else "incomplete",
+              "efficiency": "n/a (inference cost of T3/T4 = T1; training memory per run in section 3)", "left": left}
+    from .grid_report import write_report
+    write_report(cfg, out, status, time.time() - T0, title="Week-2 grid report (B1c, B2c, T3, T4)", loss_rule=rule)
+    if left:
+        log(f"{len(left)} runs not done in this session (deferred or failed); push a new version with this "
+            f"output attached to resume")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "run", "efficiency"])
+    ap.add_argument("cmd", choices=["all", "week2", "run", "efficiency"])
     ap.add_argument("--spec")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -336,6 +442,8 @@ def main():
         run_one(json.loads(Path(a.spec).read_text()), out)
     elif a.cmd == "efficiency":
         run_efficiency(load_cfg(), out)
+    elif a.cmd == "week2":
+        run_week2(out)
     else:
         run_all(out)
 

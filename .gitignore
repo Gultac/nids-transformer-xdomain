@@ -21,3 +21,7 @@ kaggle/*/build/
 !outputs/grid_w1/grid_summary.json
 !outputs/grid_w1/selection.json
 !outputs/grid_w1/efficiency.json
+!outputs/grid_w2/grid_report.txt
+!outputs/grid_w2/grid_summary.json
+!outputs/grid_w2/selection_w1.json
+!outputs/grid_w2/loss_rule.json

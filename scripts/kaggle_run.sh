@@ -3,6 +3,8 @@
 #   usage: scripts/kaggle_run.sh <kernel dir> <output dir>      e.g. scripts/kaggle_run.sh kaggle/eda outputs/eda
 #   env:   POLL=<seconds between status checks> (default 60), SKIP_PUSH=1 to only wait and download,
 #          FILE_PATTERN=<regex> to download only matching output files
+#          OUT_SUBDIR=<name>: the kernel's output folder under /kaggle/working whose contents go straight into
+#          <output dir> (default: the basename of <output dir>)
 set -uo pipefail
 KDIR=${1:?kernel dir}
 OUT=${2:?output dir}
@@ -26,11 +28,12 @@ while true; do
   sleep "$POLL"
 done
 
-# Kaggle mirrors /kaggle/working, so files written to /kaggle/working/<name>/ arrive under <name>/.
+# Kaggle mirrors /kaggle/working, so files written to /kaggle/working/<name>/ arrive under <name>/; that folder
+# is flattened into <output dir>.
 TMPDL="$OUT.download"
 rm -rf "$TMPDL" && mkdir -p "$TMPDL" "$OUT"
 "$KAGGLE" kernels output "$ID" -p "$TMPDL" ${FILE_PATTERN:+--file-pattern "$FILE_PATTERN"} || exit 1
-sub="$TMPDL/$(basename "$OUT")"
+sub="$TMPDL/${OUT_SUBDIR:-$(basename "$OUT")}"
 if [ -d "$sub" ]; then cp -R "$sub"/. "$OUT"/; rm -rf "$sub"; fi
 cp -R "$TMPDL"/. "$OUT"/ && rm -rf "$TMPDL"
 echo "run $state; output in $OUT:"; ls -la "$OUT"

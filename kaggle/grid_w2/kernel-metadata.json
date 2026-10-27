@@ -1,0 +1,15 @@
+{
+  "id": "gltaczeynalzade/nids-xdomain-grid-w2",
+  "title": "nids-xdomain-grid-w2",
+  "code_file": "grid.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["gltaczeynalzade/nids-xdomain-clean", "gltaczeynalzade/nids-xdomain-splits", "gltaczeynalzade/nids-xdomain-grid-w1"]
+}

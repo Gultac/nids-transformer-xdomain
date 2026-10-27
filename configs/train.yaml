@@ -1,6 +1,6 @@
 # Training settings shared by the pilot and the experiment grid (docs/SPLIT_PLAN.md sections 1, 5, 7, 9).
 # Kernels embed this file verbatim (scripts/build_kernel.py) and copy it, with its SHA-256, into their output.
-version: 2
+version: 3
 
 # Inputs: kernel outputs of nids-xdomain-clean (cleaning v3) and nids-xdomain-splits (v1). Every file is checked
 # against these SHA-256 values before use.
@@ -116,6 +116,32 @@ grid:
     - {block: T2, model: transformer, loss: la, settings_from: H1}
     - {block: B1, model: mlp, loss: la, settings_from: H2}
     - {block: B2, model: cnn_lstm, loss: la}
+  # Week 2 (docs/SPLIT_PLAN.md sections 5 and 7, decided 2026-10-27): CE baselines and DA with CE as the base loss.
+  # Settings come from the week-1 selection (kernel nids-xdomain-grid-w1 v1, attached as an input and checked
+  # against this SHA-256); DA runs use the selection of their source config (size for all, learning rate per config).
+  week2:
+    selection_sha256: 86f48782e977b5e1097c8fea104f6fa3a34efd0c7652f850444e6843b0dae7f5
+    dg:
+      - {block: B1c, model: mlp, loss: ce, settings_from: H2}
+      - {block: B2c, model: cnn_lstm, loss: ce}
+    da:
+      - {block: T3, model: transformer, loss: ce, align: mmd, settings_from: H1}
+      - {block: T4, model: transformer, loss: ce, align: coral, settings_from: H1}
+    # DA is trained once per direction and tested on the source test (in-domain) and the target test.
+    directions:
+      - {source: cic2017, target: cic2018, task: a_family}
+      - {source: cic2018, target: cic2017, task: a_family}
+      - {source: nf_unsw, target: nf_ton, task: b_binary}
+      - {source: nf_unsw, target: nf_cic2018, task: b_binary}
+      - {source: nf_ton, target: nf_unsw, task: b_binary}
+      - {source: nf_ton, target: nf_cic2018, task: b_binary}
+      - {source: nf_cic2018, target: nf_unsw, task: b_binary}
+      - {source: nf_cic2018, target: nf_ton, task: b_binary}
+      - {source: nf_ton, target: nf_cic2018, task: b_family}
+      - {source: nf_cic2018, target: nf_ton, task: b_family}
+    # Pre-registered loss rule (section 8): per model, the loss with the higher mean source-val macro-F1 over
+    # the 7 DG configs x 5 seeds is reported in the main tables. Pairs: [CE block, LA block].
+    loss_rule: {transformer: [T1, T2], mlp: [B1c, B1], cnn_lstm: [B2c, B2]}
   # Stop starting new runs once this much session time has passed; the next kernel version resumes from the
   # previous version's output (attached as an input), skipping completed runs.
   session_budget_hours: 11.0

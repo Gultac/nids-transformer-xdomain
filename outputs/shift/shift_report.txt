@@ -1,0 +1,19 @@
+========================================================================================================================
+P1 feature shift: two-sample KS D, source train vs target test (docs/SPLIT_PLAN.md section 10.6)
+generated 2026-10-27T18:52:22Z | 100,000 rows per side (stratified-proportional) | 1.7 min
+========================================================================================================================
+variants: all = all rows, same transform both sides (= raw D); benign = benign rows only; target_std = source rows source-standardized vs target rows target-pool-standardized
+
+    direction                            mean D all   benign  tgt-std  D>0.5 (all)  top-5 features by D (all)
+    cic2017/a_family -> cic2018               0.190    0.227    0.407            0  Fwd IAT Min 0.38, Fwd Packet Length Min 0.32, Init Fwd Win Bytes 0.31, Packet Length Min 0.30, Fwd Seg Size Min 0.30
+    cic2018/a_family -> cic2017               0.220    0.226    0.418            0  Fwd IAT Min 0.46, Fwd Packet Length Min 0.40, Packet Length Min 0.39, Fwd IAT Total 0.38, Fwd IAT Max 0.38
+    nf_unsw/b_binary -> nf_ton                0.404    0.493    0.473           15  RETRANSMITTED_IN_BYTES 0.93, RETRANSMITTED_IN_PKTS 0.93, ICMP_TYPE 0.91, ICMP_IPV4_TYPE 0.91, NUM_PKTS_UP_TO_128_BYTES 0.89
+    nf_unsw/b_binary -> nf_cic2018            0.557    0.594    0.437           31  MIN_TTL 0.86, MAX_TTL 0.84, RETRANSMITTED_OUT_BYTES 0.83, RETRANSMITTED_OUT_PKTS 0.82, RETRANSMITTED_IN_BYTES 0.80
+    nf_ton/b_binary -> nf_unsw                0.429    0.492    0.477           13  RETRANSMITTED_IN_BYTES 0.90, RETRANSMITTED_IN_PKTS 0.90, ICMP_TYPE 0.89, ICMP_IPV4_TYPE 0.89, RETRANSMITTED_OUT_BYTES 0.85
+    nf_ton/b_binary -> nf_cic2018             0.342    0.361    0.452           13  MAX_TTL 0.77, MIN_TTL 0.77, DST_TO_SRC_IAT_MAX 0.60, SRC_TO_DST_IAT_MAX 0.59, DURATION_IN 0.58
+    nf_cic2018/b_binary -> nf_unsw            0.529    0.594    0.428           28  MIN_TTL 0.89, MAX_TTL 0.88, RETRANSMITTED_OUT_BYTES 0.82, RETRANSMITTED_OUT_PKTS 0.81, RETRANSMITTED_IN_BYTES 0.79
+    nf_cic2018/b_binary -> nf_ton             0.343    0.361    0.453           13  MAX_TTL 0.74, MIN_TTL 0.74, TCP_WIN_MAX_IN 0.65, TCP_FLAGS 0.59, SRC_TO_DST_IAT_MAX 0.58
+    nf_ton/b_family -> nf_cic2018             0.345    0.361    0.454           13  MAX_TTL 0.78, MIN_TTL 0.78, DST_TO_SRC_IAT_MAX 0.60, TCP_FLAGS 0.59, SRC_TO_DST_IAT_MAX 0.59
+    nf_cic2018/b_family -> nf_ton             0.348    0.362    0.457           14  MAX_TTL 0.74, MIN_TTL 0.74, TCP_WIN_MAX_IN 0.66, TCP_FLAGS 0.59, SRC_TO_DST_IAT_MAX 0.59
+
+max tie share over features (share of duplicate values in the pooled sample), variant all: cic2017->cic2018 1.00, cic2018->cic2017 1.00, nf_unsw->nf_ton 1.00, nf_unsw->nf_cic2018 1.00, nf_ton->nf_unsw 1.00, nf_ton->nf_cic2018 1.00, nf_cic2018->nf_unsw 1.00, nf_cic2018->nf_ton 1.00, nf_ton->nf_cic2018 1.00, nf_cic2018->nf_ton 1.00

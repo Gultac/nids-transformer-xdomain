@@ -517,6 +517,82 @@ One extra, **training-free** method, an AdaBN-style input renormalization. Nothi
 - **Kernel.** `nids-xdomain-adapt`, GPU, inference only. It attaches clean, splits and the week-1 and week-2 grid outputs.
 - **Cost estimate.** About 95M target rows per pass, two passes (source-std reproduction and target-std), about 190M rows in total; two thirds of them go through the transformer and CNN-LSTM. At ≈ 150k rows/s on a T4, plus data loading and pool statistics, this is ≈ 25–35 min, i.e. **≈ 0.5 quota hours** of the 15.4 h left this week. On a CPU kernel it would cost no GPU quota but take ≈ 5 h.
 
+## 10.6 Agreed protocol: tree baselines and post-hoc analyses (recorded 2026-10-27, before any code or run)
+
+Decided by the author on 2026-10-27. This refines §5 (B3/B4) and §10.1–10.3. Nothing here changes an existing result or selection. Target labels are used only for scoring.
+
+### Tree baselines B3 (Random Forest) and B4 (XGBoost): Kaggle CPU kernels
+
+- **Settings: the earlier paper's** (`~/Projects/nids-cnn-lstm/configs/default.yaml`).
+  - **RF:** 200 trees, full depth (`max_depth = None`), `n_jobs = -1`.
+  - **XGBoost:** `hist`, 300 rounds, depth 8, learning rate 0.1, early stopping after 20 rounds on source-val `mlogloss`, objective `multi:softprob` for every task. The one change is `subsample = colsample_bytree = 0.8`, so that the 5 seeds differ (§5).
+  - No tuning.
+- **Data:** the same 7 DG configs, 5 seeds (`random_state` = seed), the same `*_used` train / val / test samples, and the same test sets (in-domain and every cross-domain target).
+  - Inputs go through the same source-fitted signed-log1p + standardization. Trees are invariant to it, and it puts TreeSHAP in the same space as the neural-network attributions.
+- **Two decision rules from the same fit** (§5):
+  - **argmax** of p(y|x);
+  - **post-hoc LA**: argmax of log(p + 1e-12) − τ·log π, with τ = 1 and π = the source train prior.
+  - For binary tasks, each rule has its own source-val threshold (as for the neural networks), and PR-AUC uses the rule's normalized scores.
+  - The reported rule for each tree model follows the pre-registered loss rule (§8): higher mean source-val macro-F1 over 7 configs × 5 seeds. Both rules go in the appendix.
+- **Metrics:** as for the neural networks (macro-F1, balanced accuracy, accuracy, per-class results, confusion matrix; PR-AUC with prevalence; chance level).
+- **Comparability with published RF/XGBoost on CIC-IDS2017 → CSE-CIC-IDS2018** (the author cites Kilic & Sengul, IEEE Access 2026): for the scenario A direction cic2017→cic2018, **accuracy and macro-F1** are reported for every model (T1, T2, T3, T4, B1/B1c, B2/B2c, B3, B4). Any comparison with published numbers must state the protocol differences: cleaning (deduplication, conflict removal, invalid classes), the 6-family label mapping, caps and splits.
+- **Efficiency (§9):** for each (model, input shape), measured on seed 0 of the first config with that shape:
+  - total nodes and leaves;
+  - mean comparisons per flow, i.e. the decision-path length summed over trees, on 10k test rows;
+  - saved model size (joblib for RF, ubj for XGBoost);
+  - CPU latency in ms per 1k flows, batch and single, with 1 thread and with all cores;
+  - fit time per run.
+- **Saved per run:** predictions (`pred_<ds>.npz`) and the XGBoost model (`.ubj`). Full-depth RF models are not saved because of their size (as in the earlier paper).
+- **Sharding:** 70 runs (2 models × 7 configs × 5 seeds) are spread over **4 CPU kernels** (`nids-xdomain-trees-1` … `-4`) by a fixed greedy longest-first assignment on estimated cost. Each kernel is resumable (11 h budget), as in the grid.
+- **TreeSHAP, in the same kernels:**
+  - **XGBoost:** exact TreeSHAP (`pred_contribs`, the margin of the row's true class) on the P2 rows (2,000 per test set).
+  - **RF:** exact path-dependent TreeSHAP (`shap.TreeExplainer`, the probability of the true class) on **10 trees chosen at random** (fixed seed) from each forest, on **500** P2 rows per test set (the first 500 of the P2 order). The SHAP values of a forest are the mean of its trees' SHAP values, and the trees are i.i.d., so this is an unbiased Monte-Carlo estimate of the full forest's attributions. Full-depth trees make exact SHAP over all 200 trees too expensive.
+
+### P1. Feature shift (KS): Kaggle CPU kernel `nids-xdomain-shift`
+
+- **Directions:** all 10 directions (task-specific samples, with `Other` dropped for b_family).
+  - Source sample: source train. Target sample: target test.
+  - **100,000 rows per side**, stratified-proportional, fixed seed.
+- **D per feature**, two-sided `ks_2samp`:
+  - (a) with **the same transform on both sides**, which equals raw-feature D because KS is invariant to monotone maps;
+  - (b) the same on **benign rows only**;
+  - (c) **added post hoc:** source rows with source standardization vs target rows with **target-pool** standardization (§10.5), i.e. the shift left after matching the target mean and std.
+- **Reported:** D as the effect size, features ranked by D, mean D per direction. p-values are Holm-corrected within each direction and variant, for completeness only.
+- Many features are discrete or tied (ports, flags, counts). D is still well defined, and the report notes the ties.
+
+### P2. Feature attribution, in-domain vs cross-domain: GPU kernel `nids-xdomain-posthoc`
+
+- **Models:** T1, B1c and B2c (the reported models), 7 configs × 5 seeds, plus B3/B4 TreeSHAP from the tree kernels.
+- **Rows:** for every (task, test set), **2,000 rows stratified by class with water-filling** (small classes kept whole, the rest shared equally). Fixed seed `default_rng([20261029, crc32(task/dataset)])`. The **same rows** are used for every model and seed, including the trees.
+- **Method: expected gradients** (the estimator of `shap.GradientExplainer`), implemented in torch.
+  - **200 samples per row:** a background row b drawn from **500 source-train rows** (fixed seed), α ~ U(0, 1), gradient of the **true-class logit** at b + α(x − b), times (x − b).
+  - FP32, computed in each model's own standardized input space.
+  - Check: completeness error |Σ attributions − (f(x) − E_b f(b))|, reported.
+- **Importance:** mean |attribution| per feature, normalized to sum to 1 for each (model, seed, test set), then averaged over seeds.
+- **Attention rollout (T1, secondary):** head-averaged attention with the residual (0.5·A + 0.5·I, rows renormalized), multiplied across layers, CLS row over the feature tokens, averaged over the same rows. Compared with the expected-gradients ranking by Spearman.
+- **Reported per (model, direction):** top-10 features in-domain vs cross-domain, Spearman and Kendall between the two importance vectors, and top-10 overlap.
+- **Linking, done locally from the P1/P2 outputs:**
+  - per direction and model, Spearman between feature D (P1a) and the importance change (cross − in-domain);
+  - across the 10 directions, Spearman between mean D and T1's cross-domain macro-F1 drop (in-domain − cross-domain; n = 10, a small sample).
+
+### P3. Near-duplicate leakage: the same GPU kernel
+
+- **Per DG config (7):** the train sample and test sample, with the task's `drop` applied, in the source-standardized space. It is checked to equal the saved T1 seed-0 `preprocessor.npz`.
+- **Distances:**
+  - exact L2 nearest neighbour in FP32: matmul candidates (top-8), then the exact distance recomputed for those candidates;
+  - **ε = 1st percentile** of the nearest-neighbour distance (self excluded) of 100,000 train rows against the full train sample, fixed before any score is computed;
+  - exact duplicates counted by hashing the raw feature rows.
+- **Reported per class:** test rows with a near-duplicate in train (count and rate) and exact matches.
+  - In-domain macro-F1, balanced accuracy and PR-AUC of T1, B1c and B2c (5 seeds, from the saved `pred_<ds>.npz`) on **all test rows vs only the rows without a near-duplicate**. Recall per class is reported on the same split.
+
+### Compute and quota
+
+| Kernel | Hardware | Estimate | GPU quota |
+|---|---|---|---|
+| `nids-xdomain-trees-1…4` | CPU | RF ≈ 15–30 min per fit, XGBoost ≈ 3–8 min, so ≈ 12–20 CPU hours in total, ≈ 3–5 h per kernel. Uncertain: full-depth RF cost depends on the data; resumable if a kernel hits its budget. | 0 |
+| `nids-xdomain-shift` | CPU | ≈ 15 min | 0 |
+| `nids-xdomain-posthoc` | GPU | P2 ≈ 0.5 h, P3 ≈ 0.25 h, plus loading | ≈ 0.75–1.0 h of the 15.1 h left this week |
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

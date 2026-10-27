@@ -1,0 +1,41 @@
+{
+ "transformer": {
+  "complete": true,
+  "mean_val_macro_f1": {
+   "T1": 0.956283649382507,
+   "T2": 0.9002102790806665
+  },
+  "n_runs": {
+   "T1": 35,
+   "T2": 35
+  },
+  "reported_loss": "ce",
+  "reported_block": "T1"
+ },
+ "mlp": {
+  "complete": true,
+  "mean_val_macro_f1": {
+   "B1c": 0.9531475934832485,
+   "B1": 0.8951443787631777
+  },
+  "n_runs": {
+   "B1c": 35,
+   "B1": 35
+  },
+  "reported_loss": "ce",
+  "reported_block": "B1c"
+ },
+ "cnn_lstm": {
+  "complete": true,
+  "mean_val_macro_f1": {
+   "B2c": 0.9541623414368999,
+   "B2": 0.8985755795456268
+  },
+  "n_runs": {
+   "B2c": 35,
+   "B2": 35
+  },
+  "reported_loss": "ce",
+  "reported_block": "B2c"
+ }
+}

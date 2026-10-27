@@ -428,6 +428,36 @@ Run after the main grid, on saved models and predictions. They are **analyses, n
 
 Post-hoc compute: ≈ 0.3 GPU-hours (10.3) and a few CPU-hours (10.1, 10.2). Added to the week-2 budget.
 
+## 10.4 Week-2 observations (recorded 2026-10-27; no result or selection changed)
+
+Source: `outputs/grid_w2/` (kernel `nids-xdomain-grid-w2` v1: 170 runs, 0 left, 9.43 session hours) together with `outputs/grid_w1/`. All values are means over 5 seeds. These are observations, not conclusions; the statistical tests are in §8.1.
+
+- **DA vs T1 on PR-AUC.** T3 (CE + MMD) and T4 (CE + CORAL) beat T1 on cross-domain PR-AUC in **0 of 6** binary directions.
+  - **Below the attack prevalence** (worse than a random ranking; negative transfer): **T3 in 4 of 6** directions (nf_cic2018→unsw 0.065, ton→nf_cic2018 0.063, ton→unsw 0.067, unsw→ton 0.762 vs 0.768). **T4 in 4 of 6** (nf_cic2018→unsw 0.056, ton→nf_cic2018 0.059, ton→unsw 0.062, unsw→nf_cic2018 0.087 vs 0.089). **T1 in 0 of 6.**
+- **DA vs T1 on macro-F1.** Higher only in scenario A and in unsw→nf_cic2018.
+  - T3 is higher in 3 of 10 directions: cic2017→cic2018 +0.068, cic2018→cic2017 +0.030, unsw→nf_cic2018 +0.087.
+  - T4 is higher in 4 of 10: the same three (+0.039, +0.023, +0.070) and nf_cic2018→ton family (+0.004).
+  - In the other directions DA is lower by up to 0.257 (T4, nf_cic2018→unsw).
+- **DA and the in-domain (source) test.** DA changes in-domain macro-F1 by −0.020 to +0.020.
+  - The largest drop is cic2018→cic2017 (T3 −0.018, T4 −0.020); the largest gain is ton→nf_cic2018 family (+0.020 / +0.019).
+  - In-domain PR-AUC changes by at most 0.001.
+- **With CE, in-domain macro-F1 is about level across architectures:**
+
+| Config | T1 Transformer | B1c MLP | B2c CNN-LSTM |
+|---|---|---|---|
+| cic2017 family | 0.940±0.003 | 0.940±0.000 | 0.939±0.001 |
+| cic2018 family | 0.953±0.002 | 0.922±0.019 | 0.933±0.014 |
+| nf_unsw binary | 0.999±0.000 | 0.999±0.000 | 0.999±0.000 |
+| nf_ton binary | 0.847±0.012 | 0.836±0.010 | 0.828±0.004 |
+| nf_cic2018 binary | 0.987±0.000 | 0.988±0.000 | 0.987±0.000 |
+| nf_ton family | 0.891±0.011 | 0.880±0.006 | 0.875±0.005 |
+| nf_cic2018 family | 0.846±0.002 | 0.852±0.002 | 0.851±0.004 |
+
+  - Within 0.01 in 3 of 7 configs (cic2017 family, nf_unsw binary, nf_cic2018 binary).
+  - The transformer is higher on cic2018 (+0.031 / +0.020), nf_ton binary (+0.011 / +0.019) and nf_ton family (+0.011 / +0.016).
+  - It is lower on nf_cic2018 family (−0.006 / −0.005).
+- **Baselines with CE vs LA:** every model's reported loss is CE (`outputs/grid_w2/loss_rule.json`). Source val: T1 0.9563 vs T2 0.9002; B1c 0.9531 vs B1 0.8951; B2c 0.9542 vs B2 0.8986.
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

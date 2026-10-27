@@ -43,3 +43,6 @@ kaggle/*/build/
 !outputs/trees/*/trees_summary.json
 !outputs/trees/trees_report.txt
 !outputs/trees/trees_loss_rule.json
+!outputs/posthoc/v1/
+!outputs/posthoc/v1/neardup_summary.json
+!outputs/posthoc/v1/neardup.log

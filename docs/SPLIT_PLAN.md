@@ -611,6 +611,13 @@ Decided by the author on 2026-10-27. This refines §5 (B3/B4) and §10.1–10.3.
 - **CNN-LSTM gradients.** For the expected gradients, only the LSTM module of the CNN-LSTM is put in train mode, because cuDNN's LSTM backward pass requires it. It is a single layer with no dropout, so the forward output is unchanged (verified: maximum difference 0). BatchNorm and Dropout stay in eval mode.
 - **Completeness check.** Expected-gradient completeness is a Monte-Carlo quantity. On the smoke models, the median relative error per row is 0.03–0.18 at 200 samples and 0.03–0.06 at 2,000.
 - **Nearest-neighbour search.** The chunked search matches brute force to within 2.4·10⁻⁷, including the self-exclusion across chunk boundaries.
+- **`nids-xdomain-posthoc` v1 (2026-10-27): P2 failed and P3 completed.**
+  - **Failure:** P2 ran out of CUDA memory on the first CNN-LSTM model (B2c, cic2017, seed 0). At 256 rows × 200 samples = 51,200 interpolated inputs per forward/backward batch, cuDNN's train-mode LSTM requested 16.3 GiB on a 14.6 GiB T4. T1 and B1c had run fine at that batch size.
+  - **P3:** completed on the other GPU (7 configs, 20.3 min). It is kept from v1 (`outputs/posthoc/v1/neardup_summary.json`) and not re-run, because it is deterministic and its code is unchanged.
+  - **v2 changes (no protocol change):**
+    - expected-gradient batch capped per model (`posthoc.eg_batch`: CNN-LSTM 8,192, about 2.5 GB on CPU; transformer and MLP 51,200);
+    - each model's records saved as soon as it finishes, so a crash keeps completed models;
+    - P2 split over both GPUs (`posthoc.parts: [attrib]`).
 
 ## 11. Open items
 

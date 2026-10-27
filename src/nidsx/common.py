@@ -25,7 +25,8 @@ def load_cfg() -> dict:
         cfg["training"]["max_epochs"] = 2
         cfg["efficiency"].update(repeats=2, single_repeats=1, warmup=1, latency_flows=20)
         if "posthoc" in cfg:
-            cfg["posthoc"].update(samples=8, rows=200, background=50)
+            cfg["posthoc"].update(samples=8, rows=200, background=50,
+                                  eg_batch={"transformer": 512, "mlp": 512, "cnn_lstm": 64})   # many chunks
     return cfg
 
 

@@ -1,0 +1,8 @@
+[   151.4s] P3 cic2017__a_family: eps 5.932e-05, near-duplicates 3,012/329,058 (0.92%), exact 0 (151s)
+[   391.1s] P3 cic2018__a_family: eps 9.869e-06, near-duplicates 9,460/893,161 (1.06%), exact 0 (391s)
+[   459.9s] P3 nf_unsw__b_binary: eps 0.0004863, near-duplicates 1,430/159,077 (0.90%), exact 0 (460s)
+[   628.3s] P3 nf_ton__b_binary: eps 0.0001439, near-duplicates 2,247/606,861 (0.37%), exact 0 (628s)
+[   869.7s] P3 nf_cic2018__b_binary: eps 0.000104, near-duplicates 9,941/1,000,000 (0.99%), exact 0 (869s)
+[  1008.4s] P3 nf_ton__b_family: eps 0.0001364, near-duplicates 2,189/597,383 (0.37%), exact 0 (1008s)
+[  1219.4s] P3 nf_cic2018__b_family: eps 0.0001159, near-duplicates 10,418/995,608 (1.05%), exact 0 (1219s)
+[  1219.4s] P3 done: 20.3 min

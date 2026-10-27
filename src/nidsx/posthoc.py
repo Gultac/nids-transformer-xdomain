@@ -55,7 +55,7 @@ def check_pre(pre: data.Preprocessor, saved: dict, feats: list[str], rid: str):
 
 
 def expected_gradients(model, x: torch.Tensor, y: torch.Tensor, bg: torch.Tensor, samples: int,
-                       gen: torch.Generator, chunk_rows: int = 256) -> tuple[np.ndarray, np.ndarray]:
+                       gen: torch.Generator, chunk_rows: int) -> tuple[np.ndarray, np.ndarray]:
     """Per-row attributions (n, F) of the true-class logit, and the completeness error per row."""
     attrs, errs = [], []
     with torch.no_grad():
@@ -102,14 +102,21 @@ def rollout(model: models.TabTransformer, x: torch.Tensor, chunk: int = 512) -> 
     return v / v.sum()
 
 
-def run_attrib(out: Path):
+def run_attrib(out: Path, part: int = 1, n_parts: int = 1):
+    """P2 for the configs of this part (config i goes to part i % n_parts + 1). Each model's records are saved to
+    attrib_parts/<run id>.json as soon as it finishes; existing files are skipped (resume within a session)."""
     cfg = load_cfg()
     dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
     pc = cfg["posthoc"]
     t0 = time.time()
-    records = []
-    for c in cfg["grid"]["configs"]:
+    pdir = out / "attrib_parts"
+    pdir.mkdir(parents=True, exist_ok=True)
+    for i, c in enumerate(cfg["grid"]["configs"]):
+        if i % n_parts != part - 1:
+            continue
         key = ckey(c)
+        if all((pdir / f"{b}__{m}__{key}__s{sd}.json").exists() for b, m in BLOCKS.items() for sd in cfg["grid"]["seeds"]):
+            continue
         src, feats = data.load_parts(cfg, c["source"], c["task"], ("train", "test"))
         tests = {c["source"]: src["test"]}
         for ds in c["tests"]:
@@ -126,15 +133,21 @@ def run_attrib(out: Path):
         for block, model_name in BLOCKS.items():
             for seed in cfg["grid"]["seeds"]:
                 rid = f"{block}__{model_name}__{key}__s{seed}"
+                if (pdir / f"{rid}.json").exists():
+                    continue
                 model, res, saved = load_model(rid, dev)
                 check_pre(pre, saved, feats, rid)
+                # interpolated inputs per forward/backward batch: the cuDNN LSTM keeps backward state for the whole
+                # batch (v1 ran out of memory at 51,200 on a 14.6 GiB T4), so the CNN-LSTM gets a smaller batch
+                chunk_rows = max(1, pc["eg_batch"][model_name] // pc["samples"])
+                recs = []
                 for m in model.modules():      # cuDNN LSTM backward needs train mode; a 1-layer LSTM has no dropout,
                     if isinstance(m, torch.nn.LSTM):     # so its output is unchanged (BatchNorm/Dropout stay in eval)
                         assert m.num_layers == 1
                         m.train()
                 for ds in tests:
                     gen = torch.Generator(device=dev).manual_seed(int(seed) * 1000 + list(tests).index(ds))
-                    att, err = expected_gradients(model, xs[ds], ys[ds], bg, pc["samples"], gen)
+                    att, err = expected_gradients(model, xs[ds], ys[ds], bg, pc["samples"], gen, chunk_rows)
                     imp = np.abs(att).mean(0)
                     rec = {"block": block, "model": model_name, "source": c["source"], "task": c["task"], "test": ds,
                            "in_domain": ds == c["source"], "seed": seed, "n_rows": int(len(att)),
@@ -142,15 +155,38 @@ def run_attrib(out: Path):
                            "completeness_rel_err_median": float(np.median(err))}
                     if block == "T1":
                         rec["rollout"] = rollout(model, xs[ds]).tolist()
-                    records.append(rec)
+                    recs.append(rec)
+                tmp = pdir / f"{rid}.json.tmp"
+                tmp.write_text(json.dumps(recs))
+                tmp.replace(pdir / f"{rid}.json")
                 log(f"  {rid}: done ({time.time() - t0:.0f}s)")
                 del model
-    summary = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runtime_s": time.time() - t0,
-               "device": str(dev), "features": {ckey(c): None for c in cfg["grid"]["configs"]}, "records": records}
+                if dev.type == "cuda":
+                    torch.cuda.empty_cache()
+    log(f"P2 part {part}/{n_parts} done: {(time.time() - t0) / 60:.1f} min")
+
+
+def merge_attrib(out: Path, runtime_s: float):
+    cfg = load_cfg()
+    pdir = out / "attrib_parts"
+    records, missing = [], []
+    for c in cfg["grid"]["configs"]:
+        for b, m in BLOCKS.items():
+            for sd in cfg["grid"]["seeds"]:
+                f = pdir / f"{b}__{m}__{ckey(c)}__s{sd}.json"
+                if f.exists():
+                    records += json.loads(f.read_text())
+                else:
+                    missing.append(f.stem)
+    if missing:
+        raise RuntimeError(f"P2 incomplete: {len(missing)} models missing, e.g. {missing[:5]}")
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    summary = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runtime_s": runtime_s,
+               "device": dev, "features": {ckey(c): None for c in cfg["grid"]["configs"]}, "records": records}
     for c in cfg["grid"]["configs"]:
         summary["features"][ckey(c)] = data.feature_columns(data.find("clean", c["source"]))
     (out / "attrib_summary.json").write_text(json.dumps(summary, indent=1))
-    log(f"P2 done: {len(records)} records, {summary['runtime_s'] / 60:.1f} min")
+    log(f"P2 merged: {len(records)} records")
 
 
 # --------------------------------------------------------------------------------------------- P3
@@ -285,6 +321,12 @@ def write_report(out: Path):
             roll.append(float(st.spearmanr(eg, ro).statistic))
     L.append(f"    T1 attention rollout vs expected gradients (Spearman over features, per config and test set): "
              f"median {np.median(roll):.3f}, range {min(roll):.3f} to {max(roll):.3f} (n = {len(roll)})")
+    if not (out / "neardup_summary.json").exists():
+        L.append("\nP3 NEAR-DUPLICATES: not part of this run (see the run that produced neardup_summary.json)")
+        (out / "posthoc_report.txt").write_text("\n".join(L) + "\n")
+        (out / "attrib_comparison.json").write_text(json.dumps({"rows": rows, "rollout_vs_eg_spearman": roll}, indent=1))
+        print("\n".join(L), flush=True)
+        return
     n = json.loads((out / "neardup_summary.json").read_text())
     L.append(f"\nP3 NEAR-DUPLICATES (test rows vs train sample, source-standardized L2; eps = 1st percentile of "
              f"within-train NN distance; {n['runtime_s'] / 60:.1f} min on {n['device']})")
@@ -309,16 +351,24 @@ def write_report(out: Path):
 
 
 def run_all(out: Path):
+    """posthoc.parts selects the analyses. With P3: P2 on GPU 0 and P3 on GPU 1. P2 only: P2 split over all GPUs."""
     out.mkdir(parents=True, exist_ok=True)
+    cfg = load_cfg()
+    t0 = time.time()
     n_gpu = torch.cuda.device_count()
+    with_nd = "neardup" in cfg["posthoc"]["parts"]
+    n_attrib = 1 if with_nd else max(1, n_gpu, int(os.environ.get("NIDSX_ATTRIB_SPLIT", "1")))
+    jobs = [(f"attrib_{i}", ["attrib", "--part", f"{i}/{n_attrib}"], i - 1) for i in range(1, n_attrib + 1)]
+    if with_nd:
+        jobs.append(("neardup", ["neardup"], 1))
     procs = []
-    for i, cmd in enumerate(("attrib", "neardup")):
-        env = dict(os.environ)
+    for name, args, gpu in jobs:
+        env = dict(os.environ, PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
         if n_gpu:
-            env["CUDA_VISIBLE_DEVICES"] = str(i % n_gpu)
-        logf = open(out / f"{cmd}.log", "w")
-        procs.append((cmd, subprocess.Popen([sys.executable, "-m", "nidsx.posthoc", cmd, "--out", str(out)], env=env,
-                                            stdout=logf, stderr=subprocess.STDOUT), logf))
+            env["CUDA_VISIBLE_DEVICES"] = str(gpu % n_gpu)
+        logf = open(out / f"{name}.log", "w")
+        procs.append((name, subprocess.Popen([sys.executable, "-m", "nidsx.posthoc", *args, "--out", str(out)],
+                                             env=env, stdout=logf, stderr=subprocess.STDOUT), logf))
     failed = []
     for cmd, p, logf in procs:
         code = p.wait()
@@ -328,17 +378,23 @@ def run_all(out: Path):
             failed.append(cmd)
     if failed:
         sys.exit(f"failed: {failed}")
+    merge_attrib(out, time.time() - t0)
     write_report(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["all", "attrib", "neardup", "report"])
+    ap.add_argument("--part", default="1/1")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    {"all": run_all, "attrib": run_attrib, "neardup": run_neardup, "report": write_report}[a.cmd](out)
+    if a.cmd == "attrib":
+        i, n = map(int, a.part.split("/"))
+        run_attrib(out, i, n)
+    else:
+        {"all": run_all, "neardup": run_neardup, "report": write_report}[a.cmd](out)
 
 
 if __name__ == "__main__":

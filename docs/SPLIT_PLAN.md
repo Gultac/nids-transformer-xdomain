@@ -378,6 +378,19 @@ Local CPU work from `outputs/grid_w1/grid_summary.json` and `outputs/grid_w2/gri
 - **Holm** across these 2 tests, as their own family. The families above are left unchanged, so no existing adjusted p-value moves.
 - Output: `outputs/stats/friedman_t1_t3_t4.txt` / `.json`.
 
+### 8.2 Test specification: T1 vs the tree baselines B3/B4 (recorded 2026-10-28, before running the tests)
+
+The tree baselines (§10.6) were not in §8.1. This family adds them with the same design, so that the paper can compare the transformer with the trees statistically. Local CPU work from `outputs/grid_w1/grid_summary.json` and `outputs/trees/s1–s4/trees_summary.json`, with `src/nidsx/stats.py --trees`; output in `outputs/stats/trees_stats_report.txt` / `trees_stats_summary.json`.
+
+- **Variants:** T1 (CE, DG) and the pre-registered reported tree variant (`outputs/trees/trees_loss_rule.json`: **argmax** for both RF and XGBoost). No other variant is tested.
+- **Comparisons:** B3 (RF) vs T1 and B4 (XGBoost) vs T1, difference = B − T1; the same cells as the DG rows of §8.1: **7 in-domain configs** and **10 cross-domain cells** each.
+- **Metrics:** macro-F1 (primary), balanced accuracy (argmax), PR-AUC (binary cells: 3 in-domain, 6 cross-domain).
+- **Per cell:** two-sided paired t-test over the 5 seeds (seed i with seed i), as in §8.1; zero-variance cells reported as n/a and left out of the correction.
+- **Across cells:** two-sided exact Wilcoxon signed-rank on per-cell seed means, one per (comparison, setting).
+- **Friedman omnibus:** T1/B3/B4 over the 7 in-domain configs and over the 10 cross-domain cells, per metric; mean ranks reported.
+- **Holm–Bonferroni**, α = 0.05, one family per (metric, level) **within this section only**: (a) the per-cell t-tests (34 for macro-F1), (b) the 4 Wilcoxon tests, (c) the 2 Friedman tests. §8.1 families and their adjusted p-values are unchanged.
+- **Descriptive, not tested:** for the 6 binary cross-domain cells, the number of cells whose **seed-mean PR-AUC is below the attack prevalence** of the target test set (§4 rule 6), and the number of (cell, seed) runs below it, for all reported models (T1, T3, T4, B1c, B2c, B3, B4).
+
 ## 9. Efficiency metrics
 
 The title claims "lightweight", so every model is measured with the same protocol. NN models are measured once per **(model, input shape)**: scenario A (61 features, 6 classes), scenario B binary (46 features, 2 classes), scenario B families (46 features, 5 classes). Measurements are made on the T4 in the pilot / training kernels and on the Kaggle CPU; tree models are measured in their CPU kernels.

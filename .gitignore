@@ -33,6 +33,8 @@ kaggle/*/build/
 !outputs/stats/adapt_stats_summary.json
 !outputs/stats/friedman_t1_t3_t4.txt
 !outputs/stats/friedman_t1_t3_t4.json
+!outputs/stats/trees_stats_report.txt
+!outputs/stats/trees_stats_summary.json
 !outputs/shift/shift_report.txt
 !outputs/shift/shift_summary.json
 !outputs/posthoc/posthoc_report.txt

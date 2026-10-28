@@ -647,6 +647,44 @@ Feature-importance rankings will support a claim in the Discussion. P2 used 200 
   - Estimate from the v2 timings (×10 samples): ≈ 44 GPU-min, so ≈ 25–30 min of session, **≈ 0.45 quota hours**. This is above the 0.3 h first quoted; the full seed-0 set was kept so that every direction is checked.
 - **Use of the result:** it decides only how firmly rankings are worded. No result, selection or protocol depends on it.
 
+## 10.8 Pre-registered: T5 = transformer + CE + DANN (recorded 2026-10-28, before any code or run)
+
+**Why.** T3/T4 (MMD, CORAL) are moment-matching methods. A reviewer can object that only "classical" DA was tested. T5 adds the standard adversarial method, DANN (Ganin et al., *Domain-adversarial training of neural networks*, JMLR 2016), under the same protocol. It is a **post-hoc addition** decided after the week-2 results were seen, and the paper labels it as such. It is reported whatever the outcome; nothing about it is selected on target data. No existing result, selection or test family changes.
+
+**Method.**
+- **Where:** the same embedding that MMD/CORAL align: `model.embed(x)`, i.e. the layer-normed CLS token of the transformer (d = 32).
+- **Domain classifier:** a small MLP, `Linear(d, 64) → ReLU → Linear(64, 1)` (one hidden layer of 64), PyTorch default initialisation under the run seed. Its input is the embedding passed through a **gradient reversal layer** (GRL). The GRL is the identity in the forward pass and multiplies the gradient by −λ_p in the backward pass.
+- **Domain data:** every step uses the source train batch (2,048 rows) and 2,048 rows drawn with replacement from the **same label-agnostic 500k unlabeled target DA pool** as T3/T4 (`in_da_pool`, unfiltered by task, source-fitted preprocessing). Domain labels: source 0, target 1.
+- **Loss:** CE(source logits, y) + BCE-with-logits(domain logits, domain labels), with the BCE averaged over all 4,096 rows. The domain classifier gets the full gradient of the BCE. The encoder gets that gradient scaled by −λ_p.
+- **GRL schedule (Ganin et al., 2016):** λ_p = 2 / (1 + exp(−10·p)) − 1, where p is training progress, updated **every step**: p = (completed steps) / (max_epochs × steps per epoch), with max_epochs = 30 (`training.max_epochs`). λ_p rises from 0 to 0.987 at p = 0.5 and to ≈ 1 at the end. Early stopping can end a run before p = 1.
+- **Maximum alignment weight = 1**, taken from the literature (the schedule above saturates at 1) and equal to T3/T4's λ = 1. It is **not tuned**. T3/T4's 5-epoch linear warm-up does not apply; the λ_p schedule replaces it.
+- **Learning rate: not Ganin's annealing.** We use the per-config learning rate of the H1 selection with AdamW and ReduceLROnPlateau, exactly as in T1–T4, so that T5 differs from T3/T4 only in the alignment term. The domain classifier's parameters are in the same optimizer (same learning rate and weight decay). Gradient clipping (norm 1.0) applies jointly. The domain classifier and its loss run in FP32 outside autocast, as the MMD/CORAL losses do.
+- **Everything else is as T3/T4:** size d32/l2 (one size, §7), CE base loss, batch 2,048, max 30 epochs, patience 5, early stopping on **source-val macro-F1**, binary threshold maximising F1 on **source val**. The §8 caveat on source-val early stopping under DA applies too.
+
+**Runs.** Block **T5**: the same 10 directions as T3/T4 (2 scenario A, 6 scenario B binary, 2 scenario B family) × 5 seeds = **50 runs**. Each run is tested on the source test (in-domain) and the target test (cross-domain), as in T3/T4. Run ids are `T5__transformer__<config>__to_<target>__s<seed>`.
+- **Kernel:** `nids-xdomain-grid-dann` (GPU T4 ×2). It attaches clean, splits and `nids-xdomain-grid-w1`. The settings come from the week-1 `selection.json`, SHA-256 checked as in week 2. The kernel is resumable with an 11 h budget.
+- **Saved per run:** as T3/T4 (`result.json`, `pred_<ds>.npz`, `model.pt`, `preprocessor.npz`), plus `domain_clf.pt`. Inference and model size are unchanged, because the domain classifier exists only at training time.
+- **Diagnostics, logged per epoch:** domain BCE, domain-classifier accuracy on the training batches, and λ_p. A domain accuracy near 0.5 means that the classifier cannot separate source from target embeddings. This is reported as a diagnostic and never used for selection.
+- Output in `outputs/grid_dann/` (`grid_report.txt`, `grid_summary.json`).
+
+**Statistics** (local, `python -m nidsx.stats --dann`; output `outputs/stats/dann_stats_report.txt` / `dann_stats_summary.json`). These are new families. §8.1, its supplementary T1/T3/T4 Friedman, §8.2 and §10.5 keep their committed results and adjusted p-values unchanged.
+- **(A) Friedman T1 / T3 / T4 / T5, cross-domain** (no adaptation, MMD, CORAL, DANN), on per-direction seed means: **PR-AUC** (6 binary directions) and **macro-F1** (10 directions). Holm over these 2 tests, as their own family. Mean ranks are reported. The committed T1/T3/T4 test (`friedman_t1_t3_t4.txt`) stays as it is and is reported next to it.
+- **(B) T5 vs T1, paired**, difference = T5 − T1, with the same cells as T3/T4 in §8.1:
+  - 10 in-domain cells (T5's source test vs T1's source test) and 10 cross-domain cells (T5's target test vs T1's cross-domain cell);
+  - metrics: **macro-F1 (primary)**, balanced accuracy (argmax), PR-AUC (binary cells: 6 + 6);
+  - per cell: two-sided paired t-test over the 5 seeds (seed i with seed i); zero-variance cells are reported as n/a and left out of the correction;
+  - across cells: two-sided exact Wilcoxon signed-rank on per-cell seed means, one per setting (in-domain, cross-domain).
+  - **Holm–Bonferroni**, α = 0.05, one family per (metric, level) **within this section only**: (a) the per-cell t-tests (20 for macro-F1), (b) the 2 Wilcoxon tests.
+- **Descriptive, not tested:** for the 6 binary cross-domain cells, the number of cells and runs with PR-AUC below the target attack prevalence (as in §8.2), for T5 next to T1, T3 and T4. Also the domain-classifier accuracy at the best epoch, per direction.
+- **Reported for every test:** as in §8.1 (mean difference, sign count, raw p, Holm-adjusted p).
+
+**Outputs, as for T3/T4.** T5 is added to the DA ablation table (Table 4), the statistical-tests table (Table 6, as the new §10.8 families) and the Scenario A cic2017→cic2018 table (accuracy and macro-F1). It is added to the PR-AUC-below-prevalence counts. The §0 claim-3 wording in PROJECT_STATUS is then revised from "three label-free adaptation methods" to include DANN, whatever the result.
+
+**Cost estimate**, from the measured week-2 runs (T4 CORAL: 50 runs, 6.04 single-GPU hours, mean 24.1 epochs, 16.9 s per epoch). DANN's per-step work matches CORAL's: one encoder pass over 2 × 2,048 rows, a domain head of about 2k parameters, and no kernel matrix.
+- **Central:** ≈ 6 single-GPU hours, ≈ **3.3 session hours** (2 GPUs; the measured week-2 ratio of session time to summed GPU time was 0.51).
+- **Pessimistic:** every run uses all 30 epochs and each epoch costs 1.3 × CORAL's: ≈ 9.8 GPU hours, ≈ **5.4 session hours**.
+- Quota on 2026-10-28: 14.12 h left of 30, resetting 2026-10-31.
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

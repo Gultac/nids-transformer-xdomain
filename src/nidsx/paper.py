@@ -94,8 +94,8 @@ def write_table(out: Path, name: str, header: list[str], rows: list[list], title
 
 
 def save(fig, out: Path, name: str):
-    for ext in ("png", "pdf"):
-        fig.savefig(out / f"{name}.{ext}")
+    fig.savefig(out / f"{name}.png")
+    fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})  # reproducible bytes
     plt.close(fig)
 
 
@@ -401,39 +401,33 @@ def fig3(d: Data, out: Path):
 
 
 def fig4(d: Data, out: Path):
+    """Neural networks only; the tree baselines' nodes / comparisons are in Table 5 (different units)."""
     eff = json.loads(Path("outputs/grid_w1/efficiency.json").read_text())
     chosen = {"T1": ("transformer", {"d_model": 32, "n_layers": 2, "d_ff": 64}), "B1c": ("mlp", {"hidden": [256, 128, 64]}),
               "B2c": ("cnn_lstm", {})}
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7), sharey=True)
-    for b in MAIN:
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7), sharey=True, layout="constrained")
+    for b, (m, ov) in chosen.items():
         xs = {"p": [], "f": []}
         y = []
         for s, task, t in directions():
             nf, nc = SHAPE[task]
-            if b in chosen:
-                e = next(x for x in eff if x["model"] == chosen[b][0] and x["overrides"] == chosen[b][1]
-                         and x["n_features"] == nf and x["n_classes"] == nc)
-                xs["p"].append(e["params"])
-                xs["f"].append(e["flops"])
-            else:
-                e = next(r["efficiency"] for r in d.trees_raw if r["spec"]["block"] == b and r["spec"]["task"] == task
-                         and r["spec"]["efficiency"])
-                xs["p"].append(e["nodes"])
-                xs["f"].append(e["comparisons_per_flow"])
+            e = next(x for x in eff if x["model"] == m and x["overrides"] == ov and x["n_features"] == nf
+                     and x["n_classes"] == nc)
+            xs["p"].append(e["params"])
+            xs["f"].append(e["flops"])
             y.append(d.vals(b, s, task, t).mean())
-        tree = b in ("B3", "B4")
         for ax, k in zip(axes, ("p", "f")):
-            ax.scatter(np.mean(xs[k]), np.mean(y), s=40, marker=MARKER[b], color=COLOR[b] if not tree else "white",
-                       edgecolor=COLOR[b], linewidth=1.3, label=NAME[b] + (" (nodes / comparisons)" if tree else ""),
-                       zorder=3)
+            ax.scatter(np.mean(xs[k]), np.mean(y), s=40, marker=MARKER[b], color=COLOR[b], zorder=3)
             ax.annotate(NAME[b], (np.mean(xs[k]), np.mean(y)), textcoords="offset points", xytext=(5, 4), fontsize=6.5)
-    axes[0].set_xscale("log")
-    axes[1].set_xscale("log")
-    axes[0].set_xlabel("parameters (NN, filled) / tree nodes (hollow)")
-    axes[1].set_xlabel("FLOPs per flow (NN, filled) / split comparisons per flow (hollow)")
-    axes[0].set_ylabel("cross-domain macro-F1\n(mean over 10 directions)")
     for ax in axes:
-        ax.margins(x=0.25)
+        ax.set_xscale("log")
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.margins(x=0.3, y=0.25)
+    axes[0].xaxis.set_major_locator(matplotlib.ticker.FixedLocator([1e4, 2e4, 5e4, 1e5, 2e5, 5e5]))
+    axes[0].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e3:.0f}k"))
+    axes[0].set_xlabel("trainable parameters")
+    axes[1].set_xlabel("FLOPs per flow")
+    axes[0].set_ylabel("cross-domain macro-F1\n(mean over 10 directions)")
     save(fig, out, "fig4_efficiency_vs_cross_domain")
 
 

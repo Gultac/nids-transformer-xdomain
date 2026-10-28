@@ -124,6 +124,24 @@ grid-w2-smoke: grid-w2-build
 grid-w2: grid-w2-build
 	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_W2_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_w2/build outputs/grid_w2
 
+# ---- T5 = transformer + CE + DANN (SPLIT_PLAN section 10.8, GPU T4 x2); week-1 output attached for the selection
+.PHONY: grid-dann-build grid-dann-smoke grid-dann
+GRID_DANN_FILES ?= (grid_report\.txt|grid_summary\.json|selection_w1\.json)$$
+DANN_SMOKE_ENV = NIDSX_INPUT=$(CURDIR)/.smoke/w2_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/grid_dann
+
+grid-dann-build:
+	$(PY) scripts/build_kernel.py kaggle/grid_dann configs/train.yaml src/nidsx
+
+# CPU run on the week-2 smoke inputs (pilot inputs + week-1 smoke output), then a resume check. Needs grid-w2-smoke.
+grid-dann-smoke: grid-dann-build
+	rm -rf .smoke/grid_dann
+	$(DANN_SMOKE_ENV) $(PY) kaggle/grid_dann/build/grid.py
+	$(DANN_SMOKE_ENV) $(PY) kaggle/grid_dann/build/grid.py 2>&1 | grep -E "runs to do|already complete"
+	@echo "DANN run folders: $$(ls .smoke/grid_dann/runs | wc -l) (blocks: $$(ls .smoke/grid_dann/runs | cut -d_ -f1 | sort | uniq -c | tr -s ' ' | tr '\n' ' '))"
+
+grid-dann: grid-dann-build
+	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_DANN_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_dann/build outputs/grid_dann
+
 # ---- target-statistics standardization (SPLIT_PLAN section 10.5): inference only, both grid outputs attached
 .PHONY: adapt-build adapt-smoke adapt
 ADAPT_FILES ?= (adapt_report\.txt|adapt_summary\.json)$$
@@ -191,9 +209,13 @@ posthoc: posthoc-build
 	OUT_SUBDIR=posthoc FILE_PATTERN='$(POSTHOC_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/posthoc/build outputs/posthoc
 
 # ---- Local analyses from committed outputs: tree test family (SPLIT_PLAN 8.2), paper tables and figures
-.PHONY: stats-trees paper
+.PHONY: stats-trees stats-dann paper
 stats-trees:
 	PYTHONPATH=src $(PY) -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json --trees outputs/trees/s1/trees_summary.json outputs/trees/s2/trees_summary.json outputs/trees/s3/trees_summary.json outputs/trees/s4/trees_summary.json --out outputs/stats
+
+# SPLIT_PLAN 10.8: Friedman T1/T3/T4/T5 and T5 vs T1 (needs outputs/grid_dann/grid_summary.json)
+stats-dann:
+	PYTHONPATH=src $(PY) -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json --dann outputs/grid_dann/grid_summary.json --out outputs/stats
 
 paper:
 	PYTHONPATH=src $(PY) -m nidsx.paper --out outputs/paper

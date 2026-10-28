@@ -1,5 +1,8 @@
-"""Classification losses (CE, logit-adjusted CE) and domain-alignment losses (MMD, CORAL)."""
+"""Classification losses (CE, logit-adjusted CE), domain-alignment losses (MMD, CORAL) and the DANN parts
+(gradient reversal, domain classifier, GRL schedule)."""
 from __future__ import annotations
+
+import math
 
 import numpy as np
 import torch
@@ -43,3 +46,35 @@ def coral(xs: torch.Tensor, xt: torch.Tensor) -> torch.Tensor:
 
 
 ALIGN = {"mmd": mmd, "coral": coral}
+
+
+class _GradReverse(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, lam):
+        ctx.lam = lam
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, g):
+        return -ctx.lam * g, None
+
+
+def grad_reverse(x: torch.Tensor, lam: float) -> torch.Tensor:
+    """Identity forward; gradient times -lam backward (Ganin et al., JMLR 2016)."""
+    return _GradReverse.apply(x, lam)
+
+
+def grl_lambda(p: float, gamma: float = 10.0) -> float:
+    """GRL coefficient for training progress p in [0, 1]: 2 / (1 + exp(-gamma p)) - 1 (Ganin et al., 2016)."""
+    return 2.0 / (1.0 + math.exp(-gamma * p)) - 1.0
+
+
+class DomainClassifier(nn.Module):
+    """Source (0) vs target (1) from the embedding: Linear(d, hidden) -> ReLU -> Linear(hidden, 1)."""
+
+    def __init__(self, d: int, hidden: int = 64):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(d, hidden), nn.ReLU(inplace=True), nn.Linear(hidden, 1))
+
+    def forward(self, z: torch.Tensor) -> torch.Tensor:
+        return self.net(z).squeeze(1)

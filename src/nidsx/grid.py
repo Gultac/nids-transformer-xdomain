@@ -3,9 +3,11 @@
 Week 1: H1/H2 tuning, selection, then T1, T2, B1, B2 with 5 seeds.
 Week 2: B1c, B2c (CE baselines, DG) and T3, T4 (transformer, CE + MMD / CORAL, DA per direction), using the
 week-1 selection (attached kernel output, SHA-256 checked); then the pre-registered loss rule.
+DANN: T5 (transformer, CE + DANN, section 10.8), the week-2 DA directions with the same selection.
 
     python -m nidsx.grid all --out DIR            # week 1: orchestrate everything (one worker per GPU), resumable
     python -m nidsx.grid week2 --out DIR          # week 2, same mechanics
+    python -m nidsx.grid dann --out DIR           # T5, same mechanics
     python -m nidsx.grid run --spec FILE --out DIR   # one run (spawned by `all`)
 
 Each run writes DIR/runs/<run id>/result.json last (atomically), so a run directory with result.json is
@@ -31,6 +33,7 @@ import torch
 import yaml
 
 from . import data, efficiency, evaluate, models, train
+from .losses import DomainClassifier
 
 from .common import INPUT, T0, ckey, load_cfg, log  # noqa: F401  (re-exported for adapt/posthoc)
 
@@ -75,12 +78,14 @@ def _chosen(cfg: dict, f: dict, selection: dict, key: str) -> dict:
     return {"setting": "default", "overrides": {}, "lr": cfg["training"]["lr"]}
 
 
-def week2_specs(cfg: dict, selection: dict) -> list[dict]:
+def week2_specs(cfg: dict, selection: dict, dg: list[dict] | None = None, da: list[dict] | None = None) -> list[dict]:
     """B1c/B2c: DG like the week-1 final runs (7 configs x seeds). T3/T4: DA, one model per direction, tested on
-    the source test and the target test; settings of the direction's source config."""
+    the source test and the target test; settings of the direction's source config. `dg` / `da` replace the
+    week-2 block lists (T5 uses da = grid.dann.da, dg = [])."""
     g, w = cfg["grid"], cfg["grid"]["week2"]
+    dg, da = (w["dg"] if dg is None else dg), (w["da"] if da is None else da)
     specs = []
-    for f in w["dg"]:
+    for f in dg:
         for c in g["configs"]:
             sel = _chosen(cfg, f, selection, ckey(c))
             for seed in g["seeds"]:
@@ -88,7 +93,7 @@ def week2_specs(cfg: dict, selection: dict) -> list[dict]:
                               "block": f["block"], "model": f["model"], "loss": f["loss"], "setting": sel["setting"],
                               "overrides": sel["overrides"], "lr": sel["lr"], "source": c["source"],
                               "task": c["task"], "tests": c["tests"], "seed": seed, "max_epochs": None})
-    for f in w["da"]:
+    for f in da:
         for d in w["directions"]:
             sel = _chosen(cfg, f, selection, ckey(d))
             for seed in g["seeds"]:
@@ -144,8 +149,11 @@ def run_one(spec: dict, out: Path):
     prior = data.class_prior(src["train"].y, k)
     model = models.build(spec["model"], len(feats), k, cfg, spec["overrides"]).to(dev)
     fl = efficiency.flops_per_flow(model, len(feats))
+    dom = None
+    if spec.get("align") == "dann":         # training-time only; inference and model size are unchanged
+        dom = DomainClassifier(model.head.in_features, cfg["da"]["dann_hidden"]).to(dev)
     res = train.fit(model, xs, ys, xv, yv, k, prior, cfg, loss=spec["loss"], align=spec.get("align"), xt_pool=xt,
-                    max_epochs=spec["max_epochs"], seed=spec["seed"], lr=spec["lr"], log=log)
+                    max_epochs=spec["max_epochs"], seed=spec["seed"], lr=spec["lr"], domain_clf=dom, log=log)
     rec = {"spec": spec, "n_features": len(feats), "n_classes": k, "n_train": int(xs.shape[0]),
            "n_val": int(xv.shape[0]), "n_da_pool": int(xt.shape[0]) if xt is not None else 0, "params": efficiency.n_params(model), "flops": fl["flops"],
            "fit": res.__dict__, "prior": prior.tolist(), "device": str(dev)}
@@ -161,6 +169,8 @@ def run_one(spec: dict, out: Path):
             np.savez_compressed(rdir / f"pred_{ds}.npz", logits=logits.astype(np.float16), y=part.y.astype(np.int8))
         torch.save({kk: v.detach().cpu() for kk, v in model.state_dict().items()}, rdir / "model.pt")
         np.savez(rdir / "preprocessor.npz", mean=pre.mean, std=pre.std, features=np.array(feats))
+        if dom is not None:
+            torch.save({kk: v.detach().cpu() for kk, v in dom.state_dict().items()}, rdir / "domain_clf.pt")
     rec["wall_seconds"] = time.perf_counter() - t_all
     tmp = rdir / "result.json.tmp"
     tmp.write_text(json.dumps(rec, indent=1, default=float))
@@ -196,7 +206,8 @@ def est_seconds(spec: dict, cfg: dict) -> float:
     if spec["model"] == "transformer":
         ov = spec["overrides"]
         rate *= (64 / ov.get("d_model", 64)) ** 0.5 * (3 / ov.get("n_layers", 3))
-    rate /= {None: 1.0, "mmd": 2.6, "coral": 2.0}[spec.get("align")]   # pilot: DA time per epoch vs DG
+    rate /= {None: 1.0, "mmd": 2.6, "coral": 2.0, "dann": 2.0}[spec.get("align")]   # pilot: DA time per epoch vs DG
+                                                                                  # (DANN: assumed = CORAL)
     epochs = spec["max_epochs"] or 15
     return 60 + epochs * (rows[spec["source"]] / rate + 1.5)
 
@@ -411,9 +422,30 @@ def run_week2(out: Path):
             f"output attached to resume")
 
 
+def run_dann(out: Path):
+    """T5 (section 10.8): the grid.dann DA blocks over the week-2 directions, week-1 selection; no loss rule."""
+    cfg = load_cfg()
+    out.mkdir(parents=True, exist_ok=True)
+    budget = cfg["grid"]["session_budget_hours"] * 3600
+    log(f"grid DANN: {torch.cuda.device_count()} GPU(s); budget {budget / 3600:.1f} h")
+    selection, path = load_week1_selection(cfg)
+    log(f"week-1 selection: {path} (sha256 checked)")
+    (out / "selection_w1.json").write_text(json.dumps(selection, indent=1))
+    specs = week2_specs(cfg, selection, dg=[], da=cfg["grid"]["dann"]["da"])
+    import_previous(out, {s["id"] for s in specs})
+    left = execute(specs, out, cfg, budget)
+    status = {"tuning": "n/a (week 1)", "final": "complete" if not left else "incomplete",
+              "efficiency": "n/a (inference cost of T5 = T1; training memory per run in section 3)", "left": left}
+    from .grid_report import write_report
+    write_report(cfg, out, status, time.time() - T0, title="DANN grid report (T5, SPLIT_PLAN section 10.8)")
+    if left:
+        log(f"{len(left)} runs not done in this session (deferred or failed); push a new version with this "
+            f"output attached to resume")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "week2", "run", "efficiency"])
+    ap.add_argument("cmd", choices=["all", "week2", "dann", "run", "efficiency"])
     ap.add_argument("--spec")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -424,6 +456,8 @@ def main():
         run_efficiency(load_cfg(), out)
     elif a.cmd == "week2":
         run_week2(out)
+    elif a.cmd == "dann":
+        run_dann(out)
     else:
         run_all(out)
 

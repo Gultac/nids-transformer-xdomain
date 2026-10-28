@@ -3,6 +3,7 @@
     python -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json \
         --out outputs/stats
     python -m nidsx.stats --adapt outputs/adapt/adapt_summary.json --out outputs/stats     # section 10.5
+    python -m nidsx.stats --summaries <w1> <w2> --dann outputs/grid_dann/grid_summary.json --out outputs/stats  # 10.8
 
 Per cell: paired t-test over seeds (seed i with seed i). Across cells: Wilcoxon signed-rank on per-cell seed
 means. Friedman omnibus tests. Holm-Bonferroni within each (metric, level) family.
@@ -25,6 +26,7 @@ CONFIGS = [("cic2017", "a_family", ["cic2018"]), ("cic2018", "a_family", ["cic20
            ("nf_cic2018", "b_family", ["nf_ton"])]
 DG_COMPARISONS = ["T2", "B1c", "B2c"]
 DA_COMPARISONS = ["T3", "T4"]
+DA_BLOCKS = {"T3", "T4", "T5"}       # trained per direction: cells are keyed by target
 
 
 def holm(p: list[float]) -> list[float]:
@@ -130,7 +132,7 @@ def run(summaries: list[Path], out: Path, runs: list[dict] | None = None, dg=DG_
                 for ds in ([s] if setting == "in-domain" else targets):
                     vals = {}
                     for b in blocks:
-                        tgt = ds if b in DA_COMPARISONS else None
+                        tgt = ds if b in DA_BLOCKS else None
                         x = res.values(b, s, task, tgt, ds, metric)
                         vals[b] = None if x is None else float(x.mean())
                     if all(x is not None for x in vals.values()):
@@ -148,19 +150,21 @@ def run(summaries: list[Path], out: Path, runs: list[dict] | None = None, dg=DG_
         result["metrics"][metric] = {"cells": cells, "wilcoxon": wil, "friedman": fried}
     if name == "trees_stats":
         result["below_prevalence"] = below_prevalence(res)
+    elif name == "dann_stats":
+        result["below_prevalence"] = below_prevalence(res, ("T1", "T3", "T4", "T5"))
     (out / f"{name}_summary.json").write_text(json.dumps(result, indent=1))
     write_report(result, out, name=f"{name}_report.txt", **report)
     return result
 
 
-def below_prevalence(res: Results) -> list[dict]:
+def below_prevalence(res: Results, blocks=("T1", "T3", "T4", "B1c", "B2c", "B3", "B4")) -> list[dict]:
     """Section 8.2 descriptive: binary cross-domain cells with PR-AUC below the target attack prevalence."""
     out = []
-    for b in ("T1", "T3", "T4", "B1c", "B2c", "B3", "B4"):
+    for b in blocks:
         cells, runs_below, n_runs = [], 0, 0
         for s, task, targets in CONFIGS:
             for t in targets:
-                c = res.cells.get((b, s, task, t if b in DA_COMPARISONS else None, t))
+                c = res.cells.get((b, s, task, t if b in DA_BLOCKS else None, t))
                 if c is None or c[0].get("pr_auc") is None:
                     continue
                 sup = np.asarray(c[0]["argmax"]["per_class"]["support"], dtype=np.float64)
@@ -215,13 +219,16 @@ def write_report(result: dict, out: Path, name: str = "stats_report.txt",
     (out / name).write_text("\n".join(L) + "\n")
 
 
-def run_friedman_t1_t3_t4(summaries: list[Path], out: Path):
+def run_friedman_t1_t3_t4(summaries: list[Path], out: Path, blocks=("T1", "T3", "T4"), name: str = "friedman_t1_t3_t4",
+                          family: str = "Friedman T1/T3/T4 cross-domain (section 8.1 supplementary); Holm over these 2 tests",
+                          title: str = "Friedman T1 / T3 / T4 (no adaptation / CE+MMD / CE+CORAL), cross-domain, per-direction seed means",
+                          note: str = "Holm over these 2 tests (separate family, section 8.1)"):
     """Section 8.1 supplementary family: Friedman over T1/T3/T4, cross-domain, on PR-AUC and macro-F1; Holm over
-    these 2 tests only."""
+    these 2 tests only. With blocks T1/T3/T4/T5: the section 10.8 family (A)."""
     res = Results([r for p in summaries for r in json.loads(p.read_text())["runs"]])
     tests = []
     for metric in ("pr_auc", "macro_f1"):
-        cols = {b: [] for b in ("T1", "T3", "T4")}
+        cols = {b: [] for b in blocks}
         cells = []
         for s, task, targets in CONFIGS:
             for t in targets:
@@ -229,7 +236,7 @@ def run_friedman_t1_t3_t4(summaries: list[Path], out: Path):
                 if a is None:
                     continue
                 cols["T1"].append(float(a.mean()))
-                for b in ("T3", "T4"):
+                for b in blocks[1:]:
                     cols[b].append(float(res.values(b, s, task, t, t, metric).mean()))
                 cells.append(f"{s}/{task} -> {t}")
         n = len(cells)
@@ -240,17 +247,53 @@ def run_friedman_t1_t3_t4(summaries: list[Path], out: Path):
     for t, pa in zip(tests, holm([t["p"] for t in tests])):
         t["p_holm"] = pa
     doc = {"generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "inputs": [str(p) for p in summaries],
-           "family": "Friedman T1/T3/T4 cross-domain (section 8.1 supplementary); Holm over these 2 tests", "tests": tests}
-    (out / "friedman_t1_t3_t4.json").write_text(json.dumps(doc, indent=1))
-    L = ["Friedman T1 / T3 / T4 (no adaptation / CE+MMD / CE+CORAL), cross-domain, per-direction seed means",
-         f"generated {doc['generated_utc']}; Holm over these 2 tests (separate family, section 8.1)", ""]
+           "family": family, "tests": tests}
+    (out / f"{name}.json").write_text(json.dumps(doc, indent=1))
+    L = [title, f"generated {doc['generated_utc']}; {note}", ""]
     for t in tests:
         L.append(f"{t['metric']:<9} n={t['n_cells']:<3} chi2 {t['chi2']:7.3f}  p {_p(t['p']):>9}  p Holm {_p(t['p_holm']):>9}"
                  f"{' *' if t['p_holm'] < 0.05 else '  '}  mean rank (1 = best) "
                  + ", ".join(f"{b} {r:.2f}" for b, r in t["mean_rank"].items())
                  + "  | means " + ", ".join(f"{b} {m:.4f}" for b, m in t["means"].items()))
-    (out / "friedman_t1_t3_t4.txt").write_text("\n".join(L) + "\n")
+    (out / f"{name}.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
+
+
+def domain_accuracy(dann: Path) -> list[dict]:
+    """Section 10.8 descriptive: domain-classifier training-batch accuracy at the best epoch, per T5 direction."""
+    by: dict = {}
+    for r in json.loads(dann.read_text())["runs"]:
+        sp, f = r["spec"], r["fit"]
+        h = next(e for e in f["history"] if e["epoch"] == f["best_epoch"])
+        by.setdefault(f"{sp['source']}/{sp['task']} -> {sp['target']}", []).append(
+            (h["domain_acc"], h["align_weight"], f["best_epoch"]))
+    return [{"cell": c, "n_seeds": len(v), "mean_domain_acc": float(np.mean([x[0] for x in v])),
+             "min_domain_acc": float(np.min([x[0] for x in v])), "max_domain_acc": float(np.max([x[0] for x in v])),
+             "mean_grl_lambda": float(np.mean([x[1] for x in v])), "mean_best_epoch": float(np.mean([x[2] for x in v]))}
+            for c, v in by.items()]
+
+
+def run_dann(summaries: list[Path], dann: Path, out: Path):
+    """Section 10.8: (A) Friedman T1/T3/T4/T5 cross-domain (Holm over its 2 tests); (B) T5 vs T1 paired family
+    (per-cell t-tests, Wilcoxon across cells; Holm per (metric, level) within the section); descriptives."""
+    allp = summaries + [dann]
+    run_friedman_t1_t3_t4(allp, out, blocks=("T1", "T3", "T4", "T5"), name="friedman_t1_t3_t4_t5",
+                          family="Friedman T1/T3/T4/T5 cross-domain (section 10.8 family A); Holm over these 2 tests",
+                          title="Friedman T1 / T3 / T4 / T5 (no adaptation / CE+MMD / CE+CORAL / CE+DANN), cross-domain, "
+                                "per-direction seed means",
+                          note="Holm over these 2 tests (section 10.8 family A; the section 8.1 T1/T3/T4 test is unchanged)")
+    result = run(allp, out, dg=[], da=["T5"], groups=[], name="dann_stats",
+                 title="T5 (CE + DANN) vs T1 (docs/SPLIT_PLAN.md section 10.8 family B)",
+                 legend="diff = T5 - T1; * = Holm-adjusted p < 0.05 within the (metric, level) family of section 10.8 only")
+    dom = domain_accuracy(dann)
+    result["domain_accuracy"] = dom
+    (out / "dann_stats_summary.json").write_text(json.dumps(result, indent=1))
+    L = ["\n##### Descriptive: T5 domain-classifier accuracy on training batches at the best epoch (0.5 = not separable)"]
+    for d in dom:
+        L.append(f"    {d['cell']:<38} acc mean {d['mean_domain_acc']:.3f} (min {d['min_domain_acc']:.3f}, "
+                 f"max {d['max_domain_acc']:.3f})  GRL lambda {d['mean_grl_lambda']:.3f}  best epoch {d['mean_best_epoch']:.1f}")
+    with open(out / "dann_stats_report.txt", "a") as fh:
+        fh.write("\n".join(L) + "\n")
 
 
 def run_adapt(summary: Path, out: Path):
@@ -307,10 +350,13 @@ def main():
     ap.add_argument("--adapt")
     ap.add_argument("--friedman-t1-t3-t4", action="store_true")
     ap.add_argument("--trees", nargs="+", help="trees_summary.json files: section 8.2 family T1 vs B3/B4")
+    ap.add_argument("--dann", help="grid_summary.json of nids-xdomain-grid-dann: section 10.8 families")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    if a.friedman_t1_t3_t4:
+    if a.dann:
+        run_dann([Path(p) for p in a.summaries], Path(a.dann), Path(a.out))
+    elif a.friedman_t1_t3_t4:
         run_friedman_t1_t3_t4([Path(p) for p in a.summaries], Path(a.out))
     elif a.trees:
         tr = [Path(p) for p in a.trees]

@@ -294,6 +294,7 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 | `gltaczeynalzade/nids-xdomain-pilot` | speed / convergence / efficiency pilot (GPU T4×2) | v1 | `outputs/pilot/` |
 | `gltaczeynalzade/nids-xdomain-grid-w1` | H1, H2, T1, T2, B1, B2 (GPU T4×2; models and predictions stay on Kaggle) | v1 | `outputs/grid_w1/` |
 | `gltaczeynalzade/nids-xdomain-grid-w2` | B1c, B2c, T3, T4, loss rule (GPU T4×2) | v1 | `outputs/grid_w2/` |
+| `gltaczeynalzade/nids-xdomain-grid-dann` | T5 = transformer + CE + DANN, 50 runs (SPLIT_PLAN §10.8; GPU T4×2; week-1 output attached for the selection) | not yet run | `outputs/grid_dann/` |
 | `gltaczeynalzade/nids-xdomain-adapt` | target-statistics standardization, inference only (GPU) | v1 | `outputs/adapt/` |
 | `gltaczeynalzade/nids-xdomain-trees-1` … `-4` | B3 RF / B4 XGBoost + TreeSHAP, one shard each (CPU) | v1 | `outputs/trees/s1…s4/`, merged `outputs/trees/` (`make trees-report`) |
 | `gltaczeynalzade/nids-xdomain-shift` | P1 KS feature shift (CPU) | v1 | `outputs/shift/` |
@@ -313,10 +314,11 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
   - `nidsx.stability` (§10.7);
   - `nidsx.trees report` (merge the tree shards).
   - All run with `PYTHONPATH=src`; `nidsx.trees report` also needs `NIDSX_CONFIG=configs/train.yaml`.
-- **Smoke tests before every push:** `make grid-smoke grid-w2-smoke adapt-smoke trees-smoke shift-smoke posthoc-smoke`. The CPU tree code does not import torch, because on macOS torch and XGBoost load conflicting OpenMP runtimes.
+- **Smoke tests before every push:** `make grid-smoke grid-w2-smoke grid-dann-smoke adapt-smoke trees-smoke shift-smoke posthoc-smoke`. The CPU tree code does not import torch, because on macOS torch and XGBoost load conflicting OpenMP runtimes.
 - Location: `~/Projects/nids-transformer-xdomain`. The project was moved out of `~/Documents` on 2026-10-26: iCloud "Optimize Mac Storage" had offloaded files there (including git objects), which made reads hang.
 
 ## 7. Next steps
 
+0. **T5 (CE + DANN), SPLIT_PLAN §10.8** (pre-registered in commit b894eea before any code): kernel `nids-xdomain-grid-dann` is built and smoke-tested (`make grid-w2-smoke grid-dann-smoke`), not yet pushed. Then `make grid-dann`, `make stats-dann`, add T5 to Tables 4/6/7 and to the below-prevalence counts, and revise the claim-3 wording.
 1. **Paper write-up** along §0 and §0.1, using the wording precision notes in §0 and the tables/figures in `outputs/paper/` (§0.2).
 2. **Housekeeping:** `rmdir ~/Documents/nids-transformer-xdomain` (an empty folder left by the move). Before using `~/Projects/nids-cnn-lstm`, run `make setup` there.

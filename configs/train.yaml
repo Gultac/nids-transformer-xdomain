@@ -1,6 +1,6 @@
 # Training settings shared by the pilot and the experiment grid (docs/SPLIT_PLAN.md sections 1, 5, 7, 9).
 # Kernels embed this file verbatim (scripts/build_kernel.py) and copy it, with its SHA-256, into their output.
-version: 3
+version: 4
 
 # Inputs: kernel outputs of nids-xdomain-clean (cleaning v3) and nids-xdomain-splits (v1). Every file is checked
 # against these SHA-256 values before use.
@@ -62,6 +62,11 @@ da:
   warmup_epochs: 5          # lambda ramps linearly from 0 over the first epochs
   target_batch_size: 2048
   mmd_bandwidth_multipliers: [0.25, 0.5, 1.0, 2.0, 4.0]   # times the mean pairwise squared distance
+  # DANN (T5, docs/SPLIT_PLAN.md section 10.8): domain classifier Linear(d, hidden) -> ReLU -> Linear(hidden, 1) on
+  # the embedding through a gradient reversal layer with coefficient 2 / (1 + exp(-gamma p)) - 1, p = step /
+  # (max_epochs x steps per epoch) (Ganin et al., JMLR 2016; max 1, not tuned); no warm-up, no loss weight.
+  dann_hidden: 64
+  dann_gamma: 10.0
 
 efficiency:
   latency_flows: 1000
@@ -142,6 +147,11 @@ grid:
     # Pre-registered loss rule (section 8): per model, the loss with the higher mean source-val macro-F1 over
     # the 7 DG configs x 5 seeds is reported in the main tables. Pairs: [CE block, LA block].
     loss_rule: {transformer: [T1, T2], mlp: [B1c, B1], cnn_lstm: [B2c, B2]}
+  # T5 (docs/SPLIT_PLAN.md section 10.8, pre-registered 2026-10-28): CE + DANN over the week-2 directions, settings
+  # from the week-1 selection (same SHA-256 check). Kernel nids-xdomain-grid-dann.
+  dann:
+    da:
+      - {block: T5, model: transformer, loss: ce, align: dann, settings_from: H1}
   # Stop starting new runs once this much session time has passed; the next kernel version resumes from the
   # previous version's output (attached as an input), skipping completed runs.
   session_budget_hours: 11.0

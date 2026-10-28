@@ -49,3 +49,8 @@ kaggle/*/build/
 !outputs/posthoc/attrib_1.log
 !outputs/posthoc/attrib_2.log
 !outputs/posthoc/attrib_recheck_summary.json
+!outputs/trees/s1/
+!outputs/trees/s2/
+!outputs/trees/s3/
+!outputs/trees/s4/
+outputs/trees/s*/*.log

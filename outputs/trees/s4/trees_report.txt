@@ -1,0 +1,52 @@
+========================================================================================================================
+Tree baselines, shard 4/4
+generated 2026-10-27T20:45:50Z | runs 18 | not done: 0
+========================================================================================================================
+
+SOURCE VAL (mean±std over seeds) and fit time
+    B3 rf   cic2017__a_family        seeds 2  argmax 0.9625±0.0009  LA 0.7874±0.0006  fit 4.0 min
+    B3 rf   cic2018__a_family        seeds 1  argmax 0.9724  LA 0.8733  fit 3.8 min
+    B3 rf   nf_cic2018__b_binary     seeds 1  argmax 0.9790  LA 0.9757  fit 3.5 min
+    B3 rf   nf_cic2018__b_family     seeds 1  argmax 0.9425  LA 0.8459  fit 1.7 min
+    B3 rf   nf_ton__b_binary         seeds 1  argmax 0.9028  LA 0.8985  fit 2.8 min
+    B3 rf   nf_ton__b_family         seeds 2  argmax 0.9235±0.0003  LA 0.8906±0.0002  fit 2.5 min
+    B4 xgb  cic2017__a_family        seeds 1  argmax 0.9716  LA 0.9186  fit 1.9 min  best iter 182
+    B4 xgb  cic2018__a_family        seeds 3  argmax 0.9817±0.0012  LA 0.9015±0.0010  fit 2.1 min  best iter 168
+    B4 xgb  nf_cic2018__b_binary     seeds 1  argmax 0.9801  LA 0.9798  fit 0.9 min  best iter 299
+    B4 xgb  nf_cic2018__b_family     seeds 2  argmax 0.9472±0.0009  LA 0.9145±0.0025  fit 0.7 min  best iter 110
+    B4 xgb  nf_ton__b_binary         seeds 1  argmax 0.9077  LA 0.9037  fit 0.9 min  best iter 299
+    B4 xgb  nf_ton__b_family         seeds 1  argmax 0.9295  LA 0.8911  fit 2.1 min  best iter 297
+    B4 xgb  nf_unsw__b_binary        seeds 1  argmax 0.9999  LA 0.9999  fit 0.3 min  best iter 149
+
+TEST (macro-F1 / balanced accuracy / accuracy; binary + PR-AUC [prevalence]; family [chance]); ID = in-domain
+    B3 rf   argmax cic2017__a_family        cic2017 (ID): 0.9495±0.0008 / 0.9617±0.0007 / 0.9990±0.0000 [chance 0.1667] | cic2018: 0.1769±0.0001 / 0.1825±0.0000 / 0.7995±0.0000 [chance 0.1667]
+    B3 rf   la     cic2017__a_family        cic2017 (ID): 0.7074±0.0005 / 0.9913±0.0006 / 0.9853±0.0001 [chance 0.1667] | cic2018: 0.2586±0.0086 / 0.4403±0.0920 / 0.5242±0.0018 [chance 0.1667]
+    B3 rf   argmax cic2018__a_family        cic2018 (ID): 0.9546 / 0.9592 / 0.9995 [chance 0.1667] | cic2017: 0.1641 / 0.1720 / 0.8414 [chance 0.1667]
+    B3 rf   la     cic2018__a_family        cic2018 (ID): 0.8384 / 0.9955 / 0.9932 [chance 0.1667] | cic2017: 0.1912 / 0.3829 / 0.5666 [chance 0.1667]
+    B3 rf   argmax nf_cic2018__b_binary     nf_cic2018 (ID): 0.9833 / 0.9841 / 0.9946, PR-AUC 0.9861 [prev 0.0893] | nf_unsw: 0.4885 / 0.5058 / 0.9119, PR-AUC 0.1100 [prev 0.0891] | nf_ton: 0.2558 / 0.5235 / 0.2789, PR-AUC 0.8369 [prev 0.7679]
+    B3 rf   la     nf_cic2018__b_binary     nf_cic2018 (ID): 0.9664 / 0.9821 / 0.9887, PR-AUC 0.9861 [prev 0.0893] | nf_unsw: 0.4643 / 0.4716 / 0.7128, PR-AUC 0.1100 [prev 0.0891] | nf_ton: 0.4413 / 0.5651 / 0.4448, PR-AUC 0.8369 [prev 0.7679]
+    B3 rf   argmax nf_cic2018__b_family     nf_cic2018 (ID): 0.8744 / 0.9425 / 0.9998 [chance 0.2000] | nf_ton: 0.0764 / 0.1998 / 0.2355 [chance 0.2000]
+    B3 rf   la     nf_cic2018__b_family     nf_cic2018 (ID): 0.8062 / 0.9986 / 0.9944 [chance 0.2000] | nf_ton: 0.1734 / 0.2213 / 0.4884 [chance 0.2000]
+    B3 rf   argmax nf_ton__b_binary         nf_ton (ID): 0.7958 / 0.8660 / 0.8271, PR-AUC 0.9881 [prev 0.7679] | nf_unsw: 0.4769 / 0.5001 / 0.9109, PR-AUC 0.0709 [prev 0.0891] | nf_cic2018: 0.4763 / 0.4973 / 0.9046, PR-AUC 0.1613 [prev 0.0893]
+    B3 rf   la     nf_ton__b_binary         nf_ton (ID): 0.8685 / 0.8980 / 0.8993, PR-AUC 0.9881 [prev 0.7679] | nf_unsw: 0.4465 / 0.4361 / 0.7636, PR-AUC 0.0709 [prev 0.0891] | nf_cic2018: 0.6148 / 0.5950 / 0.8987, PR-AUC 0.1613 [prev 0.0893]
+    B3 rf   argmax nf_ton__b_family         nf_ton (ID): 0.8515±0.0001 / 0.8945±0.0001 / 0.8257±0.0003 [chance 0.2000] | nf_cic2018: 0.1909±0.0000 / 0.1996±0.0000 / 0.9126±0.0002 [chance 0.2000]
+    B3 rf   la     nf_ton__b_family         nf_ton (ID): 0.8973±0.0001 / 0.9562±0.0000 / 0.9436±0.0000 [chance 0.2000] | nf_cic2018: 0.1769±0.0028 / 0.1711±0.0050 / 0.7427±0.0052 [chance 0.2000]
+    B4 xgb  argmax cic2017__a_family        cic2017 (ID): 0.9515 / 0.9709 / 0.9993 [chance 0.1667] | cic2018: 0.1709 / 0.1790 / 0.7989 [chance 0.1667]
+    B4 xgb  la     cic2017__a_family        cic2017 (ID): 0.8675 / 0.9928 / 0.9973 [chance 0.1667] | cic2018: 0.2102 / 0.2060 / 0.8069 [chance 0.1667]
+    B4 xgb  argmax cic2018__a_family        cic2018 (ID): 0.9635±0.0009 / 0.9537±0.0016 / 0.9999±0.0000 [chance 0.1667] | cic2017: 0.2680±0.0018 / 0.2534±0.0032 / 0.8654±0.0017 [chance 0.1667]
+    B4 xgb  la     cic2018__a_family        cic2018 (ID): 0.8484±0.0004 / 0.9992±0.0000 / 0.9972±0.0001 [chance 0.1667] | cic2017: 0.2629±0.0075 / 0.2674±0.0023 / 0.8434±0.0059 [chance 0.1667]
+    B4 xgb  argmax nf_cic2018__b_binary     nf_cic2018 (ID): 0.9883 / 0.9846 / 0.9962, PR-AUC 0.9873 [prev 0.0893] | nf_unsw: 0.4848 / 0.5040 / 0.9116, PR-AUC 0.1061 [prev 0.0891] | nf_ton: 0.3109 / 0.5433 / 0.3213, PR-AUC 0.7310 [prev 0.7679]
+    B4 xgb  la     nf_cic2018__b_binary     nf_cic2018 (ID): 0.9845 / 0.9846 / 0.9949, PR-AUC 0.9873 [prev 0.0893] | nf_unsw: 0.4907 / 0.5066 / 0.9111, PR-AUC 0.1061 [prev 0.0891] | nf_ton: 0.3185 / 0.5345 / 0.3258, PR-AUC 0.7310 [prev 0.7679]
+    B4 xgb  argmax nf_cic2018__b_family     nf_cic2018 (ID): 0.8695±0.0018 / 0.9297±0.0014 / 0.9998±0.0000 [chance 0.2000] | nf_ton: 0.0795±0.0000 / 0.2012±0.0000 / 0.2361±0.0000 [chance 0.2000]
+    B4 xgb  la     nf_cic2018__b_family     nf_cic2018 (ID): 0.8237±0.0010 / 0.9977±0.0000 / 0.9985±0.0001 [chance 0.2000] | nf_ton: 0.1492±0.0011 / 0.2312±0.0013 / 0.3148±0.0012 [chance 0.2000]
+    B4 xgb  argmax nf_ton__b_binary         nf_ton (ID): 0.8163 / 0.8795 / 0.8473, PR-AUC 0.9900 [prev 0.7679] | nf_unsw: 0.4767 / 0.5000 / 0.9109, PR-AUC 0.0520 [prev 0.0891] | nf_cic2018: 0.4761 / 0.4969 / 0.9037, PR-AUC 0.0671 [prev 0.0893]
+    B4 xgb  la     nf_ton__b_binary         nf_ton (ID): 0.8855 / 0.9084 / 0.9138, PR-AUC 0.9900 [prev 0.7679] | nf_unsw: 0.4768 / 0.5000 / 0.9109, PR-AUC 0.0520 [prev 0.0891] | nf_cic2018: 0.4749 / 0.4936 / 0.8971, PR-AUC 0.0671 [prev 0.0893]
+    B4 xgb  argmax nf_ton__b_family         nf_ton (ID): 0.8668 / 0.9056 / 0.8470 [chance 0.2000] | nf_cic2018: 0.1909 / 0.1995 / 0.9126 [chance 0.2000]
+    B4 xgb  la     nf_ton__b_family         nf_ton (ID): 0.8924 / 0.9618 / 0.9505 [chance 0.2000] | nf_cic2018: 0.1895 / 0.1968 / 0.9002 [chance 0.2000]
+    B4 xgb  argmax nf_unsw__b_binary        nf_unsw (ID): 0.9999 / 0.9999 / 1.0000, PR-AUC 1.0000 [prev 0.0891] | nf_ton: 0.1898 / 0.4989 / 0.2325, PR-AUC 0.7080 [prev 0.7679] | nf_cic2018: 0.4695 / 0.4814 / 0.8727, PR-AUC 0.0588 [prev 0.0893]
+    B4 xgb  la     nf_unsw__b_binary        nf_unsw (ID): 0.9999 / 0.9999 / 1.0000, PR-AUC 1.0000 [prev 0.0891] | nf_ton: 0.1972 / 0.4904 / 0.2343, PR-AUC 0.7080 [prev 0.7679] | nf_cic2018: 0.3001 / 0.2430 / 0.4225, PR-AUC 0.0588 [prev 0.0893]
+
+EFFICIENCY (seed 0, first config per input shape; latency = ms per 1,000 flows)
+    rf   46/5  nodes 15,260,892  leaves 7,630,546  comparisons/flow 2356.1  size 1513.7 MiB  CPU1 batch 31.4  CPU all batch 87.1  CPU1 single 12897.9  fit 2.5 min
+
+TreeSHAP time per test set: rf mean 218s, xgb mean 4s

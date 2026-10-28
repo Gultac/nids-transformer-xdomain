@@ -1,6 +1,6 @@
 # Training settings shared by the pilot and the experiment grid (docs/SPLIT_PLAN.md sections 1, 5, 7, 9).
 # Kernels embed this file verbatim (scripts/build_kernel.py) and copy it, with its SHA-256, into their output.
-version: 4
+version: 5
 
 # Inputs: kernel outputs of nids-xdomain-clean (cleaning v3) and nids-xdomain-splits (v1). Every file is checked
 # against these SHA-256 values before use.
@@ -188,3 +188,19 @@ posthoc:
   # v3: [recheck] = section 10.7 ranking-stability re-check.
   parts: [recheck]
   recheck: {seeds: [0], samples: 2000}
+
+# Post-hoc robustness experiments (docs/SPLIT_PLAN.md section 11, pre-registered 2026-10-28). New keys only.
+# E1: BBSE label-shift correction of the saved T1/B1c/B2c (grid) and B3/B4 (trees) models, training-free.
+e1:
+  nn_blocks: [T1, B1c, B2c]
+  tree_blocks: [B3, B4]
+  cond_max: 1.0e+6          # cond(C) above this (or singular C): RLLS-style ridge towards w = 1
+  ridge: 1.0e-3
+# E2: alignment-weight sensitivity of T3 (MMD) / T4 (CORAL); lambda = 1 is the existing week-2 runs.
+e2:
+  lambdas: [0.1, 0.3, 3.0]
+  seeds: [0, 1, 2]
+  da:
+    - {block: T3, model: transformer, loss: ce, align: mmd, settings_from: H1}
+    - {block: T4, model: transformer, loss: ce, align: coral, settings_from: H1}
+  session_budget_hours: 9.0  # session 1 must end before the quota runs out (section 11, E2 cost)

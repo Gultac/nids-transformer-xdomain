@@ -1,0 +1,14 @@
+{
+  "id": "gltaczeynalzade/nids-xdomain-bbse-trees",
+  "title": "nids-xdomain-bbse-trees",
+  "code_file": "bbse.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": ["gltaczeynalzade/nids-xdomain-clean", "gltaczeynalzade/nids-xdomain-splits", "gltaczeynalzade/nids-xdomain-trees-1", "gltaczeynalzade/nids-xdomain-trees-2", "gltaczeynalzade/nids-xdomain-trees-3", "gltaczeynalzade/nids-xdomain-trees-4"]
+}

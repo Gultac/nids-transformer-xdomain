@@ -62,10 +62,11 @@ class RunResult:
 
 def fit(model, xs, ys, xv, yv, n_classes: int, prior: np.ndarray, cfg: dict, *, loss: str, align: str | None = None,
         xt_pool: torch.Tensor | None = None, max_epochs: int | None = None, seed: int = 0, lr: float | None = None,
-        domain_clf: torch.nn.Module | None = None, log=print) -> RunResult:
+        domain_clf: torch.nn.Module | None = None, lam: float | None = None, log=print) -> RunResult:
     """align: None (DG), "mmd" / "coral" (loss weight lambda with linear warm-up), or "dann" (needs `domain_clf`:
     domain BCE through a gradient reversal layer with coefficient grl_lambda(p), p = step / (max_epochs x steps per
-    epoch); the domain classifier is trained by the same optimizer and restored to its best-epoch state)."""
+    epoch); the domain classifier is trained by the same optimizer and restored to its best-epoch state).
+    `lam` overrides cfg da.lambda for MMD/CORAL (E2 sensitivity runs, SPLIT_PLAN section 11)."""
     tc, device = cfg["training"], xs.device
     amp = tc["amp"] and device.type == "cuda"
     tau = cfg["loss"]["logit_adjustment_tau"] if loss == "la" else 0.0
@@ -83,7 +84,8 @@ def fit(model, xs, ys, xv, yv, n_classes: int, prior: np.ndarray, cfg: dict, *, 
         if dann:
             dom = torch.cat([torch.zeros(bs, device=device), torch.ones(tbs, device=device)])
         else:
-            align_fn, lam, warm = ALIGN[align], cfg["da"]["lambda"], cfg["da"]["warmup_epochs"]
+            align_fn, warm = ALIGN[align], cfg["da"]["warmup_epochs"]
+            lam = cfg["da"]["lambda"] if lam is None else lam
     max_epochs = max_epochs or tc["max_epochs"]
     total_steps, step = max_epochs * math.ceil(n / bs), 0
     res, best_state, best_dom, bad = RunResult(), None, None, 0

@@ -142,6 +142,56 @@ grid-dann-smoke: grid-dann-build
 grid-dann: grid-dann-build
 	OUT_SUBDIR=grid FILE_PATTERN='$(GRID_DANN_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/grid_dann/build outputs/grid_dann
 
+# ---- Section 11 robustness experiments. E1: BBSE on the saved models (nn: GPU, trees: CPU); E2: lambda sensitivity
+.PHONY: bbse-build bbse-nn-smoke bbse-trees-smoke bbse-nn bbse-trees e2-build e2-smoke e2 robust
+BBSE_NN_FILES ?= bbse_nn_summary\.json$$
+BBSE_TREES_FILES ?= bbse_trees_summary\.json$$
+E2_FILES ?= (grid_report\.txt|grid_summary\.json|selection_w1\.json)$$
+E2_SMOKE_ENV = NIDSX_INPUT=$(CURDIR)/.smoke/w2_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 GRID_OUT=$(CURDIR)/.smoke/e2
+
+bbse-build:
+	$(PY) scripts/build_kernel.py kaggle/bbse_nn configs/train.yaml src/nidsx
+	$(PY) scripts/build_kernel.py kaggle/bbse_trees configs/train.yaml src/nidsx
+
+# Needs grid-smoke and grid-w2-smoke (saved smoke models), then a resume check (must skip every model).
+bbse-nn-smoke: bbse-build
+	rm -rf .smoke/bbse_nn_input .smoke/bbse_nn && mkdir -p .smoke/bbse_nn_input/nids-xdomain-grid-w1 .smoke/bbse_nn_input/nids-xdomain-grid-w2
+	cp -R .smoke/pilot/input/. .smoke/bbse_nn_input/
+	cp -R .smoke/grid .smoke/bbse_nn_input/nids-xdomain-grid-w1/grid
+	cp -R .smoke/grid_w2 .smoke/bbse_nn_input/nids-xdomain-grid-w2/grid
+	NIDSX_INPUT=$(CURDIR)/.smoke/bbse_nn_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 BBSE_OUT=$(CURDIR)/.smoke/bbse_nn $(PY) kaggle/bbse_nn/build/bbse.py
+	NIDSX_INPUT=$(CURDIR)/.smoke/bbse_nn_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 NIDSX_SMOKE_ROWS=600 BBSE_OUT=$(CURDIR)/.smoke/bbse_nn $(PY) kaggle/bbse_nn/build/bbse.py 2>&1 | grep -E "bbse nn:"
+
+# Needs trees-smoke (smoke tree runs with model.ubj), on the same pilot smoke inputs.
+bbse-trees-smoke: bbse-build
+	rm -rf .smoke/bbse_trees_input .smoke/bbse_trees && mkdir -p .smoke/bbse_trees_input
+	cp -R .smoke/pilot/input/. .smoke/bbse_trees_input/
+	for i in 1 2 3 4; do mkdir -p .smoke/bbse_trees_input/nids-xdomain-trees-$$i && cp -R .smoke/trees/s$$i .smoke/bbse_trees_input/nids-xdomain-trees-$$i/trees; done
+	NIDSX_INPUT=$(CURDIR)/.smoke/bbse_trees_input NIDSX_SKIP_SHA=1 NIDSX_SMOKE=1 BBSE_OUT=$(CURDIR)/.smoke/bbse_trees $(PY) kaggle/bbse_trees/build/bbse.py
+
+bbse-nn: bbse-build
+	OUT_SUBDIR=bbse FILE_PATTERN='$(BBSE_NN_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/bbse_nn/build outputs/bbse
+
+bbse-trees: bbse-build
+	OUT_SUBDIR=bbse FILE_PATTERN='$(BBSE_TREES_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/bbse_trees/build outputs/bbse
+
+e2-build:
+	$(PY) scripts/build_kernel.py kaggle/e2 configs/train.yaml src/nidsx
+
+# CPU run on the week-2 smoke inputs, then a resume check. Needs grid-w2-smoke.
+e2-smoke: e2-build
+	rm -rf .smoke/e2
+	$(E2_SMOKE_ENV) $(PY) kaggle/e2/build/grid.py
+	$(E2_SMOKE_ENV) $(PY) kaggle/e2/build/grid.py 2>&1 | grep -E "runs to do|already complete"
+	@echo "E2 run folders: $$(ls .smoke/e2/runs | wc -l)"
+
+e2: e2-build
+	OUT_SUBDIR=grid FILE_PATTERN='$(E2_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/e2/build outputs/e2
+
+# Local: E1/E2 statistics, Tables 10/11, Fig 8 (needs outputs/bbse and outputs/e2)
+robust:
+	PYTHONPATH=src $(PY) -m nidsx.robust --out outputs
+
 # ---- target-statistics standardization (SPLIT_PLAN section 10.5): inference only, both grid outputs attached
 .PHONY: adapt-build adapt-smoke adapt
 ADAPT_FILES ?= (adapt_report\.txt|adapt_summary\.json)$$

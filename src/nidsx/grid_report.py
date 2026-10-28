@@ -34,8 +34,9 @@ def reference_levels(test: dict) -> dict:
 
 
 def _key(spec: dict) -> str:
-    """Config key of a run: source__task, plus __to_<target> for DA runs."""
-    return f"{spec['source']}__{spec['task']}" + (f"__to_{spec['target']}" if spec.get("target") else "")
+    """Config key of a run: source__task, plus __to_<target> for DA runs and __lam<lambda> for E2 runs."""
+    return (f"{spec['source']}__{spec['task']}" + (f"__to_{spec['target']}" if spec.get("target") else "")
+            + (f"__lam{spec['lambda']:g}" if spec.get("lambda") is not None else ""))
 
 
 def write_report(cfg: dict, out: Path, status: dict, runtime: float, runs: list[dict] | None = None,

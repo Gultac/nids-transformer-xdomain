@@ -1,0 +1,18 @@
+Attribution ranking stability (docs/SPLIT_PLAN.md section 10.7): seed 0, 200 vs 2000 samples, same rows and background
+
+    model units    rho 200 vs 2000 (median / min)   top-10 overlap (median / min)   rho seed0 vs seed1 at 200 (median / min)   completeness 200 -> 2000 (median)
+    T1       17                 0.997 / 0.991                  10.0 / 9                         0.758 / 0.488                   0.271 -> 0.085
+    B1c      17                 1.000 / 0.998                  10.0 / 9                         0.846 / 0.713                   0.111 -> 0.035
+    B2c      17                 0.996 / 0.990                  10.0 / 9                         0.904 / 0.811                   0.253 -> 0.081
+
+Importance change (cross - in-domain), seed 0, Spearman between 200- and 2000-sample versions:
+    T1    median 0.991, min 0.963 (n = 10 directions)
+    B1c   median 0.999, min 0.996 (n = 10 directions)
+    B2c   median 0.996, min 0.985 (n = 10 directions)
+
+Lowest-stability units (rho 200 vs 2000):
+    B2c  nf_cic2018/b_binary on nf_cic2018: rho 0.990, top-10 overlap 9/10
+    T1   nf_cic2018/b_binary on nf_unsw: rho 0.991, top-10 overlap 10/10
+    T1   nf_ton/b_family on nf_cic2018: rho 0.991, top-10 overlap 10/10
+    B2c  nf_ton/b_family on nf_cic2018: rho 0.992, top-10 overlap 10/10
+    B2c  nf_ton/b_family on nf_ton: rho 0.992, top-10 overlap 10/10

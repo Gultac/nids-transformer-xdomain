@@ -58,3 +58,5 @@ outputs/trees/s*/*.log
 !outputs/tables/*
 !outputs/linking/
 !outputs/linking/*
+!outputs/posthoc/stability_report.txt
+!outputs/posthoc/stability_summary.json

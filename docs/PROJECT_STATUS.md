@@ -12,7 +12,7 @@
 - the paired tests and the supplementary Friedman T1/T3/T4;
 - the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1).
 
-Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU about 15.9 h used of 30 (resets 2026-10-31).
+Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU 15.88 h used of 30 (resets 2026-10-31).
 
 Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
 
@@ -73,6 +73,11 @@ The claims are the author's wording. Each is followed by the committed evidence 
 - **Ranking agreement, in-domain vs cross-domain** (Spearman of seed-averaged importance, median over the 10 directions): T1 0.86, B1c 0.61, B2c 0.67, B3 0.92, B4 0.81. Top-10 overlap: 8/10 for T1, B3 and B4; 6/10 for B1c and B2c.
 - **T1 attention rollout vs expected gradients:** Spearman median 0.82 (0.48–0.92).
 - **Completeness error** at 200 samples (median relative error per model and test set): T1 0.27, B1c 0.12, B2c 0.25. Ranking stability is in SPLIT_PLAN §10.7 and below.
+- **Ranking stability re-check** (SPLIT_PLAN §10.7, posthoc v3: seed 0, 51 model/test-set units, 2,000 vs 200 samples, 0.45 quota hours; `outputs/posthoc/stability_report.txt`):
+  - Spearman between the 200- and 2,000-sample importances: median 0.997 (T1), 1.000 (B1c), 0.996 (B2c); minimum 0.990 over all units. Top-10 overlap is at least 9/10 everywhere.
+  - Importance change (cross-domain minus in-domain): Spearman ≥ 0.963.
+  - Completeness error falls from 0.27 / 0.11 / 0.25 to 0.085 / 0.035 / 0.081.
+  - Seed-to-seed Spearman at 200 samples is lower (median 0.76 / 0.85 / 0.90, minimum 0.49). So **Monte-Carlo noise is negligible for the rankings**; the variation that matters comes from training seeds, which the seed-averaged importances already account for.
 
 **P3 near-duplicates** (posthoc v1; exact nearest neighbour from test to the train sample; ε = 1st percentile of nearest-neighbour distances within train):
 - **0 exact duplicates** between test and train in all 7 configs, which confirms the cleaning.

@@ -46,10 +46,16 @@
 | §8.2 trees | pr_auc | Wilcoxon | B4 | cross-domain | 6 | -0.1005 | 0/6 | 0.0312 | 0.1250 | 0 / 1 of 6 |
 | §8.2 trees | pr_auc | Friedman | T1/B3/B4 | in-domain | 3 | ranks T1 2.67, B3 2.33, B4 1.00 | – | 0.0970 | 0.0970 | – |
 | §8.2 trees | pr_auc | Friedman | T1/B3/B4 | cross-domain | 6 | ranks T1 1.17, B3 2.00, B4 2.83 | – | 0.0155 | **0.0310** | – |
+| §10.8 DANN | macro_f1 | Wilcoxon | T5 | in-domain | 10 | -0.0121 | 3/10 | 0.1309 | 0.2617 | 0 / 1 of 10 |
+| §10.8 DANN | macro_f1 | Wilcoxon | T5 | cross-domain | 10 | -0.0526 | 3/10 | 0.1934 | 0.2617 | 0 / 0 of 10 |
+| §10.8 DANN | pr_auc | Wilcoxon | T5 | in-domain | 6 | -0.0026 | 0/6 | 0.0312 | 0.0625 | 0 / 3 of 6 |
+| §10.8 DANN | pr_auc | Wilcoxon | T5 | cross-domain | 6 | +0.0020 | 2/6 | 1.0000 | 1.0000 | 0 / 0 of 6 |
 | §8.1 supplementary | pr_auc | Friedman | T1/T3/T4 | cross-domain | 6 | ranks T1 1.00, T3 2.33, T4 2.67 | – | 0.0094 | **0.0188** | – |
 | §8.1 supplementary | macro_f1 | Friedman | T1/T3/T4 | cross-domain | 10 | ranks T1 1.70, T3 2.00, T4 2.30 | – | 0.4066 | 0.4066 | – |
+| §10.8 DANN (A) | pr_auc | Friedman | T1/T3/T4/T5 | cross-domain | 6 | ranks T1 1.33, T3 2.83, T4 3.17, T5 2.67 | – | 0.0719 | 0.1438 | – |
+| §10.8 DANN (A) | macro_f1 | Friedman | T1/T3/T4/T5 | cross-domain | 10 | ranks T1 2.00, T3 2.60, T4 2.80, T5 2.60 | – | 0.5399 | 0.5399 | – |
 
 - Across-cell tests: two-sided exact Wilcoxon signed-rank on per-cell seed means; Friedman omnibus over models (mean rank, 1 = best). Per-cell tests: paired t-tests over 5 seeds; the last column counts cells with Holm-adjusted p < 0.05 by direction of the difference.
-- Holm–Bonferroni within each (family, metric, level); the families were pre-registered separately (docs/SPLIT_PLAN.md §8.1, §8.2, §10.5). Bold: Holm-adjusted p < 0.05.
+- Holm–Bonferroni within each (family, metric, level); the families were pre-registered separately (docs/SPLIT_PLAN.md §8.1, §8.2, §10.5, §10.8). Bold: Holm-adjusted p < 0.05.
 - §10.5 rows: B = target-statistics standardization, T1 column = source standardization of the same model.
 - Markdown shows macro-F1 and PR-AUC; the CSV also has balanced accuracy.

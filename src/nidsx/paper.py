@@ -20,7 +20,8 @@ import numpy as np  # noqa: E402
 
 from .stats import CONFIGS, Results, tree_runs  # noqa: E402
 
-GRID = [Path("outputs/grid_w1/grid_summary.json"), Path("outputs/grid_w2/grid_summary.json")]
+GRID = [Path("outputs/grid_w1/grid_summary.json"), Path("outputs/grid_w2/grid_summary.json"),
+        Path("outputs/grid_dann/grid_summary.json")]
 TREES = [Path(f"outputs/trees/s{i}/trees_summary.json") for i in range(1, 5)]
 TREE_RULE = Path("outputs/trees/trees_loss_rule.json")
 
@@ -31,11 +32,11 @@ TASK = {"a_family": "A, 6 families", "b_binary": "B, binary", "b_family": "B, 5 
 SHAPE = {"a_family": (61, 6), "b_binary": (46, 2), "b_family": (46, 5)}
 MAIN = ["T1", "B1c", "B2c", "B3", "B4"]
 NAME = {"T1": "Transformer (T1)", "T2": "Transformer, LA (T2)", "T3": "Transformer, CE + MMD (T3)",
-        "T4": "Transformer, CE + CORAL (T4)", "B1c": "MLP", "B2c": "CNN-LSTM", "B3": "Random Forest", "B4": "XGBoost"}
+        "T4": "Transformer, CE + CORAL (T4)", "T5": "Transformer, CE + DANN (T5)", "B1c": "MLP", "B2c": "CNN-LSTM", "B3": "Random Forest", "B4": "XGBoost"}
 # Okabe-Ito; markers make the models distinguishable without colour.
 COLOR = {"T1": "#0072B2", "B1c": "#E69F00", "B2c": "#D55E00", "B3": "#009E73", "B4": "#CC79A7"}
 MARKER = {"T1": "o", "B1c": "s", "B2c": "^", "B3": "D", "B4": "v"}
-DA_TARGET = {"T3", "T4"}
+DA_TARGET = {"T3", "T4", "T5"}
 
 
 def style():
@@ -125,7 +126,7 @@ def table1(d: Data, out: Path):
         "negative counter/timing values (scenario A).",
         "Splits: stratified 70/15/15 of the cleaned rows; train/val capped (benign 500k, 100k per family, "
         "water-filling); NF-CSE-CIC-IDS2018-v3 test sampled with fraction 0.757 for classes with at least 10,000 "
-        "test rows. DA pool: unlabeled target rows for T3/T4 and target standardization, disjoint from the test set.",
+        "test rows. DA pool: unlabeled target rows for T3/T4/T5 and target standardization, disjoint from the test set.",
         "Attack share: share of non-benign rows after cleaning (all families, including Other in scenario B)."])
 
 
@@ -200,7 +201,7 @@ def table4(d: Data, out: Path):
     for r in adapt:
         if r["block"] == "T1":
             tstd.setdefault((r["source"], r["task"], r["target"]), []).append(r)
-    blocks = ["T1", "T2", "T3", "T4"]
+    blocks = ["T1", "T2", "T3", "T4", "T5"]
     header = ["Metric", "Direction"] + [NAME[b] for b in blocks] + ["T1, target-statistics standardization"]
     rows = []
     for metric in ("macro_f1", "pr_auc"):
@@ -223,8 +224,9 @@ def table4(d: Data, out: Path):
             rows.append([metric, "mean in-domain (source test), same 10 directions"]
                         + [f"{idm[b]:.3f}" for b in blocks] + ["–"])
     write_table(out, "table4_da_ablation", header, rows, "Table 4. Adaptation ablation: cross-domain results", [
-        "T1: CE, no adaptation. T2: logit-adjusted CE. T3/T4: CE + MMD / CORAL with unlabeled target data from the DA "
-        "pool (one model per direction). Target-statistics standardization: the saved T1 models, inputs standardized "
+        "T1: CE, no adaptation. T2: logit-adjusted CE. T3/T4/T5: CE + MMD / CORAL / DANN with unlabeled target data "
+        "from the DA pool (one model per direction). T5 (DANN, §10.8) was added after the week-2 results, pre-registered "
+        "before it was run. Target-statistics standardization: the saved T1 models, inputs standardized "
         "with target-pool statistics instead of source-train statistics (training-free).",
         "Mean ± std over 5 seeds; macro-F1 over all 10 directions, PR-AUC over the 6 binary directions."])
 
@@ -268,7 +270,7 @@ def table5(d: Data, out: Path):
 
 def table6(out: Path):
     fams = [("§8.1", "outputs/stats/stats_summary.json"), ("§10.5 target-std vs source-std", "outputs/stats/adapt_stats_summary.json"),
-            ("§8.2 trees", "outputs/stats/trees_stats_summary.json")]
+            ("§8.2 trees", "outputs/stats/trees_stats_summary.json"), ("§10.8 DANN", "outputs/stats/dann_stats_summary.json")]
     header = ["Family", "Metric", "Test", "Comparison (B vs T1)", "Setting", "Cells", "Mean diff (B − T1)", "Cells B better",
               "p", "p Holm", "Holm-significant cells: B better / T1 better"]
     rows, md = [], []
@@ -297,12 +299,19 @@ def table6(out: Path):
              f"{t['p_holm']:.4f}", "–"]
         rows.append(r)
         md.append(r[:-2] + [("**" + r[-2] + "**") if t["p_holm"] < 0.05 else r[-2], r[-1]])
+    fr = json.loads(Path("outputs/stats/friedman_t1_t3_t4_t5.json").read_text())
+    for t in fr["tests"]:
+        r = ["§10.8 DANN (A)", t["metric"], "Friedman", "T1/T3/T4/T5", "cross-domain", t["n_cells"],
+             "ranks " + ", ".join(f"{b} {v:.2f}" for b, v in t["mean_rank"].items()), "–", f"{t['p']:.4f}",
+             f"{t['p_holm']:.4f}", "–"]
+        rows.append(r)
+        md.append(r[:-2] + [("**" + r[-2] + "**") if t["p_holm"] < 0.05 else r[-2], r[-1]])
     write_table(out, "table6_statistical_tests", header, rows, "Table 6. Statistical tests (summary)", [
         "Across-cell tests: two-sided exact Wilcoxon signed-rank on per-cell seed means; Friedman omnibus over models "
         "(mean rank, 1 = best). Per-cell tests: paired t-tests over 5 seeds; the last column counts cells with "
         "Holm-adjusted p < 0.05 by direction of the difference.",
         "Holm–Bonferroni within each (family, metric, level); the families were pre-registered separately "
-        "(docs/SPLIT_PLAN.md §8.1, §8.2, §10.5). Bold: Holm-adjusted p < 0.05.",
+        "(docs/SPLIT_PLAN.md §8.1, §8.2, §10.5, §10.8). Bold: Holm-adjusted p < 0.05.",
         "§10.5 rows: B = target-statistics standardization, T1 column = source standardization of the same model.",
         "Markdown shows macro-F1 and PR-AUC; the CSV also has balanced accuracy."], md)
 

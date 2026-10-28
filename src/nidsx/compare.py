@@ -15,8 +15,9 @@ import numpy as np
 SRC, TGT, TASK = "cic2017", "cic2018", "a_family"
 NN = [("T1", "Transformer, CE (DG)", None), ("T2", "Transformer, LA (DG)", None),
       ("T3", "Transformer, CE + MMD (DA)", TGT), ("T4", "Transformer, CE + CORAL (DA)", TGT),
+      ("T5", "Transformer, CE + DANN (DA)", TGT),
       ("B1c", "MLP, CE", None), ("B1", "MLP, LA", None), ("B2c", "CNN-LSTM, CE", None), ("B2", "CNN-LSTM, LA", None)]
-REPORTED = {"T1", "T3", "T4", "B1c", "B2c"}
+REPORTED = {"T1", "T3", "T4", "T5", "B1c", "B2c"}
 REFERENCE = [  # as reported in the abstract of Kilic & Sengul, IEEE Access 2026 (given by the author, 2026-10-27)
     ("Kilic & Sengul 2026: RF", "near-perfect", "≈ 0.90", "high", "0.127"),
     ("Kilic & Sengul 2026: XGBoost", "near-perfect", "≈ 0.90", "high", "0.119"),
@@ -92,7 +93,8 @@ def run(out: Path, grid: list[Path], trees: list[Path]):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--grid", nargs="+", default=["outputs/grid_w1/grid_summary.json", "outputs/grid_w2/grid_summary.json"])
+    ap.add_argument("--grid", nargs="+", default=["outputs/grid_w1/grid_summary.json", "outputs/grid_w2/grid_summary.json",
+                                                         "outputs/grid_dann/grid_summary.json"])
     ap.add_argument("--trees", nargs="+", default=[f"outputs/trees/s{i}/trees_summary.json" for i in range(1, 5)])
     a = ap.parse_args()
     run(Path(a.out), [Path(p) for p in a.grid], [Path(p) for p in a.trees])

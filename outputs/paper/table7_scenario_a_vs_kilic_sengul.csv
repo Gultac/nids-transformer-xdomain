@@ -3,6 +3,7 @@ Model,Reported variant,In-domain accuracy,In-domain macro-F1,Cross-dataset accur
 "Transformer, LA (DG)",no,0.973 ± 0.021,0.747 ± 0.012,0.761 ± 0.097,0.301 ± 0.072
 "Transformer, CE + MMD (DA)",yes,0.998 ± 0.000,0.941 ± 0.002,0.734 ± 0.034,0.303 ± 0.066
 "Transformer, CE + CORAL (DA)",yes,0.998 ± 0.000,0.942 ± 0.001,0.751 ± 0.058,0.274 ± 0.049
+"Transformer, CE + DANN (DA)",yes,0.998 ± 0.001,0.931 ± 0.010,0.716 ± 0.054,0.253 ± 0.016
 "MLP, CE",yes,0.998 ± 0.000,0.940 ± 0.000,0.798 ± 0.004,0.191 ± 0.003
 "MLP, LA",no,0.967 ± 0.005,0.712 ± 0.026,0.737 ± 0.040,0.182 ± 0.013
 "CNN-LSTM, CE",yes,0.998 ± 0.000,0.939 ± 0.001,0.800 ± 0.001,0.192 ± 0.006

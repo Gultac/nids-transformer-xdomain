@@ -685,6 +685,8 @@ Feature-importance rankings will support a claim in the Discussion. P2 used 200 
 - **Pessimistic:** every run uses all 30 epochs and each epoch costs 1.3 × CORAL's: ≈ 9.8 GPU hours, ≈ **5.4 session hours**.
 - Quota on 2026-10-28: 14.12 h left of 30, resetting 2026-10-31.
 
+**Outcome (2026-10-28; nothing above was changed after the run).** Kernel `nids-xdomain-grid-dann` v1: 50/50 runs, 2.32 session hours (below the central estimate). Results and wording are in PROJECT_STATUS §0.3. In short: no cross-domain difference between T5 and T1 is Holm-significant; the T1/T3/T4/T5 Friedman is not significant (PR-AUC p_Holm 0.14, macro-F1 0.54); the significant results are in-domain losses for T5 (balanced accuracy, Wilcoxon p_Holm 0.020); the domain-classifier accuracy at the best epoch is 0.435–0.498.
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

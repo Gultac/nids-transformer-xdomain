@@ -7,13 +7,14 @@
 **Stage (2026-10-28):** all planned experiments and analyses are done:
 - EDA, cleaning, splits and the pilot;
 - the week-1 and week-2 grids: 310 final GPU runs and 84 tuning runs;
+- T5 = transformer + CE + DANN: 50 GPU runs (SPLIT_PLAN §10.8, pre-registered before code; §0.3);
 - target-statistics standardization: 150 evaluations;
 - the tree baselines B3/B4: 70 CPU runs;
-- the paired tests, the supplementary Friedman T1/T3/T4 and the T1 vs B3/B4 family (SPLIT_PLAN §8.2);
+- the paired tests, the supplementary Friedman T1/T3/T4, the T1 vs B3/B4 family (SPLIT_PLAN §8.2) and the DANN families (§10.8);
 - the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1);
 - all paper tables and figures in `outputs/paper/` (§0.2).
 
-Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU 15.88 h used of 30 (resets 2026-10-31).
+Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU 18.20 h used of 30 (resets 2026-10-31).
 
 Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
 
@@ -31,7 +32,7 @@ The claims are the author's wording. Each is followed by the committed evidence 
    - Scenario B family tasks: all 8 cross-domain cells (T1, T2, B1, B2) and all 6 cells of T1/B1c/B2c are at or below chance (≤ 0.19 vs 0.20).
    - Binary PR-AUC is below the attack prevalence in 4/6 directions for B1c, 2/6 for B2c, and 4/6 for each of T3 and T4. For T1 it is 0/6.
    - *Precision note:* Scenario A cross-domain family macro-F1 is mostly **above** chance: 0.15–0.30 vs 0.167. T1 is 0.235 / 0.243, and B1c / B2c are 0.162–0.192. So "at or below chance" is exact for Scenario B families only; for Scenario A, "near chance" is accurate.
-3. **Three label-free adaptation methods (MMD, CORAL, target-statistics standardization) give no reliable gain and often cause negative transfer** (Friedman p = 0.006 for T1–T4 on cross-domain PR-AUC).
+3. **Four label-free adaptation methods (MMD, CORAL, DANN, target-statistics standardization) give no reliable gain over no adaptation; MMD, CORAL and target standardization often cause negative transfer, and DANN's effect is mixed across directions** (Friedman p = 0.006 for T1–T4 on cross-domain PR-AUC; DANN: §0.3). *Revised 2026-10-28 after T5; previously "Three label-free adaptation methods (MMD, CORAL, target-statistics standardization) give no reliable gain and often cause negative transfer".*
    - T3 and T4 beat T1 on PR-AUC in 0/6 binary directions. Wilcoxon raw p = 0.031, Holm p = 0.31.
    - On macro-F1, T3 is better in 3/10 and T4 in 4/10 directions; neither Wilcoxon is significant.
    - Per-direction t-tests that survive Holm all favour T1: T3 on nf_cic2018→unsw and →ton, and T4 on ton→nf_cic2018 family.
@@ -48,6 +49,7 @@ The claims are the author's wording. Each is followed by the committed evidence 
   - cross-domain **PR-AUC**: Holm **p = 0.019**, mean ranks T1 1.00, T3 2.33, T4 2.67;
   - cross-domain macro-F1: Holm p = 0.41, ranks 1.70 / 2.00 / 2.30.
   - So claim 3 holds on PR-AUC without relying on T2 (`outputs/stats/friedman_t1_t3_t4.txt`).
+  - **With DANN added** (§10.8 family A, T1/T3/T4/T5), the 4-way Friedman is **not significant**: PR-AUC p_Holm 0.14 (ranks T1 1.33, T5 2.67, T3 2.83, T4 3.17), macro-F1 p_Holm 0.54. T1 still has the best mean rank on both. The T1/T3/T4 result above is unchanged; the paper reports both.
 
 ## 0.1 Results added on 2026-10-28 (tree baselines and post-hoc analyses)
 
@@ -99,8 +101,23 @@ The claims are the author's wording. Each is followed by the committed evidence 
 
 `make paper` (`src/nidsx/paper.py`) rebuilds everything in `outputs/paper/` from committed result files only (grid, trees, adapt, stats, shift, posthoc, linking, cleaning, splits); no data or models are read.
 - **Style:** Okabe-Ito colours plus a distinct marker per model (T1 blue circle, MLP orange square, CNN-LSTM vermillion triangle, RF green diamond, XGBoost purple inverted triangle); cividis for heatmaps; figures 300-dpi PNG + PDF, 7.2 in wide.
-- **Tables (CSV + Markdown):** `table1_datasets`, `table2_label_mapping`, `table3a_main_macro_f1`, `table3b_main_pr_auc` (with chance, always-Benign and prevalence references), `table4_da_ablation` (T1/T2/T3/T4 + target-std), `table5_efficiency`, `table6_statistical_tests` (all families: §8.1, supplementary Friedman, §10.5, §8.2), `table7_scenario_a_vs_kilic_sengul`.
+- **Tables (CSV + Markdown):** `table1_datasets`, `table2_label_mapping`, `table3a_main_macro_f1`, `table3b_main_pr_auc` (with chance, always-Benign and prevalence references), `table4_da_ablation` (T1/T2/T3/T4/T5 + target-std), `table5_efficiency`, `table6_statistical_tests` (all families: §8.1, supplementary Friedman, §10.5, §8.2, §10.8), `table7_scenario_a_vs_kilic_sengul` (with T5).
 - **Figures:** `fig1_in_vs_cross_macro_f1` (mean 0.92–0.93 in-domain → 0.28–0.39 cross-domain for all five models), `fig2_t1_source_target_heatmap`, `fig3_pr_auc_vs_prevalence`, `fig4_efficiency_vs_cross_domain` (neural networks only; tree nodes/comparisons stay in Table 5), `fig5_t1_confusion_cic2017_to_cic2018` (in-domain and cross-domain side by side), `fig6_top_shifted_features`, `fig7_t1_importance_in_vs_cross` (coloured by KS D).
+
+## 0.3 T5 = transformer + CE + DANN (2026-10-28)
+
+SPLIT_PLAN §10.8, pre-registered in commit b894eea before any code. Kernel `nids-xdomain-grid-dann` v1: 50 runs, none failed, 2.32 session hours (estimate 3.3 central). Outputs: `outputs/grid_dann/`, `outputs/stats/dann_stats_report.txt`, `outputs/stats/friedman_t1_t3_t4_t5.txt`. It is a post-hoc addition to the paper, labelled as such.
+
+- **Cross-domain, means over directions:** macro-F1 T5 0.337 vs T1 0.390 (T3 0.324, T4 0.326); PR-AUC T5 0.391 vs T1 0.389 (T3 0.313, T4 0.320).
+- **Mixed per direction:** T5 has higher macro-F1 than T1 in 3/10 directions: unsw→nf_cic2018 (+0.203, 5/5 seeds), cic2017→cic2018 (+0.018), nf_cic2018→unsw (+0.006). It is much lower on nf_cic2018→ton binary (−0.330) and unsw→ton (−0.248). On PR-AUC it is higher in 2/6 (nf_cic2018→unsw 0.405 vs 0.241, 5/5 seeds; ton→unsw 0.213 vs 0.115).
+- **T5 vs T1 tests (§10.8 family B, Holm within the family):** no cross-domain difference is significant on any metric (Wilcoxon macro-F1 p_Holm 0.26, PR-AUC 1.00, balanced accuracy 0.43; no per-cell t-test survives Holm).
+- **In-domain cost, the only significant results:**
+  - balanced accuracy Wilcoxon across the 10 source tests: −0.024, T5 better in 1/10, p_Holm 0.020;
+  - nf_cic2018 family source test: macro-F1 −0.044 (p_Holm 0.002) and balanced accuracy −0.157 (p_Holm < 0.001);
+  - PR-AUC on 3 binary source tests: −0.001 to −0.006 (p_Holm < 0.05).
+- **PR-AUC below the attack prevalence** (binary cross-domain cells): T5 2/6 cells (14/30 runs), vs T1 0/6 (6/30), T3 4/6 (21/30) and T4 4/6 (21/30). The two cells are unsw→ton (0.730 vs 0.768) and unsw→nf_cic2018 (0.073 vs 0.089).
+- **Domain-classifier diagnostics:** at the best epoch, the training-batch domain accuracy is 0.435–0.498 per direction (mean over seeds), i.e. the classifier cannot separate source from target embeddings. The GRL coefficient at the best epoch is 0.56–0.99. So adversarial alignment reaches its own objective, but this does not translate into reliable target gains.
+- **Wording for the paper:** "DANN, like MMD and CORAL, gives no statistically reliable cross-domain gain over the non-adapted transformer. Its average PR-AUC equals T1's, but this hides large gains and losses in individual directions, and it costs in-domain balanced accuracy."
 
 ---
 
@@ -294,7 +311,7 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 | `gltaczeynalzade/nids-xdomain-pilot` | speed / convergence / efficiency pilot (GPU T4×2) | v1 | `outputs/pilot/` |
 | `gltaczeynalzade/nids-xdomain-grid-w1` | H1, H2, T1, T2, B1, B2 (GPU T4×2; models and predictions stay on Kaggle) | v1 | `outputs/grid_w1/` |
 | `gltaczeynalzade/nids-xdomain-grid-w2` | B1c, B2c, T3, T4, loss rule (GPU T4×2) | v1 | `outputs/grid_w2/` |
-| `gltaczeynalzade/nids-xdomain-grid-dann` | T5 = transformer + CE + DANN, 50 runs (SPLIT_PLAN §10.8; GPU T4×2; week-1 output attached for the selection) | not yet run | `outputs/grid_dann/` |
+| `gltaczeynalzade/nids-xdomain-grid-dann` | T5 = transformer + CE + DANN, 50 runs (SPLIT_PLAN §10.8; GPU T4×2; week-1 output attached for the selection) | v1 | `outputs/grid_dann/` |
 | `gltaczeynalzade/nids-xdomain-adapt` | target-statistics standardization, inference only (GPU) | v1 | `outputs/adapt/` |
 | `gltaczeynalzade/nids-xdomain-trees-1` … `-4` | B3 RF / B4 XGBoost + TreeSHAP, one shard each (CPU) | v1 | `outputs/trees/s1…s4/`, merged `outputs/trees/` (`make trees-report`) |
 | `gltaczeynalzade/nids-xdomain-shift` | P1 KS feature shift (CPU) | v1 | `outputs/shift/` |
@@ -308,7 +325,7 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 - **Pushing several kernels:** `scripts/push_queue.sh "<build dir>|<output dir>|<out subdir>|<file pattern>" ...` retries refused pushes, then waits for each kernel and downloads it. `scripts/kaggle_run.sh` uses `OUT_SUBDIR` to flatten `/kaggle/working/<subdir>/` into the output folder.
 - **Download stalls:** `kaggle kernels output` sometimes hangs or times out on kernels with many output files (grid-w2, posthoc, trees). In that case, download each file into a fresh folder with `--file-pattern '<name>$'`, under a timeout (`perl -e 'alarm 600; exec @ARGV' ...`).
 - **Local analysis modules** (no Kaggle):
-  - `python -m nidsx.stats` (paired tests; `--adapt`; `--friedman-t1-t3-t4`);
+  - `python -m nidsx.stats` (paired tests; `--adapt`; `--friedman-t1-t3-t4`; `--dann`, i.e. `make stats-dann`);
   - `nidsx.compare` (Scenario A table);
   - `nidsx.linking`;
   - `nidsx.stability` (§10.7);
@@ -319,6 +336,5 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 
 ## 7. Next steps
 
-0. **T5 (CE + DANN), SPLIT_PLAN §10.8** (pre-registered in commit b894eea before any code): kernel `nids-xdomain-grid-dann` is built and smoke-tested (`make grid-w2-smoke grid-dann-smoke`), not yet pushed. Then `make grid-dann`, `make stats-dann`, add T5 to Tables 4/6/7 and to the below-prevalence counts, and revise the claim-3 wording.
 1. **Paper write-up** along §0 and §0.1, using the wording precision notes in §0 and the tables/figures in `outputs/paper/` (§0.2).
 2. **Housekeeping:** `rmdir ~/Documents/nids-transformer-xdomain` (an empty folder left by the move). Before using `~/Projects/nids-cnn-lstm`, run `make setup` there.

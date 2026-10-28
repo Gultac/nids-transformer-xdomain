@@ -9,5 +9,5 @@
 | NF-CSE-CIC-IDS2018-v3 | B | 46 | 20,115,529 | 10,796,388 | 41,311 | 492,750 | 8,785,080 | 0.087 | 743,833 | 159,386 | 1,000,000 | 500,000 |
 
 - Other rows removed: dropped classes (PortScan, Heartbleed, Infiltration), known-invalid classes and rows with negative counter/timing values (scenario A).
-- Splits: stratified 70/15/15 of the cleaned rows; train/val capped (benign 500k, 100k per family, water-filling); NF-CSE-CIC-IDS2018-v3 test sampled with fraction 0.757 for classes with at least 10,000 test rows. DA pool: unlabeled target rows for T3/T4 and target standardization, disjoint from the test set.
+- Splits: stratified 70/15/15 of the cleaned rows; train/val capped (benign 500k, 100k per family, water-filling); NF-CSE-CIC-IDS2018-v3 test sampled with fraction 0.757 for classes with at least 10,000 test rows. DA pool: unlabeled target rows for T3/T4/T5 and target standardization, disjoint from the test set.
 - Attack share: share of non-benign rows after cleaning (all families, including Other in scenario B).

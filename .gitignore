@@ -54,3 +54,5 @@ kaggle/*/build/
 !outputs/trees/s3/
 !outputs/trees/s4/
 outputs/trees/s*/*.log
+!outputs/tables/
+!outputs/tables/*

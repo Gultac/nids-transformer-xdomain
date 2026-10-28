@@ -28,6 +28,12 @@ kaggle/*/build/
 !outputs/grid_dann/grid_report.txt
 !outputs/grid_dann/grid_summary.json
 !outputs/grid_dann/selection_w1.json
+!outputs/bbse/bbse_nn_summary.json
+!outputs/bbse/bbse_trees_summary.json
+!outputs/e2/grid_report.txt
+!outputs/e2/grid_summary.json
+!outputs/e2/selection_w1.json
+!outputs/stats/e1_e2_stats_summary.json
 !outputs/adapt/adapt_report.txt
 !outputs/adapt/adapt_summary.json
 !outputs/stats/stats_report.txt

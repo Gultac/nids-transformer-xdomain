@@ -189,3 +189,11 @@ posthoc-smoke: posthoc-build
 
 posthoc: posthoc-build
 	OUT_SUBDIR=posthoc FILE_PATTERN='$(POSTHOC_FILES)' KAGGLE=$(KAGGLE) scripts/kaggle_run.sh kaggle/posthoc/build outputs/posthoc
+
+# ---- Local analyses from committed outputs: tree test family (SPLIT_PLAN 8.2), paper tables and figures
+.PHONY: stats-trees paper
+stats-trees:
+	PYTHONPATH=src $(PY) -m nidsx.stats --summaries outputs/grid_w1/grid_summary.json outputs/grid_w2/grid_summary.json --trees outputs/trees/s1/trees_summary.json outputs/trees/s2/trees_summary.json outputs/trees/s3/trees_summary.json outputs/trees/s4/trees_summary.json --out outputs/stats
+
+paper:
+	PYTHONPATH=src $(PY) -m nidsx.paper --out outputs/paper

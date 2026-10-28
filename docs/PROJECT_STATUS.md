@@ -9,8 +9,9 @@
 - the week-1 and week-2 grids: 310 final GPU runs and 84 tuning runs;
 - target-statistics standardization: 150 evaluations;
 - the tree baselines B3/B4: 70 CPU runs;
-- the paired tests and the supplementary Friedman T1/T3/T4;
-- the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1).
+- the paired tests, the supplementary Friedman T1/T3/T4 and the T1 vs B3/B4 family (SPLIT_PLAN §8.2);
+- the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1);
+- all paper tables and figures in `outputs/paper/` (§0.2).
 
 Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU 15.88 h used of 30 (resets 2026-10-31).
 
@@ -57,7 +58,7 @@ The claims are the author's wording. Each is followed by the committed evidence 
   - Trees lower: nf_ton binary and family (B3 0.795 / 0.852 vs T1 0.847 / 0.891).
 - **Cross-domain macro-F1:** T1 has the highest mean of the five reported models (T1, B1c, B2c, B3, B4) in 5 of 10 directions, with 1 near-tie. B4 is highest on cic2018→cic2017 (0.271) and unsw→nf_cic2018 (0.466).
 - **Cross-domain PR-AUC:** T1 is highest in 4 of 6 binary directions. Below the attack prevalence: B3 3/6, B4 5/6.
-- The trees are **not in the §8.1 paired tests** (they were not pre-registered there). Testing T1 against B3/B4 would need its own pre-registered family.
+- The trees are not in the §8.1 families; they have their own pre-registered family (SPLIT_PLAN §8.2), results below.
 - **Efficiency:** seed 0, first config of each input shape. Tree size depends strongly on the config: RF has 34k nodes on nf_unsw binary but 15.3M (1.5 GB) on nf_ton family. CPU latency for a 1k batch on 1 thread: RF 18–40 ms, XGBoost 7–54 ms.
 
 **Scenario A table, cic2017→cic2018** (`outputs/tables/scenario_a_cic2017_to_cic2018.md`): accuracy and macro-F1 for every model, with the Kilic & Sengul (IEEE Access 2026) abstract values as reference rows and the protocol differences.
@@ -87,6 +88,19 @@ The claims are the author's wording. Each is followed by the committed evidence 
 **Linking** (`outputs/linking/`; descriptive):
 - **Feature D vs importance change, per direction:** median Spearman T1 0.24, B1c 0.03, B2c 0.10, B3 0.08, B4 0.13. 5 of 50 correlations survive Holm within their model, all positive (ρ 0.41–0.53).
 - **Mean D vs macro-F1 drop across the 10 directions:** T1 ρ = +0.13, p = 0.73 (pre-registered); other models −0.32 to −0.03. More shift does not predict a bigger drop at n = 10.
+
+**T1 vs B3/B4 tests** (SPLIT_PLAN §8.2, pre-registered in commit b7c0101 before running; `outputs/stats/trees_stats_report.txt`; Holm within this family only, §8.1 unchanged):
+- **Friedman T1/B3/B4, cross-domain:** macro-F1 p_Holm **0.041** (mean ranks T1 1.30, B4 2.20, B3 2.50); PR-AUC p_Holm **0.031** (T1 1.17, B3 2.00, B4 2.83). In-domain: not significant (macro-F1 p 0.37; ranks B4 1.57, B3 2.14, T1 2.29).
+- **Wilcoxon across cells** (macro-F1): cross-domain B3 − T1 −0.106 (1/10 cells B3 better, p 0.049, p_Holm 0.195); B4 − T1 −0.078 (2/10, p_Holm 0.32). Balanced accuracy, cross-domain B3: p_Holm 0.039. In-domain: no difference (mean diffs −0.008 / −0.001).
+- **Per cell** (macro-F1, 34 t-tests): Holm-significant cross-domain cells all favour T1 (nf_cic2018→ton binary: B3 and B4; nf_cic2018 family→ton: B3 and B4). In-domain, Holm-significant cells go both ways: trees better on cic2017 (B3), cic2018 (B4), nf_unsw, nf_cic2018 binary (B4) and nf_cic2018 family; T1 better on nf_ton binary and family (B3).
+- **Descriptive, PR-AUC below the attack prevalence** (seed-mean, 6 binary cross-domain cells; runs out of 30): T1 0/6 (6/30 runs), T3 4/6 (21), T4 4/6 (21), B1c 4/6 (20), B2c 2/6 (11), B3 3/6 (15), B4 5/6 (26).
+
+## 0.2 Paper tables and figures (2026-10-28)
+
+`make paper` (`src/nidsx/paper.py`) rebuilds everything in `outputs/paper/` from committed result files only (grid, trees, adapt, stats, shift, posthoc, linking, cleaning, splits); no data or models are read.
+- **Style:** Okabe-Ito colours plus a distinct marker per model (T1 blue circle, MLP orange square, CNN-LSTM vermillion triangle, RF green diamond, XGBoost purple inverted triangle); cividis for heatmaps; figures 300-dpi PNG + PDF, 7.2 in wide.
+- **Tables (CSV + Markdown):** `table1_datasets`, `table2_label_mapping`, `table3a_main_macro_f1`, `table3b_main_pr_auc` (with chance, always-Benign and prevalence references), `table4_da_ablation` (T1/T2/T3/T4 + target-std), `table5_efficiency`, `table6_statistical_tests` (all families: §8.1, supplementary Friedman, §10.5, §8.2), `table7_scenario_a_vs_kilic_sengul`.
+- **Figures:** `fig1_in_vs_cross_macro_f1` (mean 0.92–0.93 in-domain → 0.28–0.39 cross-domain for all five models), `fig2_t1_source_target_heatmap`, `fig3_pr_auc_vs_prevalence`, `fig4_efficiency_vs_cross_domain` (tree nodes/comparisons drawn hollow, different units), `fig5_t1_confusion_cic2017_to_cic2018` (in-domain and cross-domain side by side), `fig6_top_shifted_features`, `fig7_t1_importance_in_vs_cross` (coloured by KS D).
 
 ---
 
@@ -304,6 +318,5 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 
 ## 7. Next steps
 
-1. **Paper write-up** along §0 and §0.1, using the wording precision notes in §0.
-2. **Optional and not pre-registered yet:** a paired-test family for T1 vs B3/B4, needed only if the paper compares the transformer with the trees statistically.
-3. **Housekeeping:** `rmdir ~/Documents/nids-transformer-xdomain` (an empty folder left by the move). Before using `~/Projects/nids-cnn-lstm`, run `make setup` there.
+1. **Paper write-up** along §0 and §0.1, using the wording precision notes in §0 and the tables/figures in `outputs/paper/` (§0.2).
+2. **Housekeeping:** `rmdir ~/Documents/nids-transformer-xdomain` (an empty folder left by the move). Before using `~/Projects/nids-cnn-lstm`, run `make setup` there.

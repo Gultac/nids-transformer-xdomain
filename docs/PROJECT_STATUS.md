@@ -92,7 +92,7 @@ The claims are the author's wording. Each is followed by the committed evidence 
 **T1 vs B3/B4 tests** (SPLIT_PLAN §8.2, pre-registered in commit b7c0101 before running; `outputs/stats/trees_stats_report.txt`; Holm within this family only, §8.1 unchanged):
 - **Friedman T1/B3/B4, cross-domain:** macro-F1 p_Holm **0.041** (mean ranks T1 1.30, B4 2.20, B3 2.50); PR-AUC p_Holm **0.031** (T1 1.17, B3 2.00, B4 2.83). In-domain: not significant (macro-F1 p 0.37; ranks B4 1.57, B3 2.14, T1 2.29).
 - **Wilcoxon across cells** (macro-F1): cross-domain B3 − T1 −0.106 (1/10 cells B3 better, p 0.049, p_Holm 0.195); B4 − T1 −0.078 (2/10, p_Holm 0.32). Balanced accuracy, cross-domain B3: p_Holm 0.039. In-domain: no difference (mean diffs −0.008 / −0.001).
-- **Per cell** (macro-F1, 34 t-tests): Holm-significant cross-domain cells all favour T1 (nf_cic2018→ton binary: B3 and B4; nf_cic2018 family→ton: B3 and B4). In-domain, Holm-significant cells go both ways: trees better on cic2017 (B3), cic2018 (B4), nf_unsw, nf_cic2018 binary (B4) and nf_cic2018 family; T1 better on nf_ton binary and family (B3).
+- **Per cell** (macro-F1, 34 t-tests): Holm-significant cross-domain cells all favour T1 (nf_cic2018→ton binary: B3 and B4; nf_cic2018 family→ton: B3 and B4). In-domain, Holm-significant cells go both ways: trees better on cic2017 (B3), cic2018 (B4), nf_unsw (B3, B4; +0.0005), nf_cic2018 binary (B4) and nf_cic2018 family (B3, B4); T1 better than B3 on nf_ton binary, nf_ton family and nf_cic2018 binary.
 - **Descriptive, PR-AUC below the attack prevalence** (seed-mean, 6 binary cross-domain cells; runs out of 30): T1 0/6 (6/30 runs), T3 4/6 (21), T4 4/6 (21), B1c 4/6 (20), B2c 2/6 (11), B3 3/6 (15), B4 5/6 (26).
 
 ## 0.2 Paper tables and figures (2026-10-28)

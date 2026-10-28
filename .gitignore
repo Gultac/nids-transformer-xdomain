@@ -56,3 +56,5 @@ kaggle/*/build/
 outputs/trees/s*/*.log
 !outputs/tables/
 !outputs/tables/*
+!outputs/linking/
+!outputs/linking/*

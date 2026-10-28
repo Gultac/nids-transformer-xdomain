@@ -1,0 +1,20 @@
+{
+ "rf": {
+  "complete": true,
+  "mean_val_macro_f1": {
+   "argmax": 0.9544605713261315,
+   "la": 0.8962661130894043
+  },
+  "n_runs": 35,
+  "reported_rule": "argmax"
+ },
+ "xgb": {
+  "complete": true,
+  "mean_val_macro_f1": {
+   "argmax": 0.9598847754058921,
+   "la": 0.9302233703982369
+  },
+  "n_runs": 35,
+  "reported_rule": "argmax"
+ }
+}

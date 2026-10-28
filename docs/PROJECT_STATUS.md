@@ -4,7 +4,15 @@
 
 **Goal:** a lightweight transformer for flow-based intrusion detection, evaluated on more than in-distribution accuracy. The questions are how well it generalizes across datasets (cross-domain) and how it handles severe class imbalance. Rows that are duplicated or carry conflicting labels inflate in-distribution scores, so they are removed before any experiment.
 
-**Stage (2026-10-27):** EDA, cleaning, splits, pilot, the week-1 and week-2 grids (310 final GPU runs + 84 tuning runs), target-statistics standardization (150 evaluations) and the paired tests are done. Next: the post-hoc analyses (SPLIT_PLAN §10). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md).
+**Stage (2026-10-28):** all planned experiments and analyses are done:
+- EDA, cleaning, splits and the pilot;
+- the week-1 and week-2 grids: 310 final GPU runs and 84 tuning runs;
+- target-statistics standardization: 150 evaluations;
+- the tree baselines B3/B4: 70 CPU runs;
+- the paired tests and the supplementary Friedman T1/T3/T4;
+- the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1).
+
+Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU about 15.9 h used of 30 (resets 2026-10-31).
 
 Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
 
@@ -35,7 +43,45 @@ The claims are the author's wording. Each is followed by the committed evidence 
    - *Precision note:* T1 also has the best mean rank on macro-F1 (in-domain 1.71, cross-domain 1.40) and on cross-domain PR-AUC (1.33), but those Friedman tests are **not significant** (Holm p = 0.56 / 0.20 / 0.23). Exact wording: "significant only on balanced accuracy".
 5. **Dataset quality findings from cleaning:** §3 (cleaning decisions, duplicates and label conflicts), §5 (known invalid classes) and the cleaning report (`outputs/clean/cleaning_report.txt`).
 
-**Not yet in the evidence:** the tree baselines B3 (Random Forest) and B4 (XGBoost) from SPLIT_PLAN §5/§7 have not been run.
+- **Claim 3, supplementary test (2026-10-27).** Friedman over **T1 / T3 / T4 only** (without T2), as its own 2-test Holm family:
+  - cross-domain **PR-AUC**: Holm **p = 0.019**, mean ranks T1 1.00, T3 2.33, T4 2.67;
+  - cross-domain macro-F1: Holm p = 0.41, ranks 1.70 / 2.00 / 2.30.
+  - So claim 3 holds on PR-AUC without relying on T2 (`outputs/stats/friedman_t1_t3_t4.txt`).
+
+## 0.1 Results added on 2026-10-28 (tree baselines and post-hoc analyses)
+
+**Tree baselines B3 (Random Forest) / B4 (XGBoost)** (`outputs/trees/`; 4 CPU shards, 70 runs, none failed; SPLIT_PLAN §10.6):
+- **Loss rule:** argmax for both (source-val macro-F1: RF 0.955 vs 0.896 with post-hoc LA; XGBoost 0.960 vs 0.930).
+- **In-domain macro-F1:** the trees are within −0.05 to +0.03 of T1.
+  - Trees higher: Scenario A (cic2017 0.950 vs T1 0.940; cic2018 B4 0.963 vs 0.953) and nf_cic2018 family (0.87 vs 0.85).
+  - Trees lower: nf_ton binary and family (B3 0.795 / 0.852 vs T1 0.847 / 0.891).
+- **Cross-domain macro-F1:** T1 has the highest mean of the five reported models (T1, B1c, B2c, B3, B4) in 5 of 10 directions, with 1 near-tie. B4 is highest on cic2018→cic2017 (0.271) and unsw→nf_cic2018 (0.466).
+- **Cross-domain PR-AUC:** T1 is highest in 4 of 6 binary directions. Below the attack prevalence: B3 3/6, B4 5/6.
+- The trees are **not in the §8.1 paired tests** (they were not pre-registered there). Testing T1 against B3/B4 would need its own pre-registered family.
+- **Efficiency:** seed 0, first config of each input shape. Tree size depends strongly on the config: RF has 34k nodes on nf_unsw binary but 15.3M (1.5 GB) on nf_ton family. CPU latency for a 1k batch on 1 thread: RF 18–40 ms, XGBoost 7–54 ms.
+
+**Scenario A table, cic2017→cic2018** (`outputs/tables/scenario_a_cic2017_to_cic2018.md`): accuracy and macro-F1 for every model, with the Kilic & Sengul (IEEE Access 2026) abstract values as reference rows and the protocol differences.
+- **Cross-dataset accuracy** is 0.73–0.81 for every reported variant (RF with post-hoc LA: 0.51), against a **majority-class (always Benign) accuracy of 0.797**. High cross-dataset accuracy here means mostly predicting Benign.
+- **Cross-dataset macro-F1** (reported variants): T1 0.235, T3 0.303, T4 0.274, MLP 0.191, CNN-LSTM 0.192, RF 0.176, XGBoost 0.174. Chance is 0.167. Kilic & Sengul report RF 0.127 and XGBoost 0.119.
+
+**P1 feature shift** (`outputs/shift/`; KS D, source train vs target test, 100k rows per side):
+- **Mean D:** Scenario A 0.19 / 0.22; Scenario B 0.34–0.56. Features with D > 0.5: 13–31 per Scenario B direction, 0 in Scenario A.
+- **Most shifted features:** TTL (`MIN_TTL` / `MAX_TTL`, D 0.74–0.89) and retransmission counts (D 0.82–0.93) in Scenario B; `Fwd IAT Min` and `Fwd Packet Length Min` (D 0.32–0.46) in Scenario A.
+- **After target-statistics standardization**, mean D **rises** in Scenario A (0.19 → 0.41, 0.22 → 0.42) and changes by −0.12 to +0.11 in Scenario B. This is consistent with that method not helping (claim 3).
+
+**P2 attribution** (`outputs/posthoc/`; expected gradients for T1 / B1c / B2c, 105 models; TreeSHAP for B3 / B4):
+- **Ranking agreement, in-domain vs cross-domain** (Spearman of seed-averaged importance, median over the 10 directions): T1 0.86, B1c 0.61, B2c 0.67, B3 0.92, B4 0.81. Top-10 overlap: 8/10 for T1, B3 and B4; 6/10 for B1c and B2c.
+- **T1 attention rollout vs expected gradients:** Spearman median 0.82 (0.48–0.92).
+- **Completeness error** at 200 samples (median relative error per model and test set): T1 0.27, B1c 0.12, B2c 0.25. Ranking stability is in SPLIT_PLAN §10.7 and below.
+
+**P3 near-duplicates** (posthoc v1; exact nearest neighbour from test to the train sample; ε = 1st percentile of nearest-neighbour distances within train):
+- **0 exact duplicates** between test and train in all 7 configs, which confirms the cleaning.
+- **Near-duplicate rate** 0.37–1.06% of test rows. That is about what i.i.d. sampling gives when ε is the 1% quantile, so there is **no excess near-duplicate leakage**. The exception is cic2018 Web: 11 of 124 rows (8.9%).
+- **Removing near-duplicates** changes in-domain macro-F1 by at most +0.006 (cic2018: T1 0.953 → 0.959) and by ≤ 0.002 elsewhere.
+
+**Linking** (`outputs/linking/`; descriptive):
+- **Feature D vs importance change, per direction:** median Spearman T1 0.24, B1c 0.03, B2c 0.10, B3 0.08, B4 0.13. 5 of 50 correlations survive Holm within their model, all positive (ρ 0.41–0.53).
+- **Mean D vs macro-F1 drop across the 10 directions:** T1 ρ = +0.13, p = 0.73 (pre-registered); other models −0.32 to −0.03. More shift does not predict a bigger drop at n = 10.
 
 ---
 
@@ -230,16 +276,29 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 | `gltaczeynalzade/nids-xdomain-grid-w1` | H1, H2, T1, T2, B1, B2 (GPU T4×2; models and predictions stay on Kaggle) | v1 | `outputs/grid_w1/` |
 | `gltaczeynalzade/nids-xdomain-grid-w2` | B1c, B2c, T3, T4, loss rule (GPU T4×2) | v1 | `outputs/grid_w2/` |
 | `gltaczeynalzade/nids-xdomain-adapt` | target-statistics standardization, inference only (GPU) | v1 | `outputs/adapt/` |
+| `gltaczeynalzade/nids-xdomain-trees-1` … `-4` | B3 RF / B4 XGBoost + TreeSHAP, one shard each (CPU) | v1 | `outputs/trees/s1…s4/`, merged `outputs/trees/` (`make trees-report`) |
+| `gltaczeynalzade/nids-xdomain-shift` | P1 KS feature shift (CPU) | v1 | `outputs/shift/` |
+| `gltaczeynalzade/nids-xdomain-posthoc` | v1: P3 near-duplicates (P2 ran out of memory); v2: P2 attribution; v3: §10.7 ranking re-check (GPU T4×2) | v3 | `outputs/posthoc/` (v1 P3 in `outputs/posthoc/v1/`) |
 
 - `make eda` / `make clean`: push, check the status every 60–90 s until the run completes or errors, then `kaggle kernels output` into `outputs/<kernel>/`. The cleaning kernel downloads only `cleaning_report.txt` and `cleaning_summary.json` (`--file-pattern`); the parquet files stay on Kaggle.
 - `make clean-build`: `scripts/build_kernel.py` embeds `configs/harmonization.yaml` into `kaggle/clean/build/clean.py`, which is the copy that gets pushed.
 - `make eda-smoke` / `make clean-smoke`: run the kernel locally on small synthetic files with the real schemas before every push.
 - Later training kernels attach the cleaned data with `"kernel_sources": ["gltaczeynalzade/nids-xdomain-clean"]` and check the SHA-256 values above. Kaggle always attaches the latest version of a kernel, so this check is what guarantees the data is the baseline.
 - Credentials: `~/.kaggle/kaggle.json` (chmod 600). The Kaggle CLI and polars are in the venv `~/.venvs/nids-transformer-xdomain` (`make setup`).
+- **Pushing several kernels:** `scripts/push_queue.sh "<build dir>|<output dir>|<out subdir>|<file pattern>" ...` retries refused pushes, then waits for each kernel and downloads it. `scripts/kaggle_run.sh` uses `OUT_SUBDIR` to flatten `/kaggle/working/<subdir>/` into the output folder.
+- **Download stalls:** `kaggle kernels output` sometimes hangs or times out on kernels with many output files (grid-w2, posthoc, trees). In that case, download each file into a fresh folder with `--file-pattern '<name>$'`, under a timeout (`perl -e 'alarm 600; exec @ARGV' ...`).
+- **Local analysis modules** (no Kaggle):
+  - `python -m nidsx.stats` (paired tests; `--adapt`; `--friedman-t1-t3-t4`);
+  - `nidsx.compare` (Scenario A table);
+  - `nidsx.linking`;
+  - `nidsx.stability` (§10.7);
+  - `nidsx.trees report` (merge the tree shards).
+  - All run with `PYTHONPATH=src`; `nidsx.trees report` also needs `NIDSX_CONFIG=configs/train.yaml`.
+- **Smoke tests before every push:** `make grid-smoke grid-w2-smoke adapt-smoke trees-smoke shift-smoke posthoc-smoke`. The CPU tree code does not import torch, because on macOS torch and XGBoost load conflicting OpenMP runtimes.
 - Location: `~/Projects/nids-transformer-xdomain`. The project was moved out of `~/Documents` on 2026-10-26: iCloud "Optimize Mac Storage" had offloaded files there (including git objects), which made reads hang.
 
 ## 7. Next steps
 
-1. **Post-hoc analyses (SPLIT_PLAN §10):** the plan is to be agreed before anything runs.
-2. **Tree baselines B3/B4:** still planned in SPLIT_PLAN; not run.
-3. **Paper write-up** along §0.
+1. **Paper write-up** along §0 and §0.1, using the wording precision notes in §0.
+2. **Optional and not pre-registered yet:** a paired-test family for T1 vs B3/B4, needed only if the paper compares the transformer with the trees statistically.
+3. **Housekeeping:** `rmdir ~/Documents/nids-transformer-xdomain` (an empty folder left by the move). Before using `~/Projects/nids-cnn-lstm`, run `make setup` there.

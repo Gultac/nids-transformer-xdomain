@@ -27,6 +27,7 @@ def load_cfg() -> dict:
         if "posthoc" in cfg:
             cfg["posthoc"].update(samples=8, rows=200, background=50,
                                   eg_batch={"transformer": 512, "mlp": 512, "cnn_lstm": 64})   # many chunks
+            cfg["posthoc"]["recheck"] = {"seeds": [0], "samples": 32}
     return cfg
 
 

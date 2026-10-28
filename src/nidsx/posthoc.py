@@ -102,20 +102,23 @@ def rollout(model: models.TabTransformer, x: torch.Tensor, chunk: int = 512) -> 
     return v / v.sum()
 
 
-def run_attrib(out: Path, part: int = 1, n_parts: int = 1):
+def run_attrib(out: Path, part: int = 1, n_parts: int = 1, recheck: bool = False):
     """P2 for the configs of this part (config i goes to part i % n_parts + 1). Each model's records are saved to
     attrib_parts/<run id>.json as soon as it finishes; existing files are skipped (resume within a session)."""
     cfg = load_cfg()
     dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    pc = cfg["posthoc"]
-    t0 = time.time()
+    pc = dict(cfg["posthoc"])
+    seeds = cfg["grid"]["seeds"]
     pdir = out / "attrib_parts"
+    if recheck:                               # section 10.7: same rows and background, more samples, seed subset
+        pc["samples"], seeds, pdir = pc["recheck"]["samples"], pc["recheck"]["seeds"], out / "attrib_recheck_parts"
+    t0 = time.time()
     pdir.mkdir(parents=True, exist_ok=True)
     for i, c in enumerate(cfg["grid"]["configs"]):
         if i % n_parts != part - 1:
             continue
         key = ckey(c)
-        if all((pdir / f"{b}__{m}__{key}__s{sd}.json").exists() for b, m in BLOCKS.items() for sd in cfg["grid"]["seeds"]):
+        if all((pdir / f"{b}__{m}__{key}__s{sd}.json").exists() for b, m in BLOCKS.items() for sd in seeds):
             continue
         src, feats = data.load_parts(cfg, c["source"], c["task"], ("train", "test"))
         tests = {c["source"]: src["test"]}
@@ -131,7 +134,7 @@ def run_attrib(out: Path, part: int = 1, n_parts: int = 1):
         ys = {ds: torch.as_tensor(p.y[rows[ds]], device=dev) for ds, p in tests.items()}
         log(f"P2 {key}: background {len(bg)}, rows " + ", ".join(f"{d} {len(r)}" for d, r in rows.items()))
         for block, model_name in BLOCKS.items():
-            for seed in cfg["grid"]["seeds"]:
+            for seed in seeds:
                 rid = f"{block}__{model_name}__{key}__s{seed}"
                 if (pdir / f"{rid}.json").exists():
                     continue
@@ -166,13 +169,14 @@ def run_attrib(out: Path, part: int = 1, n_parts: int = 1):
     log(f"P2 part {part}/{n_parts} done: {(time.time() - t0) / 60:.1f} min")
 
 
-def merge_attrib(out: Path, runtime_s: float):
+def merge_attrib(out: Path, runtime_s: float, recheck: bool = False):
     cfg = load_cfg()
-    pdir = out / "attrib_parts"
+    pdir = out / ("attrib_recheck_parts" if recheck else "attrib_parts")
+    seeds = cfg["posthoc"]["recheck"]["seeds"] if recheck else cfg["grid"]["seeds"]
     records, missing = [], []
     for c in cfg["grid"]["configs"]:
         for b, m in BLOCKS.items():
-            for sd in cfg["grid"]["seeds"]:
+            for sd in seeds:
                 f = pdir / f"{b}__{m}__{ckey(c)}__s{sd}.json"
                 if f.exists():
                     records += json.loads(f.read_text())
@@ -185,7 +189,9 @@ def merge_attrib(out: Path, runtime_s: float):
                "device": dev, "features": {ckey(c): None for c in cfg["grid"]["configs"]}, "records": records}
     for c in cfg["grid"]["configs"]:
         summary["features"][ckey(c)] = data.feature_columns(data.find("clean", c["source"]))
-    (out / "attrib_summary.json").write_text(json.dumps(summary, indent=1))
+    if recheck:
+        summary["samples"] = cfg["posthoc"]["recheck"]["samples"]
+    (out / ("attrib_recheck_summary.json" if recheck else "attrib_summary.json")).write_text(json.dumps(summary, indent=1))
     log(f"P2 merged: {len(records)} records")
 
 
@@ -357,8 +363,10 @@ def run_all(out: Path):
     t0 = time.time()
     n_gpu = torch.cuda.device_count()
     with_nd = "neardup" in cfg["posthoc"]["parts"]
+    recheck = cfg["posthoc"]["parts"] == ["recheck"]
     n_attrib = 1 if with_nd else max(1, n_gpu, int(os.environ.get("NIDSX_ATTRIB_SPLIT", "1")))
-    jobs = [(f"attrib_{i}", ["attrib", "--part", f"{i}/{n_attrib}"], i - 1) for i in range(1, n_attrib + 1)]
+    cmd = "recheck" if recheck else "attrib"
+    jobs = [(f"{cmd}_{i}", [cmd, "--part", f"{i}/{n_attrib}"], i - 1) for i in range(1, n_attrib + 1)]
     if with_nd:
         jobs.append(("neardup", ["neardup"], 1))
     procs = []
@@ -378,21 +386,22 @@ def run_all(out: Path):
             failed.append(cmd)
     if failed:
         sys.exit(f"failed: {failed}")
-    merge_attrib(out, time.time() - t0)
-    write_report(out)
+    merge_attrib(out, time.time() - t0, recheck=recheck)
+    if not recheck:
+        write_report(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "attrib", "neardup", "report"])
+    ap.add_argument("cmd", choices=["all", "attrib", "recheck", "neardup", "report"])
     ap.add_argument("--part", default="1/1")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    if a.cmd == "attrib":
+    if a.cmd in ("attrib", "recheck"):
         i, n = map(int, a.part.split("/"))
-        run_attrib(out, i, n)
+        run_attrib(out, i, n, recheck=a.cmd == "recheck")
     else:
         {"all": run_all, "neardup": run_neardup, "report": write_report}[a.cmd](out)
 

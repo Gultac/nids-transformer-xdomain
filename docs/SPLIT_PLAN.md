@@ -619,6 +619,21 @@ Decided by the author on 2026-10-27. This refines §5 (B3/B4) and §10.1–10.3.
     - each model's records saved as soon as it finishes, so a crash keeps completed models;
     - P2 split over both GPUs (`posthoc.parts: [attrib]`).
 
+## 10.7 Pre-registered: attribution ranking stability re-check (recorded 2026-10-28, before running)
+
+Feature-importance rankings will support a claim in the Discussion. P2 used 200 expected-gradient samples per row, and the completeness errors on the real models (median relative error 0.12–0.27) show noticeable Monte-Carlo noise per row. This check measures how stable the rankings are.
+
+- **Subset:** **seed 0** of T1, B1c and B2c, for all 7 configs and every test set (in-domain and cross-domain): 21 models, 51 (model, test set) units.
+  - The same 2,000 attribution rows and the same 500 background rows as P2.
+  - **2,000 samples per row** instead of 200. Everything else is unchanged.
+- **Measures, per (model, config, test set):**
+  - **Spearman** (primary) and top-10 overlap between the seed-0 importance vectors at 200 and at 2,000 samples;
+  - for context, the seed-to-seed Spearman at 200 samples (seed 0 vs seed 1), i.e. the variation from training alone.
+- **Reported:** median and minimum over the units, per model. Also the stability of the **seed-averaged** in-domain-vs-cross-domain comparison: the Spearman between the importance change (cross − in-domain) computed with seed 0 at 200 samples and at 2,000.
+- **Kernel:** `nids-xdomain-posthoc` v3, `posthoc.parts: [recheck]`, split over both GPUs.
+  - Estimate from the v2 timings (×10 samples): ≈ 44 GPU-min, so ≈ 25–30 min of session, **≈ 0.45 quota hours**. This is above the 0.3 h first quoted; the full seed-0 set was kept so that every direction is checked.
+- **Use of the result:** it decides only how firmly rankings are worded. No result, selection or protocol depends on it.
+
 ## 11. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.

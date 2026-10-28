@@ -174,5 +174,7 @@ posthoc:
   # Interpolated inputs per expected-gradient forward/backward batch (posthoc v1: the CNN-LSTM ran out of memory at
   # 51,200 on a T4; cuDNN keeps LSTM backward state for the whole batch).
   eg_batch: {transformer: 51200, mlp: 51200, cnn_lstm: 8192}
-  # Analyses run by `nidsx.posthoc all`. v2: P2 only (P3 completed in v1, kept from outputs/posthoc/v1/).
-  parts: [attrib]
+  # Analyses run by `nidsx.posthoc all`. v1: [attrib, neardup] (P2 failed, P3 kept); v2: [attrib];
+  # v3: [recheck] = section 10.7 ranking-stability re-check.
+  parts: [recheck]
+  recheck: {seeds: [0], samples: 2000}

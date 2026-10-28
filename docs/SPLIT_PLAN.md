@@ -687,7 +687,84 @@ Feature-importance rankings will support a claim in the Discussion. P2 used 200 
 
 **Outcome (2026-10-28; nothing above was changed after the run).** Kernel `nids-xdomain-grid-dann` v1: 50/50 runs, 2.32 session hours (below the central estimate). Results and wording are in PROJECT_STATUS §0.3. In short: no cross-domain difference between T5 and T1 is Holm-significant; the T1/T3/T4/T5 Friedman is not significant (PR-AUC p_Holm 0.14, macro-F1 0.54); the significant results are in-domain losses for T5 (balanced accuracy, Wilcoxon p_Holm 0.020); the domain-classifier accuracy at the best epoch is 0.435–0.498.
 
-## 11. Open items
+## 11. Post-hoc robustness experiments (pre-registered 2026-10-28)
+
+Recorded before any code for them was written. Their purpose is to anticipate two reviewer objections: "the cross-domain collapse is just label shift" (E1) and "DA failed because λ was not tuned" (E2). Both are **post-hoc additions**, decided after all main results were seen, and the paper labels them so. They are reported whatever the outcome.
+- No existing result, configuration value, split or selection changes.
+- New settings are added as new keys of `configs/train.yaml` (version bump). No existing key changes value.
+- Target labels are used only for final scoring and for the E1 oracle diagnostic. Neither is ever used for a choice.
+
+### E1. Label-shift correction: BBSE (Lipton, Wang & Smola, ICML 2018), training-free
+
+**Models.** The saved final models of **T1, B1c, B2c** (CE) and **B3, B4** (argmax rule, as reported): 7 DG configs × 5 seeds each, evaluated on **all 10 cross-domain directions**. That is 5 models × 10 directions × 5 seeds = **250 (model, direction, seed) evaluations**.
+- **NN models:** `model.pt` and `preprocessor.npz` from the grid-w1/w2 outputs. Inference is on the GPU with exactly the inference path of the original runs (AMP, `train.predict_logits`).
+- **XGBoost (B4):** the saved `model.ubj` from the tree kernels.
+- **RF (B3):** the full-depth forests were never saved (§10.6). They are **refitted deterministically** with the same data, preprocessing and `random_state = seed`. RF fitting does not depend on `n_jobs`.
+- **Reproduction check, every model:** test predictions are recomputed and compared with the saved `pred_<ds>.npz` and the committed metrics. It reports argmax agreement and the |difference| in macro-F1 and PR-AUC. A difference above 1e-3 is flagged and reported, as in §10.5.
+
+**Decision rule** (each model's reported rule):
+- family tasks: argmax;
+- binary tasks: the source-val F1 threshold stored with the run, applied to P(attack). This is the `val_threshold` rule in the run summaries.
+- The **uncorrected comparator uses the same rule**, so every comparison is like for like.
+- **Secondary, descriptive only:** binary with plain argmax (the rule of the main tables, §8.1) is also reported, uncorrected vs BBSE, so that E1 can be read against Tables 3/4.
+
+**Procedure, per (model, seed, direction):**
+1. **Source-val confusion.** On the **source val** sample, compute the joint confusion matrix C[i, j] = P_S(ŷ = i, y = j), with rows = predicted and columns = true, normalised to sum to 1.
+2. **Target predicted distribution.** On the **unlabeled target DA pool** (the existing 500k-row, label-agnostic pool, disjoint from target test; source-fitted preprocessing), compute μ̂_T[i] = P_T(ŷ = i).
+3. **Weights.** Solve w = C⁻¹ μ̂_T by least squares (`numpy.linalg.lstsq`), clip w to ≥ 0, then renormalise so that Σ_j w_j π_S,j = 1, where π_S is the **source-train prior** (the prior stored with the run).
+   - If cond(C) > 1e6 (2-norm), or C is singular, use the **RLLS-style regularised solution** (Azizzadenesheli et al., ICLR 2019): w = 1 + θ, with θ = argmin ‖Cθ − (μ̂_T − C·1)‖² + 10⁻³‖θ‖², i.e. shrinkage towards w = 1. It is followed by the same clip and renormalisation. Every use is logged.
+   - Also logged: cond(C), the raw w before clipping, and the number of clipped classes.
+4. **Corrected posteriors on target test:** p_T(y | x) ∝ w_y · p_S(y | x), where p_S is the model's softmax (NN) or `predict_proba` (trees).
+   - Prediction uses argmax for families and the **unchanged source-val threshold** on the corrected P(attack) for binary.
+   - If all weights of a row's support are 0, that row keeps p_S (counted and logged).
+5. **Metrics on target test:** macro-F1 and balanced accuracy (primary: macro-F1), plus PR-AUC for binary.
+   - **Note, stated in the paper:** for binary, the corrected P(attack) = w₁p₁ / (w₀p₀ + w₁p₁) is a strictly monotone function of p₁ whenever w₀, w₁ > 0, so **PR-AUC is unchanged by construction**. It can only change if a weight is clipped to 0. It is reported to show this.
+
+**Diagnostics (never a method):**
+- **Oracle prior, a diagnostic upper bound:** the same correction with the **true target-test prior** q, i.e. w_j = q_j / π_S,j. It shows how much of the cross-domain gap label shift could explain at best. It uses target labels and is labelled as such everywhere.
+- **Prior-estimation error:** q̂_j = w_j π_S,j (BBSE estimate) vs the true target-test prior q, as **L1 error** Σ_j |q̂_j − q_j| per (model, seed, direction), with mean over seeds per direction.
+- **Known violation of the label-shift assumption, stated in the paper:** for the two family directions, the DA pool contains the target's `Other` traffic (it is label-agnostic, §1), while target test excludes `Other`. In every direction, p(x | y) also differs between datasets (P1), which BBSE assumes away.
+
+**Statistics (family "E1"; BBSE vs uncorrected, difference = BBSE − uncorrected):**
+- **Per model:** two-sided exact Wilcoxon signed-rank over the **10 directions** (per-direction seed means; **6** binary directions for PR-AUC). There are **5 tests per metric**, with **Holm across the 5 models**, separately per metric (macro-F1, balanced accuracy, PR-AUC).
+- **Per cell:** two-sided paired t-test over the 5 seeds, per (model, direction).
+  - Holm across **all cells of that metric in E1**: 50 for macro-F1 and balanced accuracy, 30 for PR-AUC. This is our reading of "within the direction set".
+  - Zero-variance cells are reported as n/a and left out of the correction, as in §8.1. For PR-AUC this will usually be every cell.
+- The oracle-prior results and the L1 errors are descriptive and are not tested.
+
+**Kernels:**
+- `nids-xdomain-bbse-nn` (GPU; attaches clean, splits, grid-w1, grid-w2). Estimate ≈ 105 models × (val + 1–2 pools + 1–2 test sets) ≈ 250M rows, ≈ **0.5–0.8 quota hours**.
+- `nids-xdomain-bbse-trees` (CPU; attaches clean, splits and trees-1…4 for `model.ubj`; RF refit ≈ 1.6 CPU-hours as measured, plus predictions; ≈ 2.5 h; 0 GPU quota).
+- Output: `outputs/bbse/`.
+
+### E2. Alignment-weight sensitivity for MMD (T3) and CORAL (T4)
+
+- **λ ∈ {0.1, 0.3, 3}**; λ = 1 is the existing T3/T4 runs. The same 5-epoch linear warm-up to λ is used, so only the target value of the ramp changes.
+- **Everything else is identical to the final T3/T4 runs:** CE, d = 32, 2 layers, the per-config learning rate of the week-1 selection (SHA-256 checked), batch sizes, the DA pool, max 30 epochs, patience 5, early stopping on source-val macro-F1, and the binary threshold on source val.
+- **Runs:** all 10 directions, **seeds 0, 1, 2**: 2 methods × 3 λ × 10 directions × 3 seeds = **180 GPU runs**.
+  - Run ids: `E2__<mmd|coral>__lam<λ>__<config>__to_<target>__s<seed>`.
+  - Kernel: `nids-xdomain-e2` (GPU T4×2), the existing resumable runner.
+  - **Model selection:** source-val macro-F1 only. No λ is selected for any reported method.
+- **Comparison set (seeds 0–2 only, for a fair comparison):** λ = 1 (the existing T3/T4 runs, seeds 0–2) and T1 (its cross-domain cells, seeds 0–2).
+- **Reported:** cross-domain macro-F1 (10 directions) and PR-AUC (6 binary directions), mean ± std over the 3 seeds per (method, λ, direction), plus the mean over directions, for λ ∈ {0.1, 0.3, 1, 3} and T1.
+- **Statistics (family "E2"):**
+  - **Friedman omnibus**, per method (MMD, CORAL) and per metric: the 5 conditions {T1, λ = 0.1, 0.3, 1, 3} over the 10 directions (macro-F1) or the 6 binary directions (PR-AUC), on seed-0–2 means. That is **4 tests, Holm over the 4**. Mean ranks are reported.
+  - **Pairwise, to answer the key question** "does any λ beat T1, and is it significant?": a two-sided exact Wilcoxon of each λ vs T1, per method and metric, on the same seed means. That is **8 tests per metric** (2 methods × 4 λ), with **Holm over the 8 within each metric** (family "E2-pairwise").
+  - **Stated limit:** with 6 PR-AUC directions, the smallest exact two-sided Wilcoxon p is 0.031, so no PR-AUC pairwise test can survive Holm over 8 (0.031 × 8 > 0.05). With 10 directions the smallest p is 0.002, which can.
+  - **Answer criterion:** "a λ beats T1" means a higher mean over directions **and** a Holm-significant pairwise test in its favour. A λ that is best only in hindsight on the target is reported as such, an oracle choice, and never as a method.
+- **Cost:** measured T3/T4 wall time per run (729 s / 435 s) × 90 runs each ≈ **29 GPU hours**, ≈ **15 session hours** (measured session/GPU ratio 0.51). The pessimistic case (all 30 epochs) is ≈ 19 session hours.
+  - Quota on 2026-10-28: 11.80 h left of 30, resetting 2026-10-31 00:00 UTC.
+  - **Session 1** starts after the E1 kernel, with a session budget of **9.0 h**. This leaves a margin against quota exhaustion, which would kill the session.
+  - **Session 2** resumes from session 1's output after the reset.
+  - Output: `outputs/e2/`.
+
+### Outputs (both experiments)
+- `outputs/paper/table10_bbse.md` / `.csv`: per model, uncorrected vs BBSE vs oracle prior. It has the mean over directions plus per-direction rows, and the L1 prior error.
+- `outputs/paper/table11_lambda_sensitivity.md` / `.csv`.
+- `outputs/paper/fig8_lambda_sensitivity.png` / `.pdf`: mean cross-domain macro-F1 (left) and PR-AUC (right) vs λ (log x-axis) for T3 and T4, with ± std bands (std over the 3 seeds of the mean over directions) and T1 (seeds 0–2) as a horizontal dashed line.
+- `outputs/stats/e1_e2_stats_summary.json`, with every test of both families.
+
+## 12. Open items
 
 - [x] T4 ×2 quota accounting: charged by session time (0.17 h for a 10-minute session on 2 × T4); see §7.
 - [x] Cleaning v3 (meta columns): all 5 outputs, with `meta_*` dropped, are byte-identical to v2; per-class counts, step counts and feature lists are unchanged (2026-10-26).

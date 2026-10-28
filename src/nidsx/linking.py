@@ -96,6 +96,20 @@ def run(out: Path, shift: Path, attrib: Path, grid: list[Path], trees: list[Path
           "(pre-registered for T1; others descriptive; n = 10)"]
     for x in res["across_directions"]:
         L.append(f"    {x['model']:<5} rho {x['spearman']:+.3f}  p {x['p']:.3g}" + ("  (pre-registered)" if x["pre_registered"] else ""))
+    L += ["", "(c) Importance ranking in-domain vs cross-domain (Spearman of seed-averaged importance; top-10 overlap), all models"]
+    res["id_vs_cross"] = []
+    for m in MODELS:
+        vals = []
+        for d in sh:
+            i_id, i_cr = imp[(m, d["source"], d["task"], d["source"])], imp[(m, d["source"], d["task"], d["target"])]
+            rho = float(st.spearmanr(i_id, i_cr).statistic)
+            ov = len(set(np.argsort(-i_id)[:10]) & set(np.argsort(-i_cr)[:10]))
+            vals.append((rho, ov))
+            res["id_vs_cross"].append({"model": m, "source": d["source"], "task": d["task"], "target": d["target"],
+                                       "spearman": rho, "top10_overlap": ov})
+        L.append(f"    {m:<5} Spearman median {np.median([v[0] for v in vals]):.3f} (range {min(v[0] for v in vals):.3f} to "
+                 f"{max(v[0] for v in vals):.3f}); top-10 overlap median {np.median([v[1] for v in vals]):.0f}/10")
+    (out / "linking_summary.json").write_text(json.dumps(res, indent=1))
     (out / "linking_report.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

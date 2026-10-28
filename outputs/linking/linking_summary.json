@@ -2007,5 +2007,407 @@
     0.79038970866901
    ]
   }
+ ],
+ "id_vs_cross": [
+  {
+   "model": "T1",
+   "source": "cic2017",
+   "task": "a_family",
+   "target": "cic2018",
+   "spearman": 0.9115667844104997,
+   "top10_overlap": 8
+  },
+  {
+   "model": "T1",
+   "source": "cic2018",
+   "task": "a_family",
+   "target": "cic2017",
+   "spearman": 0.9318878900052879,
+   "top10_overlap": 7
+  },
+  {
+   "model": "T1",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.7740901046837315,
+   "top10_overlap": 7
+  },
+  {
+   "model": "T1",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.7712523500761885,
+   "top10_overlap": 8
+  },
+  {
+   "model": "T1",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.702004316990441,
+   "top10_overlap": 8
+  },
+  {
+   "model": "T1",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.934381745297564,
+   "top10_overlap": 7
+  },
+  {
+   "model": "T1",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.7710761640456367,
+   "top10_overlap": 8
+  },
+  {
+   "model": "T1",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.9336416897934011,
+   "top10_overlap": 8
+  },
+  {
+   "model": "T1",
+   "source": "nf_ton",
+   "task": "b_family",
+   "target": "nf_cic2018",
+   "spearman": 0.8384212149244527,
+   "top10_overlap": 6
+  },
+  {
+   "model": "T1",
+   "source": "nf_cic2018",
+   "task": "b_family",
+   "target": "nf_ton",
+   "spearman": 0.8738205365402405,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "cic2017",
+   "task": "a_family",
+   "target": "cic2018",
+   "spearman": 0.6573592988318905,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "cic2018",
+   "task": "a_family",
+   "target": "cic2017",
+   "spearman": 0.7203595980962453,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.562739076739321,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.5599013221317779,
+   "top10_overlap": 5
+  },
+  {
+   "model": "B1c",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.4902251002158495,
+   "top10_overlap": 5
+  },
+  {
+   "model": "B1c",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.8093123650940486,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B1c",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.3803268578476719,
+   "top10_overlap": 3
+  },
+  {
+   "model": "B1c",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.7626888683317916,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "nf_ton",
+   "task": "b_family",
+   "target": "nf_cic2018",
+   "spearman": 0.5591736046870183,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B1c",
+   "source": "nf_cic2018",
+   "task": "b_family",
+   "target": "nf_ton",
+   "spearman": 0.8295405488744988,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B2c",
+   "source": "cic2017",
+   "task": "a_family",
+   "target": "cic2018",
+   "spearman": 0.5558243763623818,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B2c",
+   "source": "cic2018",
+   "task": "a_family",
+   "target": "cic2017",
+   "spearman": 0.8248545742993124,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B2c",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.6887723955047708,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B2c",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.6465762182969551,
+   "top10_overlap": 5
+  },
+  {
+   "model": "B2c",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.4254702436016034,
+   "top10_overlap": 4
+  },
+  {
+   "model": "B2c",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.8163428923835954,
+   "top10_overlap": 5
+  },
+  {
+   "model": "B2c",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.31014492753623185,
+   "top10_overlap": 2
+  },
+  {
+   "model": "B2c",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.7786000616712919,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B2c",
+   "source": "nf_ton",
+   "task": "b_family",
+   "target": "nf_cic2018",
+   "spearman": 0.6542707369719395,
+   "top10_overlap": 3
+  },
+  {
+   "model": "B2c",
+   "source": "nf_cic2018",
+   "task": "b_family",
+   "target": "nf_ton",
+   "spearman": 0.7195189639222941,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B3",
+   "source": "cic2017",
+   "task": "a_family",
+   "target": "cic2018",
+   "spearman": 0.9506610259122156,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B3",
+   "source": "cic2018",
+   "task": "a_family",
+   "target": "cic2017",
+   "spearman": 0.9695928080380749,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B3",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.8511255010792477,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B3",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.8329941412272587,
+   "top10_overlap": 9
+  },
+  {
+   "model": "B3",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.7694727104532839,
+   "top10_overlap": 9
+  },
+  {
+   "model": "B3",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.9451125501079246,
+   "top10_overlap": 9
+  },
+  {
+   "model": "B3",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.9045328399629972,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B3",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.9275979031760716,
+   "top10_overlap": 9
+  },
+  {
+   "model": "B3",
+   "source": "nf_ton",
+   "task": "b_family",
+   "target": "nf_cic2018",
+   "spearman": 0.902559358618563,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B3",
+   "source": "nf_cic2018",
+   "task": "b_family",
+   "target": "nf_ton",
+   "spearman": 0.9695343817452975,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B4",
+   "source": "cic2017",
+   "task": "a_family",
+   "target": "cic2018",
+   "spearman": 0.8308786588751687,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B4",
+   "source": "cic2018",
+   "task": "a_family",
+   "target": "cic2017",
+   "spearman": 0.8653622421998941,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B4",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.7639222941720628,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B4",
+   "source": "nf_unsw",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.7668825161887142,
+   "top10_overlap": 7
+  },
+  {
+   "model": "B4",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.6991674375578167,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B4",
+   "source": "nf_ton",
+   "task": "b_binary",
+   "target": "nf_cic2018",
+   "spearman": 0.7761332099907493,
+   "top10_overlap": 8
+  },
+  {
+   "model": "B4",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_unsw",
+   "spearman": 0.8089423373419672,
+   "top10_overlap": 10
+  },
+  {
+   "model": "B4",
+   "source": "nf_cic2018",
+   "task": "b_binary",
+   "target": "nf_ton",
+   "spearman": 0.9026827012025901,
+   "top10_overlap": 10
+  },
+  {
+   "model": "B4",
+   "source": "nf_ton",
+   "task": "b_family",
+   "target": "nf_cic2018",
+   "spearman": 0.8011717545482577,
+   "top10_overlap": 6
+  },
+  {
+   "model": "B4",
+   "source": "nf_cic2018",
+   "task": "b_family",
+   "target": "nf_ton",
+   "spearman": 0.9384520505704594,
+   "top10_overlap": 9
+  }
  ]
 }

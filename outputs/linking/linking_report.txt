@@ -61,3 +61,10 @@ Linking analyses (docs/SPLIT_PLAN.md section 10.6); descriptive. KS D = P1 varia
     B2c   rho -0.030  p 0.934
     B3    rho -0.309  p 0.385
     B4    rho -0.321  p 0.365
+
+(c) Importance ranking in-domain vs cross-domain (Spearman of seed-averaged importance; top-10 overlap), all models
+    T1    Spearman median 0.856 (range 0.702 to 0.934); top-10 overlap median 8/10
+    B1c   Spearman median 0.610 (range 0.380 to 0.830); top-10 overlap median 6/10
+    B2c   Spearman median 0.672 (range 0.310 to 0.825); top-10 overlap median 6/10
+    B3    Spearman median 0.916 (range 0.769 to 0.970); top-10 overlap median 8/10
+    B4    Spearman median 0.805 (range 0.699 to 0.938); top-10 overlap median 8/10

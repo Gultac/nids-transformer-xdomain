@@ -11,10 +11,11 @@
 - target-statistics standardization: 150 evaluations;
 - the tree baselines B3/B4: 70 CPU runs;
 - the paired tests, the supplementary Friedman T1/T3/T4, the T1 vs B3/B4 family (SPLIT_PLAN §8.2) and the DANN families (§10.8);
+- E1 (BBSE label-shift correction, SPLIT_PLAN §11): 175 models, done (§0.4); E2 (λ sensitivity, 180 runs): session 1 running;
 - the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1);
 - all paper tables and figures in `outputs/paper/` (§0.2).
 
-Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-28: GPU 18.20 h used of 30 (resets 2026-10-31).
+Next: paper write-up (§7). Plan, decisions and observations: [`docs/SPLIT_PLAN.md`](SPLIT_PLAN.md). Quota on 2026-10-29: GPU 18.49 h used of 30 before E2 (resets 2026-10-31).
 
 Numbers below come from `outputs/clean/cleaning_summary.json` (cleaning kernel version 3, `configs/harmonization.yaml` version 3, sha256 `bd6a63ee…53437a`). v3 only adds `meta_*` columns (`meta_source_file` for scenario A, `meta_flow_start_ms` for scenario B). With those columns dropped, every v3 file is byte-identical to the v2 baseline, so all counts below are unchanged from v2.
 
@@ -118,6 +119,29 @@ SPLIT_PLAN §10.8, pre-registered in commit b894eea before any code. Kernel `nid
 - **PR-AUC below the attack prevalence** (binary cross-domain cells): T5 2/6 cells (14/30 runs), vs T1 0/6 (6/30), T3 4/6 (21/30) and T4 4/6 (21/30). The two cells are unsw→ton (0.730 vs 0.768) and unsw→nf_cic2018 (0.073 vs 0.089).
 - **Domain-classifier diagnostics:** at the best epoch, the training-batch domain accuracy is 0.435–0.498 per direction (mean over seeds), i.e. the classifier cannot separate source from target embeddings. The GRL coefficient at the best epoch is 0.56–0.99. So adversarial alignment reaches its own objective, but this does not translate into reliable target gains.
 - **Wording for the paper:** "DANN, like MMD and CORAL, gives no statistically reliable cross-domain gain over the non-adapted transformer. Its average PR-AUC equals T1's, but this hides large gains and losses in individual directions, and it costs in-domain balanced accuracy."
+
+## 0.4 Robustness experiments E1 / E2 (SPLIT_PLAN §11, pre-registered in commit 8daeb3a before any code)
+
+**E1: BBSE label-shift correction** (`outputs/bbse/`, `outputs/stats/e1_e2_stats_summary.json`, `outputs/paper/table10_bbse.md`).
+- **Runs:** kernels `nids-xdomain-bbse-nn` v1 (105 NN models, 17 min, 0.29 quota h) and `nids-xdomain-bbse-trees` v1 (70 tree models; RF refit, XGBoost loaded; 2.0 CPU h).
+- **Reproduction:** the recomputed test predictions match the saved ones in every case (macro-F1 / PR-AUC difference 0; XGBoost argmax agreement ≥ 0.99998 because of float16 ties). All 250 weight solutions used least squares (no ridge).
+- **Decision rule:** argmax for families, the source-val threshold for binary.
+- **Mean cross-domain macro-F1 over the 10 directions** (uncorrected → BBSE / oracle prior):
+
+| Model | macro-F1 uncorr. | BBSE | oracle prior | Wilcoxon p / p_Holm | bal. acc. uncorr. | BBSE | oracle prior | Wilcoxon p / p_Holm |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| T1 | 0.387 | 0.372 | 0.386 | 0.43 / 0.86 | 0.428 | 0.420 | 0.419 | 0.32 / 0.97 |
+| B1c MLP | 0.317 | 0.292 | 0.342 | 0.85 / 0.86 | 0.357 | 0.352 | 0.362 | 0.43 / 0.97 |
+| B2c CNN-LSTM | 0.329 | 0.315 | 0.341 | 0.19 / 0.77 | 0.384 | 0.375 | 0.380 | 0.16 / 0.80 |
+| B3 RF | 0.278 | 0.270 | 0.330 | 0.010 / **0.049** (worse) | 0.377 | 0.373 | 0.391 | 0.16 / 0.80 |
+| B4 XGBoost | 0.303 | 0.293 | 0.323 | 0.23 / 0.77 | 0.370 | 0.381 | 0.371 | 0.77 / 0.97 |
+
+- **Result:** BBSE lowers mean macro-F1 for every model (−0.008 to −0.025). The only significant across-direction test is B3, which is worse (p_Holm 0.049).
+- **Holm-significant per-cell results (macro-F1, 50 tests):** 3 better / 9 worse; none for T1 or B2c. For balanced accuracy, 4 better / 9 worse.
+- **Oracle prior (diagnostic only):** for T1, even the *true* target prior gives 0.386 vs 0.387. For the other models it adds at most +0.05. Label shift explains little of the cross-domain gap.
+- **Prior estimation is poor where the shift is large:** mean L1 error 1.49 (UNSW→NF-CIC18 binary), 1.48 (NF-CIC18→ToN family), 0.93 (NF-CIC18→ToN binary). The other directions are 0.11–0.67. 57/150 NN evaluations had a negative raw weight clipped to 0. That makes a class unpredictable, so PR-AUC can change, contrary to the "unchanged by construction" note, which holds only with both weights > 0.
+
+**E2: λ sensitivity** (kernel `nids-xdomain-e2`, 180 runs): session 1 started 2026-10-29 06:15 UTC with a 9 h budget. Session 2 resumes after the 2026-10-31 quota reset (the kernel attaches its own previous output).
 
 ---
 
@@ -312,6 +336,8 @@ Code is written locally. Each kernel is pushed with the Kaggle API, runs as a co
 | `gltaczeynalzade/nids-xdomain-grid-w1` | H1, H2, T1, T2, B1, B2 (GPU T4×2; models and predictions stay on Kaggle) | v1 | `outputs/grid_w1/` |
 | `gltaczeynalzade/nids-xdomain-grid-w2` | B1c, B2c, T3, T4, loss rule (GPU T4×2) | v1 | `outputs/grid_w2/` |
 | `gltaczeynalzade/nids-xdomain-grid-dann` | T5 = transformer + CE + DANN, 50 runs (SPLIT_PLAN §10.8; GPU T4×2; week-1 output attached for the selection) | v1 | `outputs/grid_dann/` |
+| `gltaczeynalzade/nids-xdomain-bbse-nn` / `-bbse-trees` | E1 BBSE (SPLIT_PLAN §11; GPU / CPU) | v1 / v1 | `outputs/bbse/` |
+| `gltaczeynalzade/nids-xdomain-e2` | E2 λ sensitivity, 180 runs (GPU T4×2; resumable, attaches its own output) | v1 running | `outputs/e2/` |
 | `gltaczeynalzade/nids-xdomain-adapt` | target-statistics standardization, inference only (GPU) | v1 | `outputs/adapt/` |
 | `gltaczeynalzade/nids-xdomain-trees-1` … `-4` | B3 RF / B4 XGBoost + TreeSHAP, one shard each (CPU) | v1 | `outputs/trees/s1…s4/`, merged `outputs/trees/` (`make trees-report`) |
 | `gltaczeynalzade/nids-xdomain-shift` | P1 KS feature shift (CPU) | v1 | `outputs/shift/` |

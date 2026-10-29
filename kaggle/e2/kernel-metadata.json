@@ -11,5 +11,10 @@
   "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [],
   "competition_sources": [],
-  "kernel_sources": ["gltaczeynalzade/nids-xdomain-clean", "gltaczeynalzade/nids-xdomain-splits", "gltaczeynalzade/nids-xdomain-grid-w1"]
+  "kernel_sources": [
+    "gltaczeynalzade/nids-xdomain-clean",
+    "gltaczeynalzade/nids-xdomain-splits",
+    "gltaczeynalzade/nids-xdomain-grid-w1",
+    "gltaczeynalzade/nids-xdomain-e2"
+  ]
 }

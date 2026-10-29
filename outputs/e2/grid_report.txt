@@ -1,0 +1,64 @@
+========================================================================================================================
+E2 lambda-sensitivity grid report (SPLIT_PLAN section 11)
+generated 2026-10-29T15:21:11Z | session 9.02 h | sum of run wall time 17.85 GPU-h
+status: tuning n/a (week 1), final incomplete, efficiency n/a (sensitivity runs); runs not done in this session: 107
+========================================================================================================================
+not done: E2__coral__lam0.3__cic2018__a_family__to_cic2017__s0, E2__coral__lam3__cic2018__a_family__to_cic2017__s0, E2__coral__lam0.1__cic2018__a_family__to_cic2017__s1, E2__coral__lam0.3__cic2018__a_family__to_cic2017__s1, E2__coral__lam3__cic2018__a_family__to_cic2017__s1, E2__coral__lam0.1__cic2018__a_family__to_cic2017__s2, E2__coral__lam0.3__cic2018__a_family__to_cic2017__s2, E2__coral__lam3__cic2018__a_family__to_cic2017__s2, E2__coral__lam0.1__nf_ton__b_binary__to_nf_unsw__s0, E2__coral__lam0.3__nf_ton__b_binary__to_nf_unsw__s0, E2__coral__lam3__nf_ton__b_binary__to_nf_unsw__s0, E2__coral__lam0.1__nf_ton__b_binary__to_nf_unsw__s1, E2__coral__lam0.3__nf_ton__b_binary__to_nf_unsw__s1, E2__coral__lam3__nf_ton__b_binary__to_nf_unsw__s1, E2__coral__lam0.1__nf_ton__b_binary__to_nf_unsw__s2, E2__coral__lam0.3__nf_ton__b_binary__to_nf_unsw__s2, E2__coral__lam3__nf_ton__b_binary__to_nf_unsw__s2, E2__coral__lam0.1__nf_ton__b_binary__to_nf_cic2018__s0, E2__coral__lam0.3__nf_ton__b_binary__to_nf_cic2018__s0, E2__coral__lam3__nf_ton__b_binary__to_nf_cic2018__s0 ...
+
+3. FINAL RUNS (mean±std over seeds; selection/early stopping on source val; test sets never used for choices;
+   DA runs: config = source__task__to_target, alignment on the unlabeled target pool; mem = peak GPU memory in training)
+    block model       config                                 seeds      val macro-F1       val bal-acc epochs min/run  mem MB
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam0.1      3     0.9671±0.0011     0.9723±0.0042   23.7    13.3    1479
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam0.3      3     0.9668±0.0019     0.9726±0.0054   23.0    13.0    1479
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam3        3     0.9659±0.0031     0.9707±0.0069   26.3    14.8    1479
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam0.1      3     0.9706±0.0105     0.9573±0.0080   22.0    15.7    1531
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam0.3      3     0.9673±0.0109     0.9559±0.0078   16.3    11.8    1531
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam3        3     0.9697±0.0096     0.9572±0.0047   24.0    16.7    1531
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam0.1     3     0.9788±0.0002     0.9726±0.0002   24.7    13.1    1278
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam0.3     3     0.9790±0.0002     0.9729±0.0001   30.0    15.9    1278
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam3      3     0.9788±0.0001     0.9727±0.0001   30.0    15.9    1278
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam0.1     3     0.9788±0.0003     0.9727±0.0003   24.7    13.0    1278
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam0.3     3     0.9789±0.0002     0.9728±0.0001   29.7    15.6    1278
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam3     3     0.9788±0.0000     0.9726±0.0001   30.0    15.8    1278
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam0.1     3     0.9467±0.0028     0.9708±0.0023   23.7    12.3    1273
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam0.3     3     0.9433±0.0089     0.9635±0.0132   22.0    11.4    1273
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam3      3     0.9110±0.0315     0.8970±0.0618   28.7    14.8    1273
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam0.1     3     0.8999±0.0006     0.9026±0.0005   30.0    16.4    1283
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam0.3     3     0.8999±0.0005     0.9029±0.0006   30.0    16.4    1283
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam3      3     0.8986±0.0007     0.9007±0.0013   30.0    16.4    1283
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam0.1       3     0.9001±0.0006     0.9023±0.0013   30.0    16.3    1283
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam0.3       3     0.8999±0.0008     0.9024±0.0010   30.0    16.2    1283
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam3         3     0.8979±0.0005     0.9002±0.0004   30.0    16.2    1283
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam0.1     3     0.9250±0.0010     0.9287±0.0014   28.7    14.8    1274
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam0.3     3     0.9242±0.0008     0.9271±0.0032   25.7    13.3    1274
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam3      3     0.9230±0.0009     0.9265±0.0017   26.3    13.6    1274
+    E2_T4 transformer cic2018__a_family__to_cic2017__lam0.1      1            0.9763            0.9621   30.0    12.9    1132
+
+4. TEST RESULTS (macro-F1 / balanced accuracy, mean±std over seeds; ID = in-domain test, others cross-domain;
+   binary: PR-AUC [attack prevalence = random-classifier PR-AUC]; family tasks: [chance = macro-F1 of a stratified
+   random predictor using the test set's class distribution = 1/K])
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam0.1  cic2017 (ID): 0.9426±0.0006 / 0.9656±0.0046 [chance 0.1667] | cic2018: 0.3041±0.0953 / 0.3081±0.0962 [chance 0.1667]
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam0.3  cic2017 (ID): 0.9395±0.0026 / 0.9646±0.0035 [chance 0.1667] | cic2018: 0.2313±0.0302 / 0.2397±0.0327 [chance 0.1667]
+    E2_T3 transformer cic2017__a_family__to_cic2018__lam3    cic2017 (ID): 0.9392±0.0030 / 0.9644±0.0058 [chance 0.1667] | cic2018: 0.2366±0.0198 / 0.2412±0.0137 [chance 0.1667]
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam0.1  cic2018 (ID): 0.9328±0.0339 / 0.9406±0.0168 [chance 0.1667] | cic2017: 0.2461±0.0147 / 0.3047±0.0389 [chance 0.1667]
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam0.3  cic2018 (ID): 0.9257±0.0258 / 0.9392±0.0123 [chance 0.1667] | cic2017: 0.2507±0.0216 / 0.3453±0.0565 [chance 0.1667]
+    E2_T3 transformer cic2018__a_family__to_cic2017__lam3    cic2018 (ID): 0.9359±0.0279 / 0.9451±0.0047 [chance 0.1667] | cic2017: 0.2554±0.0075 / 0.3364±0.0862 [chance 0.1667]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam0.1 nf_cic2018 (ID): 0.9869±0.0001 / 0.9836±0.0001, PR-AUC 0.9840±0.0002 [prev 0.0893] | nf_ton: 0.4289±0.0135 / 0.5464±0.0138, PR-AUC 0.7985±0.0080 [prev 0.7679]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam0.3 nf_cic2018 (ID): 0.9869±0.0007 / 0.9837±0.0001, PR-AUC 0.9842±0.0002 [prev 0.0893] | nf_ton: 0.4566±0.0147 / 0.5845±0.0203, PR-AUC 0.8091±0.0081 [prev 0.7679]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_ton__lam3  nf_cic2018 (ID): 0.9867±0.0001 / 0.9836±0.0000, PR-AUC 0.9837±0.0003 [prev 0.0893] | nf_ton: 0.4773±0.0115 / 0.6150±0.0153, PR-AUC 0.8293±0.0042 [prev 0.7679]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam0.1 nf_cic2018 (ID): 0.9865±0.0006 / 0.9836±0.0002, PR-AUC 0.9839±0.0003 [prev 0.0893] | nf_unsw: 0.4686±0.0195 / 0.5141±0.0372, PR-AUC 0.0689±0.0087 [prev 0.0891]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam0.3 nf_cic2018 (ID): 0.9868±0.0008 / 0.9837±0.0001, PR-AUC 0.9841±0.0002 [prev 0.0893] | nf_unsw: 0.4540±0.0455 / 0.4845±0.0882, PR-AUC 0.0641±0.0088 [prev 0.0891]
+    E2_T3 transformer nf_cic2018__b_binary__to_nf_unsw__lam3 nf_cic2018 (ID): 0.9867±0.0002 / 0.9836±0.0001, PR-AUC 0.9833±0.0003 [prev 0.0893] | nf_unsw: 0.4652±0.0314 / 0.5080±0.0617, PR-AUC 0.0716±0.0078 [prev 0.0891]
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam0.1 nf_cic2018 (ID): 0.8446±0.0016 / 0.9635±0.0041 [chance 0.2000] | nf_ton: 0.0940±0.0068 / 0.1799±0.0061 [chance 0.2000]
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam0.3 nf_cic2018 (ID): 0.8434±0.0036 / 0.9562±0.0105 [chance 0.2000] | nf_ton: 0.0920±0.0059 / 0.1772±0.0060 [chance 0.2000]
+    E2_T3 transformer nf_cic2018__b_family__to_nf_ton__lam3  nf_cic2018 (ID): 0.8610±0.0178 / 0.8871±0.0501 [chance 0.2000] | nf_ton: 0.0877±0.0090 / 0.1676±0.0141 [chance 0.2000]
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam0.1 nf_ton (ID): 0.8395±0.0029 / 0.8891±0.0016, PR-AUC 0.9884±0.0001 [prev 0.7679] | nf_cic2018: 0.4005±0.0292 / 0.3869±0.0470, PR-AUC 0.0632±0.0085 [prev 0.0893]
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam0.3 nf_ton (ID): 0.8437±0.0066 / 0.8914±0.0034, PR-AUC 0.9885±0.0004 [prev 0.7679] | nf_cic2018: 0.3939±0.0197 / 0.3784±0.0405, PR-AUC 0.0665±0.0091 [prev 0.0893]
+    E2_T3 transformer nf_ton__b_binary__to_nf_cic2018__lam3  nf_ton (ID): 0.8356±0.0065 / 0.8868±0.0031, PR-AUC 0.9883±0.0001 [prev 0.7679] | nf_cic2018: 0.4020±0.0048 / 0.4098±0.0125, PR-AUC 0.0646±0.0103 [prev 0.0893]
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam0.1   nf_ton (ID): 0.8406±0.0098 / 0.8901±0.0055, PR-AUC 0.9886±0.0002 [prev 0.7679] | nf_unsw: 0.4143±0.0139 / 0.4001±0.0161, PR-AUC 0.0750±0.0045 [prev 0.0891]
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam0.3   nf_ton (ID): 0.8416±0.0013 / 0.8905±0.0014, PR-AUC 0.9885±0.0004 [prev 0.7679] | nf_unsw: 0.3893±0.0164 / 0.3652±0.0237, PR-AUC 0.0722±0.0040 [prev 0.0891]
+    E2_T3 transformer nf_ton__b_binary__to_nf_unsw__lam3     nf_ton (ID): 0.8394±0.0035 / 0.8891±0.0021, PR-AUC 0.9884±0.0002 [prev 0.7679] | nf_unsw: 0.3965±0.0220 / 0.3782±0.0288, PR-AUC 0.0676±0.0035 [prev 0.0891]
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam0.1 nf_ton (ID): 0.8948±0.0049 / 0.9169±0.0028 [chance 0.2000] | nf_cic2018: 0.1427±0.0028 / 0.1215±0.0045 [chance 0.2000]
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam0.3 nf_ton (ID): 0.8940±0.0144 / 0.9145±0.0040 [chance 0.2000] | nf_cic2018: 0.1503±0.0080 / 0.1316±0.0100 [chance 0.2000]
+    E2_T3 transformer nf_ton__b_family__to_nf_cic2018__lam3  nf_ton (ID): 0.9121±0.0083 / 0.9166±0.0011 [chance 0.2000] | nf_cic2018: 0.1531±0.0087 / 0.1315±0.0114 [chance 0.2000]
+    E2_T4 transformer cic2018__a_family__to_cic2017__lam0.1  cic2018 (ID): 0.9520 / 0.9512 [chance 0.1667] | cic2017: 0.2124 / 0.2705 [chance 0.1667]

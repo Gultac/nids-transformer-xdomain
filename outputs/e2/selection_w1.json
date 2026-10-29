@@ -1,0 +1,300 @@
+{
+ "size_selection": {
+  "H1": {
+   "rule": "smallest_within_mean",
+   "tolerance": 0.01,
+   "best_mean_val": 0.954119222858105,
+   "selected": "{\"d_ff\": 64, \"d_model\": 32, \"n_layers\": 2}",
+   "sizes": [
+    {
+     "size": "{\"d_ff\": 64, \"d_model\": 32, \"n_layers\": 2}",
+     "overrides": {
+      "d_ff": 64,
+      "d_model": 32,
+      "n_layers": 2
+     },
+     "mean_val": 0.9515231076434956,
+     "per_config_val": {
+      "cic2017__a_family": 0.9646007656410781,
+      "cic2018__a_family": 0.9680073449168779,
+      "nf_unsw__b_binary": 0.9995011307591766,
+      "nf_ton__b_binary": 0.8930571898687338,
+      "nf_cic2018__b_binary": 0.9782980967718115,
+      "nf_ton__b_family": 0.9181674678532108,
+      "nf_cic2018__b_family": 0.9390297576935804
+     },
+     "flops_mean": 2365878.8571428573,
+     "params_mean": 20534.285714285714,
+     "within_tolerance": true,
+     "selected": true
+    },
+    {
+     "size": "{\"d_ff\": 64, \"d_model\": 32, \"n_layers\": 3}",
+     "overrides": {
+      "d_ff": 64,
+      "d_model": 32,
+      "n_layers": 3
+     },
+     "mean_val": 0.9539168887425316,
+     "per_config_val": {
+      "cic2017__a_family": 0.9626776915591284,
+      "cic2018__a_family": 0.9733602331471165,
+      "nf_unsw__b_binary": 0.9995210708854527,
+      "nf_ton__b_binary": 0.8945103812134694,
+      "nf_cic2018__b_binary": 0.9781261347265142,
+      "nf_ton__b_family": 0.9188914826287956,
+      "nf_cic2018__b_family": 0.9503312270372444
+     },
+     "flops_mean": 3548690.285714286,
+     "params_mean": 29078.285714285714,
+     "within_tolerance": true,
+     "selected": false
+    },
+    {
+     "size": "{\"d_ff\": 128, \"d_model\": 64, \"n_layers\": 2}",
+     "overrides": {
+      "d_ff": 128,
+      "d_model": 64,
+      "n_layers": 2
+     },
+     "mean_val": 0.9533290495651473,
+     "per_config_val": {
+      "cic2017__a_family": 0.9664439129832447,
+      "cic2018__a_family": 0.9689602307061161,
+      "nf_unsw__b_binary": 0.9995807190637815,
+      "nf_ton__b_binary": 0.8976764376122086,
+      "nf_cic2018__b_binary": 0.9786157047857739,
+      "nf_ton__b_family": 0.9230210780537249,
+      "nf_cic2018__b_family": 0.9390052637511808
+     },
+     "flops_mean": 8092818.285714285,
+     "params_mean": 73832.57142857143,
+     "within_tolerance": true,
+     "selected": false
+    },
+    {
+     "size": "{\"d_ff\": 128, \"d_model\": 64, \"n_layers\": 3}",
+     "overrides": {
+      "d_ff": 128,
+      "d_model": 64,
+      "n_layers": 3
+     },
+     "mean_val": 0.954119222858105,
+     "per_config_val": {
+      "cic2017__a_family": 0.9665849960284758,
+      "cic2018__a_family": 0.9729449342379418,
+      "nf_unsw__b_binary": 0.9996207434128743,
+      "nf_ton__b_binary": 0.8984924902652431,
+      "nf_cic2018__b_binary": 0.9786518796137429,
+      "nf_ton__b_family": 0.9227307186559642,
+      "nf_cic2018__b_family": 0.9398087977924938
+     },
+     "flops_mean": 12138971.42857143,
+     "params_mean": 107304.57142857143,
+     "within_tolerance": true,
+     "selected": false
+    }
+   ]
+  }
+ },
+ "H1": {
+  "cic2017__a_family": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.9646007656410781,
+   "best_val": 0.9665849960284758,
+   "flops": 3016064,
+   "params": 21286
+  },
+  "cic2018__a_family": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.9680073449168779,
+   "best_val": 0.9733602331471165,
+   "flops": 3016064,
+   "params": 21286
+  },
+  "nf_unsw__b_binary": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.9995011307591766,
+   "best_val": 0.9996207434128743,
+   "flops": 2105728,
+   "params": 20194
+  },
+  "nf_ton__b_binary": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.8930571898687338,
+   "best_val": 0.8984924902652431,
+   "flops": 2105728,
+   "params": 20194
+  },
+  "nf_cic2018__b_binary": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.9782980967718115,
+   "best_val": 0.9786518796137429,
+   "flops": 2105728,
+   "params": 20194
+  },
+  "nf_ton__b_family": {
+   "setting": "d32_l2_lr0.001",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.001,
+   "val": 0.9181674678532108,
+   "best_val": 0.9230210780537249,
+   "flops": 2105920,
+   "params": 20293
+  },
+  "nf_cic2018__b_family": {
+   "setting": "d32_l2_lr0.0005",
+   "overrides": {
+    "d_model": 32,
+    "n_layers": 2,
+    "d_ff": 64
+   },
+   "lr": 0.0005,
+   "val": 0.9390297576935804,
+   "best_val": 0.9503312270372444,
+   "flops": 2105920,
+   "params": 20293
+  }
+ },
+ "H2": {
+  "cic2017__a_family": {
+   "setting": "h256-128-64_lr0.0005",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.0005,
+   "val": 0.7606224704304348,
+   "best_val": 0.7606224704304348,
+   "flops": 113920,
+   "params": 58310
+  },
+  "cic2018__a_family": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.8695496421764034,
+   "best_val": 0.8695496421764034,
+   "flops": 113920,
+   "params": 58310
+  },
+  "nf_unsw__b_binary": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.9995409841595195,
+   "best_val": 0.9995409841595195,
+   "flops": 105728,
+   "params": 54210
+  },
+  "nf_ton__b_binary": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.8915900335519782,
+   "best_val": 0.8915900335519782,
+   "flops": 105728,
+   "params": 54210
+  },
+  "nf_cic2018__b_binary": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.9782624180528818,
+   "best_val": 0.9782624180528818,
+   "flops": 105728,
+   "params": 54210
+  },
+  "nf_ton__b_family": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.8699850034336761,
+   "best_val": 0.8699850034336761,
+   "flops": 106112,
+   "params": 54405
+  },
+  "nf_cic2018__b_family": {
+   "setting": "h256-128-64_lr0.001",
+   "overrides": {
+    "hidden": [
+     256,
+     128,
+     64
+    ]
+   },
+   "lr": 0.001,
+   "val": 0.8533691086527018,
+   "best_val": 0.8533691086527018,
+   "flops": 106112,
+   "params": 54405
+  }
+ }
+}

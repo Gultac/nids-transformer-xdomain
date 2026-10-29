@@ -11,7 +11,7 @@
 - target-statistics standardization: 150 evaluations;
 - the tree baselines B3/B4: 70 CPU runs;
 - the paired tests, the supplementary Friedman T1/T3/T4, the T1 vs B3/B4 family (SPLIT_PLAN §8.2) and the DANN families (§10.8);
-- E1 (BBSE label-shift correction, SPLIT_PLAN §11): 175 models, done (§0.4); E2 (λ sensitivity, 180 runs): session 1 running;
+- E1 (BBSE label-shift correction, SPLIT_PLAN §11): 175 models, done (§0.4); E2 (λ sensitivity, 180 runs): 73/180 after session 1;
 - the post-hoc analyses: KS feature shift, attribution, near-duplicates, linking, and the attribution ranking-stability re-check (§0.1);
 - all paper tables and figures in `outputs/paper/` (§0.2).
 
@@ -141,7 +141,7 @@ SPLIT_PLAN §10.8, pre-registered in commit b894eea before any code. Kernel `nid
 - **Oracle prior (diagnostic only):** for T1, even the *true* target prior gives 0.386 vs 0.387. For the other models it adds at most +0.05. Label shift explains little of the cross-domain gap.
 - **Prior estimation is poor where the shift is large:** mean L1 error 1.49 (UNSW→NF-CIC18 binary), 1.48 (NF-CIC18→ToN family), 0.93 (NF-CIC18→ToN binary). The other directions are 0.11–0.67. 57/150 NN evaluations had a negative raw weight clipped to 0. That makes a class unpredictable, so PR-AUC can change, contrary to the "unchanged by construction" note, which holds only with both weights > 0.
 
-**E2: λ sensitivity** (kernel `nids-xdomain-e2`, 180 runs): session 1 started 2026-10-29 06:15 UTC with a 9 h budget. Session 2 resumes after the 2026-10-31 quota reset (the kernel attaches its own previous output).
+**E2: λ sensitivity** (kernel `nids-xdomain-e2`, 180 runs): session 1 (v1, 2026-10-29 06:15–15:16 UTC, 9.0 h, 9.0 quota h) completed 73/180 runs (all MMD λ runs except UNSW→ToN / UNSW→NF-CIC18 binary, 1 CORAL run); 107 left, estimated 17.2 GPU h ≈ 8.6 h wall on 2 GPUs. Session 2 resumes after the 2026-10-31 quota reset (the kernel attaches its own previous output).
 
 ---
 
